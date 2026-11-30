@@ -19,16 +19,19 @@ const SWATCHES = ['#1d6fe0', '#e63946', '#2bb673', '#f5c542', '#8338ec', '#ff7b0
 const DEF = {
   nameA: 'Team Blau', colorA: '#1d6fe0', suitA: 'pik',
   nameB: 'Team Rot', colorB: '#e63946', suitB: 'herz',
-  positions: 7, minutes: 0, target: 0, cards: true, pool: VALUES.map(v => v.k), noRepeat: true
+  positions: 7, minutes: 0, target: 0, pool: VALUES.map(v => v.k), noRepeat: true,
+  mode: 'cards', release: true, numMin: 1, numMax: 30   // mode: cards | team | numbers
 };
-const NEWGAME = () => ({ a: 0, b: 0, ball: 0, clock: S.minutes ? S.minutes * 60 : null, used: [], card: null });
+const MODES = [['cards', 'Kartenduell'], ['team', 'Mannschaftsduell'], ['numbers', 'Geheimes Zahlenduell']];
+const NEWGAME = () => ({ a: 0, b: 0, ball: 0, clock: S.minutes ? S.minutes * 60 : null, used: [], card: null, nused: [], num: null });
 
 function load(key, def) {
   try { return Object.assign(clone(def), JSON.parse(localStorage.getItem(key)) || {}); }
   catch (e) { return clone(def); }
 }
 let S = load('tafelarena-settings', DEF);
-let G = load('tafelarena-game', { a: 0, b: 0, ball: 0, clock: null, used: [], card: null });
+if ('cards' in S) { if (S.cards === false) S.mode = 'team'; delete S.cards; } // alte Einstellung übernehmen
+let G = load('tafelarena-game', { a: 0, b: 0, ball: 0, clock: null, used: [], card: null, nused: [], num: null });
 let H = [];                  // Verlauf für „Zurück“
 let busy = false, running = false, tick = null, rot = 0, lastX = null, D = null, cardToken = 0;
 
@@ -117,7 +120,11 @@ function applyTheme() {
   $('#suitB').textContent = SUITS[S.suitB].s;
   requestAnimationFrame(() => [['.sb-name', 38], ['.team-btn b', 50]].forEach(([q, max]) => $$(q).forEach(el => { let f = max; el.style.fontSize = f + 'px'; while (el.scrollWidth > el.clientWidth && f > 22) el.style.fontSize = --f + 'px'; })));
   $('#targetLbl').textContent = S.target ? `Spielziel · ${S.target} Tore` : '';
-  document.body.classList.toggle('no-cards', !S.cards);
+  document.body.classList.toggle('no-cards', S.mode !== 'cards');
+  document.body.classList.toggle('mode-team', S.mode === 'team');
+  document.body.classList.toggle('no-release', S.mode === 'team' && !S.release);
+  $('#drawLbl').textContent = { cards: 'Karte ziehen', team: 'Antwort freigeben', numbers: 'Nummer ziehen' }[S.mode];
+  $('#pickBtn').innerHTML = S.mode === 'numbers' ? 'Nummer<br>wählen' : 'Karte<br>wählen';
   drawCrowd();
   $('#spots').innerHTML = Array.from({ length: S.positions }, (_, n) => `<i class="spot" style="left:${spotX(n - half())}px"></i>`).join('');
   lastX = null; placeBall(false);
@@ -260,12 +267,39 @@ function stopClock() { running = false; clearInterval(tick); renderClock(); }
 const val = k => VALUES.find(v => v.k === k);
 const suitColor = s => s.red ? '#d0142c' : '#111';
 
+const numRange = () => Array.from({ length: S.numMax - S.numMin + 1 }, (_, i) => String(S.numMin + i));
+
 function renderChip() {
+  if (S.mode === 'numbers') {
+    const all = numRange(), left = all.filter(n => !G.nused.includes(n)).length;
+    const rest = S.noRepeat ? `noch ${left} von ${all.length}` : `Nummern ${S.numMin}–${S.numMax}`;
+    $('#chip').innerHTML = G.num ? `<span class="cv">${G.num}</span><span><b>Nummer ${G.num}</b>${rest}</span>` : `<span><b>Keine Nummer</b>${rest}</span>`;
+    return;
+  }
   const pool = S.pool.length, left = S.pool.filter(k => !G.used.includes(k)).length;
   const rest = S.noRepeat ? `noch ${left} von ${pool}` : `${pool} Karten im Pool`;
   $('#chip').innerHTML = G.card
     ? `<span class="cv">${G.card}</span><span><b>${val(G.card).pl}</b>${rest}</span>`
     : `<span><b>Keine Karte</b>${rest}</span>`;
+}
+
+function primary() {
+  if (S.mode === 'team') return release();
+  if (S.mode === 'numbers') {
+    const all = numRange();
+    let av = S.noRepeat ? all.filter(n => !G.nused.includes(n)) : all.slice();
+    if (!av.length) { G.nused = []; av = all.slice(); toast('Alle Nummern aufgerufen – neu gemischt'); }
+    if (!S.noRepeat && av.length > 1 && G.num) av = av.filter(n => n !== G.num);
+    return openCard(av[Math.random() * av.length | 0], true);
+  }
+  drawRandom();
+}
+
+let callT;
+function release() {
+  const el = $('#callFx');
+  restart(el, 'show');
+  clearTimeout(callT); callT = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
 function drawRandom() {
@@ -278,7 +312,15 @@ function drawRandom() {
 
 function openCard(k, shuffle) {
   const my = ++cardToken, card = $('#bigCard'), head = $('#cardHead'), v = val(k);
-  const A = team('a'), B = team('b');
+  const A = team('a'), B = team('b'), num = S.mode === 'numbers';
+  $('#cardKicker').textContent = num ? 'Nummernaufruf' : 'Kartenaufruf';
+  $('#cardNote').textContent = num ? 'Nur wer diese Nummer hat, darf antworten.' : 'Nur wer diese Karte hat, darf antworten.';
+  if (num) {
+    $('#cardFront').innerHTML = `<div class="corner tl"><b>${k}</b></div><div class="corner br"><b>${k}</b></div>` +
+      `<div class="c-mid"><div class="c-sub">Geheime Nummer</div><div class="c-val">${k}</div></div>`;
+    $('#cardTeams').innerHTML = '';
+    head.textContent = `Nummer ${k} antwortet!`;
+  } else {
   $('#cardFront').innerHTML =
     `<div class="corner tl"><b>${k}</b><span style="color:${suitColor(A.suit)}">${A.suit.s}</span></div>` +
     `<div class="corner br"><b>${k}</b><span style="color:${suitColor(B.suit)}">${B.suit.s}</span></div>` +
@@ -288,6 +330,7 @@ function openCard(k, shuffle) {
     `<span style="--c:var(--ca);--t:var(--ca-t)">${A.suit.s} ${A.suit.n} · ${esc(A.name)}</span>` +
     `<span style="--c:var(--cb);--t:var(--cb-t)">${B.suit.s} ${B.suit.n} · ${esc(B.name)}</span>`;
   head.textContent = `Die ${v.pl} antworten!`;
+  }
   head.classList.remove('in');
   card.classList.remove('flipped', 'shuffling');
   hide('#pickOv'); show('#cardOv');
@@ -297,11 +340,19 @@ function openCard(k, shuffle) {
     setTimeout(() => my === cardToken && head.classList.add('in'), 350);
   };
   if (shuffle) { card.classList.add('shuffling'); setTimeout(reveal, 1000); } else setTimeout(reveal, 120);
-  G.card = k; if (!G.used.includes(k)) G.used.push(k);
+  if (num) { G.num = k; if (!G.nused.includes(k)) G.nused.push(k); }
+  else { G.card = k; if (!G.used.includes(k)) G.used.push(k); }
   save(); renderChip();
 }
 
 function openPicker() {
+  const num = S.mode === 'numbers';
+  $('#pickTitle').textContent = num ? 'Nummer wählen' : 'Karte wählen';
+  $('#pickGrid').classList.toggle('nums', num);
+  if (num) {
+    $('#pickGrid').innerHTML = numRange().map(n => `<button class="pick${G.nused.includes(n) ? ' used' : ''}" data-k="${n}" type="button"><b>${n}</b></button>`).join('');
+    return show('#pickOv');
+  }
   const items = VALUES.filter(v => S.pool.includes(v.k));
   $('#pickGrid').innerHTML = items.length
     ? items.map(v => `<button class="pick${G.used.includes(v.k) ? ' used' : ''}" data-k="${v.k}" type="button"><b>${v.k}</b><small>${v.sub || v.pl}</small></button>`).join('')
@@ -330,12 +381,19 @@ function renderSettings() {
         <p class="set-note">Richtige Antworten von der Mitte bis zum Tor: ${(D.positions - 1) / 2 + 1}</p></div>
       <div class="set-row"><h3>Spielzeit</h3>${seg('minutes', [[0, 'Aus'], [5, '5 min'], [10, '10'], [15, '15'], [20, '20'], [30, '30'], [45, '45']])}</div>
       <div class="set-row"><h3>Spielziel</h3>${seg('target', [[0, 'Aus'], [3, '3 Tore'], [5, '5'], [7, '7'], [10, '10']])}</div>
-      <div class="set-row"><h3>Kartenmodus &amp; Ziehung</h3>${seg('cards', [[true, 'An'], [false, 'Aus']])}${seg('noRepeat', [[true, 'Ohne Wiederholung'], [false, 'Mit Wiederholung']])}
-        </div>
-      <div class="set-row full"><h3>Kartenpool</h3>
+      ${D.mode === 'team'
+        ? `<div class="set-row"><h3>Button „Antwort freigeben“</h3>${seg('release', [[true, 'Anzeigen'], [false, 'Ausblenden']])}</div>`
+        : `<div class="set-row"><h3>Ziehung</h3>${seg('noRepeat', [[true, 'Ohne Wiederholung'], [false, 'Mit Wiederholung']])}</div>`}
+      <div class="set-row full"><h3>Antwortmodus</h3>${seg('mode', MODES)}</div>
+      ${D.mode === 'cards' ? `<div class="set-row full"><h3>Kartenpool</h3>
         <div class="seg">${VALUES.map(v => `<button type="button" class="pc ${D.pool.includes(v.k) ? 'sel' : ''}" data-pool="${v.k}">${v.k}</button>`).join('')}
           <button type="button" data-poolset="all">Alle</button><button type="button" data-poolset="num">2–10</button><button type="button" data-poolset="none">Keine</button></div>
-        <p class="set-note">Bei 2 Spielfarben × 13 Werten reicht ein Kartenpool für 26 Kinder. Weniger Kinder → Werte abwählen.</p></div>
+        <p class="set-note">Bei 2 Spielfarben × 13 Werten reicht ein Kartenpool für 26 Kinder. Weniger Kinder → Werte abwählen.</p></div>`
+      : D.mode === 'numbers' ? `<div class="set-row full"><h3>Zahlenbereich</h3>
+        <div class="seg stepper">Von <button type="button" data-step="numMin:-1">−</button><b>${D.numMin}</b><button type="button" data-step="numMin:1">+</button>
+          &nbsp; bis <button type="button" data-step="numMax:-5">−5</button><button type="button" data-step="numMax:-1">−</button><b>${D.numMax}</b><button type="button" data-step="numMax:1">+</button><button type="button" data-step="numMax:5">+5</button></div>
+        <p class="set-note">Jedes Kind erhält geheim eine Nummer aus diesem Bereich.</p></div>`
+      : `<div class="set-row full"><p class="set-note">Keine Karten nötig: Frage stellen, ggf. „Antwort freigeben“ drücken und den Spielzug direkt vergeben.</p></div>`}
     </div>`;
 }
 function openSettings() { D = clone(S); renderSettings(); show('#setOv'); }
@@ -348,6 +406,9 @@ function applySettings() {
   if (minChanged) { stopClock(); G.clock = S.minutes ? S.minutes * 60 : null; }
   G.used = G.used.filter(k => S.pool.includes(k));
   if (G.card && !S.pool.includes(G.card)) G.card = null;
+  const range = numRange();
+  G.nused = (G.nused || []).filter(n => range.includes(n));
+  if (G.num && !range.includes(G.num)) G.num = null;
   save(); applyTheme(); hide('#setOv');
 }
 
@@ -361,6 +422,10 @@ $('#setBody').addEventListener('click', e => {
     const k = b.dataset.pool; D.pool = D.pool.includes(k) ? D.pool.filter(x => x !== k) : D.pool.concat(k);
   } else if (b.dataset.poolset) {
     D.pool = { all: VALUES.map(v => v.k), num: ['2', '3', '4', '5', '6', '7', '8', '9', '10'], none: [] }[b.dataset.poolset];
+  } else if (b.dataset.step) {
+    const [k, d] = b.dataset.step.split(':');
+    D[k] = Math.max(1, Math.min(99, D[k] + +d));
+    if (k === 'numMin') D.numMin = Math.min(D.numMin, D.numMax); else D.numMax = Math.max(D.numMax, D.numMin);
   } else return;
   renderSettings();
 });
@@ -387,10 +452,10 @@ $('#resetBtn').addEventListener('click', () => show('#confirmOv'));
 $('#confirmYes').addEventListener('click', newGame);
 $('#endNew').addEventListener('click', newGame);
 $('#setApply').addEventListener('click', applySettings);
-$('#drawBtn').addEventListener('click', drawRandom);
+$('#drawBtn').addEventListener('click', primary);
 $('#pickBtn').addEventListener('click', openPicker);
 $('#clock').addEventListener('click', () => running ? stopClock() : startClock());
-$('#clearUsed').addEventListener('click', () => { G.used = []; save(); renderChip(); openPicker(); toast('Alle Karten wieder im Stapel'); });
+$('#clearUsed').addEventListener('click', () => { if (S.mode === 'numbers') G.nused = []; else G.used = []; save(); renderChip(); openPicker(); toast('Alle Karten wieder im Stapel'); });
 $('#pickGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) openCard(b.dataset.k, false); });
 $$('.overlay').forEach(o => o.addEventListener('click', e => {
   if (e.target.closest('[data-close]') || (e.target === o && o.id === 'cardOv')) { o.classList.remove('show'); cardToken++; }
@@ -408,7 +473,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'arrowright' || k === 'pagedown') move('a');
   else if (k === 'arrowleft' || k === 'pageup') move('b');
-  else if (k === ' ' && S.cards) { e.preventDefault(); drawRandom(); }
+  else if (k === ' ' && !(S.mode === 'team' && !S.release)) { e.preventDefault(); primary(); }
   else if (k === 'backspace' || (k === 'z' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undo(); }
   else if (k === 'f') toggleFs();
 });

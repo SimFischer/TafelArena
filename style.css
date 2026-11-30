@@ -23,20 +23,19 @@ svg{display:block}
 #world.party #flashes i{animation-duration:.7s}
 @keyframes flash{0%,92%,100%{opacity:0}95%{opacity:1}}
 .flood{position:absolute;top:-80px;width:1000px;height:1000px;pointer-events:none;mix-blend-mode:screen;
-  background:radial-gradient(circle at 50% 9%,rgba(255,250,226,.5),rgba(255,240,200,.12) 22%,transparent 56%)}
+  background:radial-gradient(circle at 50% 9%,rgba(255,250,226,.27),rgba(255,240,200,.065) 22%,transparent 56%)}
 .flood.l{left:-330px}.flood.r{right:-330px}
 .lamp{position:absolute;top:26px;width:170px;height:50px;border-radius:8px;
-  background:repeating-linear-gradient(90deg,#fffbea 0 19px,#bdb48e 19px 23px);
-  box-shadow:0 0 30px 14px rgba(255,248,214,.75),0 0 140px 70px rgba(255,240,190,.22)}
+  background:repeating-linear-gradient(90deg,#e4dec4 0 19px,#8f876c 19px 23px);
+  box-shadow:0 0 24px 10px rgba(255,248,214,.4),0 0 120px 55px rgba(255,240,190,.11)}
 .lamp.l{left:70px;transform:rotate(-8deg)}.lamp.r{right:70px;transform:rotate(8deg)}
 
 .led{position:absolute;left:0;right:0;height:30px;overflow:hidden;background:linear-gradient(#050b1c,#0b1636);
   border-top:2px solid rgba(245,197,66,.45);border-bottom:2px solid rgba(245,197,66,.45);box-shadow:0 0 30px rgba(245,197,66,.15)}
 .led.top{top:152px}.led.bottom{top:842px}
 .led-track{position:absolute;top:0;white-space:nowrap;font-weight:900;font-style:italic;font-size:19px;line-height:26px;
-  letter-spacing:.28em;color:var(--gold);text-shadow:0 0 10px rgba(245,197,66,.7);animation:led 50s linear infinite}
-.led-track.rev{animation-direction:reverse;color:#cfe0ff;text-shadow:0 0 10px rgba(130,170,255,.7)}
-@keyframes led{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  letter-spacing:.28em;color:var(--gold);text-shadow:0 0 10px rgba(245,197,66,.7)}
+.led-track.rev{color:#cfe0ff;text-shadow:0 0 10px rgba(130,170,255,.7)}
 
 /* ---------- Spielfeld ---------- */
 #pitch{position:absolute;left:150px;top:192px;width:1620px;height:640px;border-radius:4px;
@@ -146,10 +145,11 @@ svg{display:block}
 @keyframes nudgeR{50%{transform:translateX(8px)}}@keyframes nudgeL{50%{transform:translateX(-8px)}}
 
 .mid-ctrl{display:flex;flex-direction:column;gap:14px}
-.card-row{display:flex;gap:14px;height:88px}
+.card-row{display:grid;grid-template-columns:1fr 360px 1fr;gap:14px;height:88px}
+.mode-team #pickBtn,.mode-team .chip{visibility:hidden}
 .hint-row{display:none;height:88px;align-items:center;justify-content:center;text-align:center;padding:0 20px;border-radius:18px;
   font-size:24px;font-weight:700;color:#cfdcff;background:rgba(10,22,51,.85);border:2px dashed rgba(245,197,66,.45)}
-.no-cards .card-row{display:none}.no-cards .hint-row{display:flex}
+.no-release .card-row{display:none}.no-release .hint-row{display:flex}
 .tool-row{display:flex;gap:14px;flex:1}
 
 .btn{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:18px;font-weight:800;font-size:26px;
@@ -161,9 +161,9 @@ svg{display:block}
 .btn.navy{background:linear-gradient(180deg,#1d3a82,#0f2350);border:2px solid rgba(245,197,66,.6);box-shadow:0 6px 0 #050b1c,0 14px 30px rgba(0,0,0,.4);padding:0 22px}
 .btn.ghost{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);padding:0 30px}
 .btn.wide{width:100%;height:96px;font-size:34px}
-#drawBtn{flex:1.5;font-size:30px}
-#pickBtn{flex:1;font-size:24px}
-.chip{flex:1.1;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:18px;background:rgba(5,11,28,.85);
+#drawBtn{font-size:27px;padding:0 18px}
+#pickBtn{font-size:23px;padding:0 12px}
+.chip{display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:18px;background:rgba(5,11,28,.85);
   border:2px solid rgba(255,255,255,.18);font-size:17px;font-weight:700;color:#b9c6e6;line-height:1.2;min-width:0}
 .chip .cv{flex:none;width:52px;height:70px;border-radius:8px;background:#fff;color:var(--navy);display:grid;place-items:center;
   font:800 30px Georgia,"Times New Roman",serif;box-shadow:0 4px 12px rgba(0,0,0,.4)}
@@ -206,7 +206,7 @@ svg{display:block}
   background:radial-gradient(circle at 50% 40%,rgba(19,40,92,.82),rgba(2,6,18,.94));animation:ovIn .25s ease}
 .overlay.show{display:flex}
 @keyframes ovIn{from{opacity:0}}
-.panel{width:1500px;max-height:1030px;overflow:auto;padding:30px 48px;border-radius:30px;
+.panel{width:1500px;max-height:1030px;overflow:auto;padding:22px 48px;border-radius:30px;
   background:linear-gradient(180deg,#14295e,#0a1633);box-shadow:0 0 0 3px var(--gold),0 40px 100px rgba(0,0,0,.7);animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 .panel.small{width:900px;text-align:center}
 .panel.small p{font-size:28px;color:#cfdcff;margin:10px 0 30px}
@@ -266,7 +266,7 @@ svg{display:block}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}
 .sw.sel{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold)}
 .sw-row input[type=color]{width:60px;height:50px;border:0;background:none;cursor:pointer}
-.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
 .seg+.seg{margin-top:8px}
 .seg button.pc{min-width:64px;padding:0 10px}
 .set-row.full{grid-column:1/-1}
@@ -293,3 +293,17 @@ svg{display:block}
 @media (prefers-reduced-motion:reduce){
   .team-btn::before,.team-btn .arrow,.led-track,#flashes i,.fx-rays{animation:none!important}
 }
+
+/* Antwortmodi */
+.pick-grid.nums{grid-template-columns:repeat(10,1fr);gap:14px}
+.pick-grid.nums .pick{height:104px}
+.pick-grid.nums .pick b{font-size:54px}
+.pick-grid.nums .pick.used::after{bottom:4px;font-size:12px}
+.seg.stepper{align-items:center;font-size:26px;font-weight:700;color:#cfdcff}
+.seg.stepper b{min-width:76px;text-align:center;font-size:36px;color:#fff}
+#callFx{position:absolute;inset:0;z-index:25;pointer-events:none;display:none;place-items:center;
+  background:radial-gradient(circle,rgba(10,22,51,.55),transparent 70%)}
+#callFx.show{display:grid;animation:fade 1.8s ease forwards}
+.call-text{text-align:center;font-size:190px;line-height:.95;font-weight:900;font-style:italic;
+  background:linear-gradient(180deg,#fffbe6 10%,#ffd75e 50%,#c18a10 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 0 #0a1633) drop-shadow(0 0 40px rgba(245,197,66,.8));animation:tor 1.8s cubic-bezier(.2,.9,.3,1) forwards}

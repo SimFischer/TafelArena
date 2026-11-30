@@ -12,6 +12,8 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
 
 ## Stand (2026-11-30)
 - Fertig: Ballbewegung (Knöpfe, Pfeiltasten, PageUp/Down), Tor-Animation, Zurück, Neues Spiel,
-  Spielzeit, Spielziel, Kartenmodus (zufällig/manuell, Pool, ohne Wiederholung), Einstellungen, Vollbild.
+  Spielzeit, Spielziel, Einstellungen, Vollbild, statische Banden.
+- Antwortmodi (`S.mode`): `cards` Kartenduell, `team` Mannschaftsduell (+ „Antwort freigeben“), `numbers` geheimes Zahlenduell (Bereich numMin–numMax).
+  Zentraler Gold-Button (`#drawBtn` → `primary()`) liegt exakt mittig und passt sich dem Modus an.
 - Grafiken: alles per CSS/SVG/Canvas erzeugt (Stadion-Publikum = Canvas). Keine Bild-Assets nötig.
 - Optionale Assets für später: `assets/stadium.jpg` (Stadionhintergrund 1920×1080), `assets/logo.svg`.

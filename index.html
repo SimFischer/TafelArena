@@ -87,11 +87,11 @@
 
       <div class="mid-ctrl">
         <div class="card-row">
+          <button id="pickBtn" class="btn navy" type="button">Karte<br>wählen</button>
           <button id="drawBtn" class="btn gold" type="button">
             <svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>
-            Karte ziehen
+            <span id="drawLbl">Karte ziehen</span>
           </button>
-          <button id="pickBtn" class="btn navy" type="button">Karte<br>wählen</button>
           <div id="chip" class="chip"></div>
         </div>
         <div class="hint-row">Frage stellen &middot; richtige Antwort &rarr; Ball per Teamknopf bewegen</div>
@@ -120,6 +120,7 @@
     <div class="fx-score" id="fxScore"></div>
   </div>
   <div id="confetti"></div>
+  <div id="callFx"><div class="call-text">JETZT<br>ANTWORTEN!</div></div>
 
   <!-- Karte -->
   <div id="cardOv" class="overlay">
@@ -129,10 +130,10 @@
         <div class="bc-front" id="cardFront"></div>
       </div></div>
       <div class="card-text">
-        <div class="card-kicker">Kartenaufruf</div>
+        <div class="card-kicker" id="cardKicker">Kartenaufruf</div>
         <div id="cardHead" class="card-head"></div>
         <div id="cardTeams" class="card-teams"></div>
-        <p class="card-note">Nur wer diese Karte hat, darf antworten.</p>
+        <p class="card-note" id="cardNote">Nur wer diese Karte hat, darf antworten.</p>
         <button class="btn gold wide" type="button" data-close>Weiter</button>
       </div>
     </div>
@@ -141,7 +142,7 @@
   <!-- Karte wählen -->
   <div id="pickOv" class="overlay">
     <div class="panel">
-      <h2>Karte wählen</h2>
+      <h2 id="pickTitle">Karte wählen</h2>
       <div id="pickGrid" class="pick-grid"></div>
       <div class="panel-foot">
         <button id="clearUsed" class="btn navy" type="button">Gezogene Karten zurücksetzen</button>
