@@ -307,3 +307,8 @@ svg{display:block}
 .call-text{text-align:center;font-size:190px;line-height:.95;font-weight:900;font-style:italic;
   background:linear-gradient(180deg,#fffbe6 10%,#ffd75e 50%,#c18a10 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 8px 0 #0a1633) drop-shadow(0 0 40px rgba(245,197,66,.8));animation:tor 1.8s cubic-bezier(.2,.9,.3,1) forwards}
+
+/* Zurück zur Spielauswahl */
+#homeBtn{position:absolute;left:24px;top:24px;z-index:6;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 12px;border-radius:14px;
+  background:rgba(10,22,51,.88);border:2px solid rgba(245,197,66,.6);color:#fff;text-decoration:none;font-size:20px;font-weight:800}
+#homeBtn svg{width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
