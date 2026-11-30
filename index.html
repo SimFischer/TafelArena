@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TafelArena – Tafelfußball</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230a1633' stroke='%23f5c542' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='20' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <canvas id="crowd" width="1920" height="1080"></canvas>
+    <div id="flashes"></div>
+    <div class="flood l"></div><div class="flood r"></div>
+    <div class="lamp l"></div><div class="lamp r"></div>
+
+    <div class="led top"><div class="led-track"></div></div>
+    <div class="led bottom"><div class="led-track rev"></div></div>
+
+    <div id="goalL" class="goal left"><div class="net"></div></div>
+    <div id="goalR" class="goal right"><div class="net"></div></div>
+
+    <div id="pitch">
+      <svg class="lines" viewBox="0 0 1620 640" aria-hidden="true">
+        <g fill="none" stroke="rgba(255,255,255,.82)" stroke-width="4">
+          <rect x="12" y="12" width="1596" height="616" rx="2"/>
+          <line x1="810" y1="12" x2="810" y2="628"/>
+          <circle cx="810" cy="320" r="95"/>
+          <rect x="12" y="120" width="250" height="400"/>
+          <rect x="1358" y="120" width="250" height="400"/>
+          <rect x="12" y="220" width="90" height="200"/>
+          <rect x="1518" y="220" width="90" height="200"/>
+          <path d="M262 268.8 A95 95 0 0 1 262 371.2"/>
+          <path d="M1358 268.8 A95 95 0 0 0 1358 371.2"/>
+          <path d="M12 32 A20 20 0 0 0 32 12"/><path d="M1588 12 A20 20 0 0 0 1608 32"/>
+          <path d="M12 608 A20 20 0 0 1 32 628"/><path d="M1608 608 A20 20 0 0 0 1588 628"/>
+        </g>
+        <g fill="rgba(255,255,255,.85)"><circle cx="182" cy="320" r="6"/><circle cx="1438" cy="320" r="6"/></g>
+      </svg>
+      <div id="spots"></div>
+      <div id="ballPos">
+        <div class="shadow"></div>
+        <div id="ballHop">
+          <svg id="ballSpin" viewBox="-50 -50 100 100">
+            <defs><clipPath id="bc"><circle r="47"/></clipPath></defs>
+            <circle r="47" fill="#fbfbf7"/>
+            <g clip-path="url(#bc)" fill="#14182a" stroke="#14182a" stroke-width="2.4" stroke-linejoin="round">
+              <polygon points="0,-16 15.2,-4.9 9.4,12.9 -9.4,12.9 -15.2,-4.9"/>
+              <g fill="none"><path d="M0,-16V-30M15.2,-4.9L28.5,-9.3M9.4,12.9L17.6,24.3M-9.4,12.9L-17.6,24.3M-15.2,-4.9L-28.5,-9.3"/>
+              <path d="M0,-30L-17,-36M0,-30L17,-36M28.5,-9.3L34,-27M28.5,-9.3L44,5M17.6,24.3L36,23M17.6,24.3L10,41M-17.6,24.3L-10,41M-17.6,24.3L-36,23M-28.5,-9.3L-44,5M-28.5,-9.3L-34,-27"/></g>
+              <polygon points="0,-58 -17,-44 -12,-36 12,-36 17,-44"/>
+              <polygon points="0,-58 17,-44 12,-36 -12,-36 -17,-44" transform="rotate(72)"/>
+              <polygon points="0,-58 17,-44 12,-36 -12,-36 -17,-44" transform="rotate(144)"/>
+              <polygon points="0,-58 17,-44 12,-36 -12,-36 -17,-44" transform="rotate(216)"/>
+              <polygon points="0,-58 17,-44 12,-36 -12,-36 -17,-44" transform="rotate(288)"/>
+            </g>
+          </svg>
+          <div class="shine"></div>
+        </div>
+      </div>
+    </div>
+
+    <header id="scoreboard">
+      <div class="sb-team a">
+        <div class="sb-flag"></div>
+        <div class="sb-name"><span class="sb-suit" id="suitA"></span><span id="nameA"></span></div>
+        <div class="sb-score" id="scoreA">0</div>
+      </div>
+      <div class="sb-mid">
+        <button id="clock" type="button"><span id="clockTime">00:00</span><small id="clockHint">▶ Start</small></button>
+        <div id="sbLogo">TAFEL<b>ARENA</b></div>
+      </div>
+      <div class="sb-team b">
+        <div class="sb-score" id="scoreB">0</div>
+        <div class="sb-name"><span id="nameB"></span><span class="sb-suit" id="suitB"></span></div>
+        <div class="sb-flag"></div>
+      </div>
+      <div id="targetLbl"></div>
+    </header>
+
+    <footer id="controls">
+      <button id="moveA" class="team-btn a" type="button">
+        <span class="lbl"><small>Richtig für</small><b id="btnNameA"></b></span>
+        <svg class="arrow" viewBox="0 0 100 100"><path d="M18 14 58 50 18 86M46 14 86 50 46 86"/></svg>
+      </button>
+
+      <div class="mid-ctrl">
+        <div class="card-row">
+          <button id="drawBtn" class="btn gold" type="button">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>
+            Karte ziehen
+          </button>
+          <button id="pickBtn" class="btn navy" type="button">Karte<br>wählen</button>
+          <div id="chip" class="chip"></div>
+        </div>
+        <div class="hint-row">Frage stellen &middot; richtige Antwort &rarr; Ball per Teamknopf bewegen</div>
+        <div class="tool-row">
+          <button id="undoBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button>
+          <button id="setBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Einstellungen</button>
+          <button id="fsBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
+          <button id="resetBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Neues Spiel</button>
+        </div>
+      </div>
+
+      <button id="moveB" class="team-btn b" type="button">
+        <svg class="arrow" viewBox="0 0 100 100"><path d="M82 14 42 50 82 86M54 14 14 50 54 86"/></svg>
+        <span class="lbl"><small>Richtig für</small><b id="btnNameB"></b></span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Tor-Animation -->
+  <div id="goalFx">
+    <div class="fx-flash"></div>
+    <div class="fx-rays"></div>
+    <div class="fx-band"></div>
+    <div class="fx-text">TOOOR!</div>
+    <div class="fx-team" id="fxTeam"></div>
+    <div class="fx-score" id="fxScore"></div>
+  </div>
+  <div id="confetti"></div>
+
+  <!-- Karte -->
+  <div id="cardOv" class="overlay">
+    <div class="card-stage">
+      <div id="bigCard" class="bigcard"><div class="bc-inner">
+        <div class="bc-back"><div class="bc-logo">T<b>A</b></div></div>
+        <div class="bc-front" id="cardFront"></div>
+      </div></div>
+      <div class="card-text">
+        <div class="card-kicker">Kartenaufruf</div>
+        <div id="cardHead" class="card-head"></div>
+        <div id="cardTeams" class="card-teams"></div>
+        <p class="card-note">Nur wer diese Karte hat, darf antworten.</p>
+        <button class="btn gold wide" type="button" data-close>Weiter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Karte wählen -->
+  <div id="pickOv" class="overlay">
+    <div class="panel">
+      <h2>Karte wählen</h2>
+      <div id="pickGrid" class="pick-grid"></div>
+      <div class="panel-foot">
+        <button id="clearUsed" class="btn navy" type="button">Gezogene Karten zurücksetzen</button>
+        <button class="btn ghost" type="button" data-close>Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Einstellungen -->
+  <div id="setOv" class="overlay">
+    <div class="panel settings">
+      <h2>Einstellungen</h2>
+      <div id="setBody"></div>
+      <div class="panel-foot">
+        <button class="btn ghost" type="button" data-close>Abbrechen</button>
+        <button id="setApply" class="btn gold" type="button">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bestätigung -->
+  <div id="confirmOv" class="overlay">
+    <div class="panel small">
+      <h2>Neues Spiel starten?</h2>
+      <p>Spielstand, Ballposition, Spielzeit und gezogene Karten werden zurückgesetzt.</p>
+      <div class="panel-foot">
+        <button class="btn ghost" type="button" data-close>Abbrechen</button>
+        <button id="confirmYes" class="btn gold" type="button">Neues Spiel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spielende -->
+  <div id="endOv" class="overlay">
+    <div class="end-box">
+      <svg class="trophy" viewBox="0 0 100 100"><path d="M28 12h44v22a22 22 0 0 1-44 0z"/><path d="M28 18H14v6a14 14 0 0 0 14 14M72 18h14v6a14 14 0 0 1-14 14" fill="none" stroke-width="6"/><path d="M45 56h10v14H45zM32 72h36v8H32zM26 82h48v8H26z"/></svg>
+      <div id="endTitle" class="end-title"></div>
+      <div id="endSub" class="end-sub"></div>
+      <div id="endScore" class="end-score"></div>
+      <div class="panel-foot">
+        <button class="btn ghost" type="button" data-close>Weiterspielen</button>
+        <button id="endNew" class="btn gold" type="button">Neues Spiel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
