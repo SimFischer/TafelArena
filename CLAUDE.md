@@ -25,3 +25,4 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
   localStorage-Schlüssel `tafelarena-jeopardy-*`; Beispielquiz `SAMPLE` in jeopardy/app.js.
   Fest eingebaute Allgemeinwissen-Quizze Kl. 5–9 (`BUILTIN`, je 6×5, 500 = schwer) im Reiter „Fertige Quizze“ (öffnet über „Fragen“);
   „Spielen“ übernimmt das Quiz direkt und stellt die Kategorienzahl auf alle Kategorien.
+  Gespeichertes aktuelles Quiz mit dem Titel eines fertigen Quiz wird beim Start durch dessen aktuelle Fassung ersetzt.
