@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TafelArena – Bosskampf</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='26' fill='%237B61FF'/%3E%3Cpath d='M50 22l7.6 15.4 17 2.5-12.3 12 2.9 16.9L50 60.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z' fill='%23F2C14E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <a id="homeBtn" class="btn tool" href="../"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Spielauswahl</a>
+    <div class="title"><b>Bosskampf</b><small id="modeLbl"></small></div>
+    <div id="clock" class="clock"></div>
+    <div class="tools">
+      <button id="undoBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button>
+      <button id="pauseBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>Pause</button>
+      <button id="setBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Einstellungen</button>
+      <button id="fsBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
+      <button id="newBtn" class="btn tool" type="button"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Neues Spiel</button>
+    </div>
+  </header>
+
+  <!-- Spielwelt: Hintergrund (assets/arena.jpg) und Drache (assets/dragon.png) sind getrennte, austauschbare Ebenen -->
+  <main id="world">
+    <div id="bg">
+      <svg class="hills" viewBox="0 0 1864 744" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 470 L180 330 L330 420 L520 250 L700 400 L860 300 L1040 410 L1240 260 L1420 380 L1600 290 L1864 430 V744 H0Z" fill="#C9C2EA"/>
+        <path d="M0 540 L240 430 L460 520 L700 440 L980 530 L1240 450 L1500 520 L1864 460 V744 H0Z" fill="#B3D6C9"/>
+        <path d="M0 610 Q 466 560 932 600 T 1864 590 V744 H0Z" fill="#E8DCC2"/>
+      </svg>
+      <div class="floor"></div>
+    </div>
+    <div id="bossHud">
+      <div class="hud-top"><b>Der Drache</b><span id="phaseChip" class="phase-chip"></span><span id="pctLbl" class="pct"></span></div>
+      <div id="bar"><div id="barFill"></div><div id="barTicks"></div></div>
+    </div>
+    <div id="dragonWrap">
+      <div id="aura"></div>
+      <div id="dragon"><img id="dragonImg" alt="Drache" hidden><span id="dragonPh" aria-hidden="true">🐉</span></div>
+      <svg id="shield" viewBox="-340 -340 680 680" aria-hidden="true">
+        <defs>
+          <radialGradient id="shG" r=".5"><stop offset=".72" stop-color="#AFCBFF" stop-opacity=".05"/><stop offset="1" stop-color="#AFCBFF" stop-opacity=".45"/></radialGradient>
+          <pattern id="hex" width="56" height="48.5" patternUnits="userSpaceOnUse"><path d="M14 0h28l14 24.25-14 24.25H14L0 24.25z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></pattern>
+          <clipPath id="shC"><circle r="318"/></clipPath>
+        </defs>
+        <circle r="318" fill="url(#shG)"/>
+        <rect x="-340" y="-340" width="680" height="680" fill="url(#hex)" clip-path="url(#shC)"/>
+        <circle class="rim" r="318" fill="none" stroke="#AFCBFF" stroke-width="7"/>
+        <g class="cracks" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-210-230l40 60-30 40 50 50"/><path d="M240-180l-50 40 20 50-40 30"/><path d="M-280 80l70-10 20 50 60 10"/>
+          <path d="M200 220l-40-60-60 10-20-50"/><path d="M-60 300l20-70-40-40 30-50"/><path d="M60-310l-20 70 40 30-10 60"/>
+        </g>
+      </svg>
+    </div>
+    <div id="fx"></div>
+    <div id="talk" hidden><span id="talkLbl"></span><div class="t-track"><div id="talkBar"></div></div></div>
+    <div id="banner"><b id="bannerTitle"></b><span id="bannerSub"></span></div>
+  </main>
+
+  <footer id="bottom">
+    <div class="progress">
+      <small>Gemeinsamer Fortschritt</small>
+      <div class="count"><b id="hitNum">0</b> / <span id="hitTotal">12</span> <em>Treffer</em></div>
+      <div id="dots"></div>
+    </div>
+    <div class="calls">
+      <div class="call-row">
+        <button id="pickBtn" class="btn navy" type="button"></button>
+        <button id="callBtn" class="btn gold" type="button"></button>
+        <button id="releaseBtn" class="btn navy" type="button">Frage<br>freigeben</button>
+      </div>
+      <div id="chip" class="chip"></div>
+    </div>
+    <div id="hitArea" class="hit-area"></div>
+  </footer>
+
+  <!-- Karten- / Nummernaufruf (wie Jeopardy) -->
+  <div id="cardOv" class="overlay">
+    <div class="card-stage">
+      <div id="bigCard" class="bigcard"><div class="bc-inner">
+        <div class="bc-back"><div class="bc-logo">T<b>A</b></div></div>
+        <div class="bc-front" id="cardFront"></div>
+      </div></div>
+      <div class="card-text">
+        <div class="card-kicker" id="cardKicker"></div>
+        <div id="cardHead" class="card-head"></div>
+        <p class="card-note" id="cardNote"></p>
+        <button class="btn gold wide" type="button" data-close>Weiter</button>
+      </div>
+    </div>
+  </div>
+  <div id="pickOv" class="overlay">
+    <div class="panel">
+      <h2 id="pickTitle"></h2>
+      <div id="pickGrid" class="pick-grid"></div>
+      <div class="panel-foot">
+        <button id="clearUsed" class="btn navy" type="button">Gezogene zurücksetzen</button>
+        <button class="btn ghost" type="button" data-close>Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="setOv" class="overlay">
+    <div class="panel">
+      <h2>Einstellungen</h2>
+      <div id="setBody"></div>
+      <div class="panel-foot">
+        <button class="btn ghost" type="button" data-close>Abbrechen</button>
+        <button id="setApply" class="btn gold" type="button">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmOv" class="overlay">
+    <div class="panel small">
+      <h2>Neues Spiel starten?</h2>
+      <p>Der Drache erhält seine volle Energie zurück. Die Einstellungen bleiben erhalten.</p>
+      <div class="panel-foot">
+        <button class="btn ghost" type="button" data-close>Abbrechen</button>
+        <button id="confirmYes" class="btn gold" type="button">Neues Spiel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pauseOv" class="overlay">
+    <div class="end-box">
+      <div class="end-title">Pause</div>
+      <p class="end-sub small">Der Drache wartet geduldig.</p>
+      <div class="panel-foot"><button id="resumeBtn" class="btn gold" type="button">Weiter</button></div>
+    </div>
+  </div>
+
+  <div id="endOv" class="overlay">
+    <div class="end-box">
+      <svg class="trophy" viewBox="0 0 100 100"><path d="M28 12h44v22a22 22 0 0 1-44 0z"/><path d="M28 18H14v6a14 14 0 0 0 14 14M72 18h14v6a14 14 0 0 1-14 14" fill="none" stroke-width="6"/><path d="M45 56h10v14H45zM32 72h36v8H32zM26 82h48v8H26z"/></svg>
+      <div id="endTitle" class="end-title"></div>
+      <div id="endSub" class="end-sub"></div>
+      <div class="panel-foot">
+        <button id="endClose" class="btn ghost" type="button" data-close></button>
+        <button id="endNew" class="btn gold" type="button">Neues Spiel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="callFx"><div id="callText" class="call-text"></div></div>
+  <div id="confetti"></div>
+  <div id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

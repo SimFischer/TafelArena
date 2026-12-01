@@ -26,3 +26,4 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
   Fest eingebaute Allgemeinwissen-Quizze Kl. 5–9 (`BUILTIN`, je 6×5, 500 = schwer) im Reiter „Fertige Quizze“ (öffnet über „Fragen“);
   „Spielen“ übernimmt das Quiz direkt und stellt die Kategorienzahl auf alle Kategorien.
   Gespeichertes aktuelles Quiz mit dem Titel eines fertigen Quiz wird beim Start durch dessen aktuelle Fassung ersetzt.
+- `boss/` = Bosskampf (kooperativ, Drache, 3 Phasen, 4 Zauber, 6 Antwortmodi). Optionale Bilder: `boss/assets/arena.jpg`, `boss/assets/dragon.png` (werden automatisch erkannt, sonst Platzhalter).
