@@ -272,10 +272,15 @@ function loadPoses() { // vorab laden, damit Wechsel ohne Verzögerung erfolgen
 }
 /* Ebenen-Drache (optional): Körper fest, Flügel drehen um die Schultergelenke, Unterkiefer senkt sich.
    Ersetzt die Grundhaltung, sobald alle vier Ebenen geladen sind. Drehpunkte in Prozent der 1120-px-Leinwand. */
-const RIG = { wl: ['dragon-wing-left.png', '41.25% 39.3%'], wr: ['dragon-wing-right.png', '59.64% 38.57%'], body: ['dragon-body.png'], jaw: ['dragon-jaw.png'] };
+const RIG = { wl: ['dragon-wing-left.png', '41.25% 39.3%'], wr: ['dragon-wing-right.png', '59.64% 38.57%'], body: ['dragon-body.png'],
+  head: ['dragon-head.png', '50.54% 33.2%'], jaw: ['dragon-jaw.png'] }; // Kopf dreht um den Halsansatz (566 | 372 px)
+const LIDS = { lid: 'dragon-eyelids.png', lidh: 'dragon-eyelids-half.png' }; // optional: Blinzeln
 let rig = null, rigAnims = [];
 function loadRig() {
-  const parts = Object.entries(RIG), loaded = {};
+  const parts = Object.entries(RIG), loaded = {}, lids = {};
+  const addLids = () => { const h = rigLayer('head'); if (!h) return;
+    for (const [k, src] of Object.entries(lids)) if (!h.querySelector('.f-' + k)) h.insertAdjacentHTML('beforeend', `<img class="f-${k}" src="${src}" alt="" style="opacity:0">`); };
+  for (const [k, f] of Object.entries(LIDS)) { const im = new Image(); im.onload = () => { lids[k] = im.src; addLids(); }; im.src = 'assets/' + f; }
   parts.forEach(([k, [f]]) => {
     const im = new Image();
     im.onload = () => {
@@ -283,9 +288,11 @@ function loadRig() {
       if (Object.keys(loaded).length < parts.length) return;
       rig = document.createElement('div'); rig.className = 'pose rig'; rig.dataset.pose = 'base';
       // Verschachtelt, damit sich Bewegungen überlagern statt sich zu überschreiben:
-      // .r-all (Gewichtsverlagerung um die Füße) › Flügel (Atem-Mitschwingen › Flügelschlag) + .r-core (Atmen) › Körper + Kiefer (Atem › Maul)
+      // .r-all (Gewichtsverlagerung) › Flügel (Atem › Flügelschlag) + .r-core (Atmen) › Körper + .r-head (Kopf/Hals) › Kopf, Kiefer (Atem › Maul), Lider
       const lay = (n, o, inner) => `<div class="r-${n}"${o ? ` style="transform-origin:${o}"` : ''}>${inner || `<img class="f-${n}" src="${loaded[n]}" alt=""${o ? ` style="transform-origin:${o}"` : ''}>`}</div>`;
-      rig.innerHTML = `<div class="r-all">${lay('wl', RIG.wl[1])}${lay('wr', RIG.wr[1])}<div class="r-core"><img class="f-body" src="${loaded.body}" alt="">${lay('jaw')}</div></div>`;
+      rig.innerHTML = `<div class="r-all">${lay('wl', RIG.wl[1])}${lay('wr', RIG.wr[1])}<div class="r-core"><img class="f-body" src="${loaded.body}" alt="">` +
+        `<div class="r-head" style="transform-origin:${RIG.head[1]}"><img class="f-head" src="${loaded.head}" alt="">${lay('jaw')}</div></div></div>`;
+      setTimeout(addLids);
       const flat = $('#dragonBody .pose[data-pose="base"]'); if (flat) flat.dataset.pose = 'base-flat';
       $('#dragonBody').appendChild(rig);
       const ph = $('#dragonPh'); if (ph) ph.remove();
@@ -410,8 +417,25 @@ function lifeLoop(fn, min, max) { // eigener, leicht variierender Takt je Bewegu
   const run = () => { if (alive() && !still() && curPose === 'base' && !busy) fn(); setTimeout(run, rnd(min, max) / (phase() === 3 ? 1.3 : phase() === 2 ? 1.12 : 1)); };
   setTimeout(run, rnd(800, 2500));
 }
+function headLoop() { // Kopf und Hals neigen/wenden sich langsam, mit kurzen Haltepunkten – wachsam, nie hektisch
+  const ms = rnd(2600, 4800);
+  if (alive() && !still() && curPose === 'base') {
+    const k = amp(), a = rnd(-3.2, 3.2) * k, b = rnd(-1.6, 1.6) * k;
+    lifeAnim(rigLayer('head'), [{ transform: 'none' }, { transform: `rotate(${a}deg)`, offset: .35 }, { transform: `rotate(${a * .8}deg)`, offset: .6 }, { transform: `rotate(${b}deg)`, offset: .85 }, { transform: 'none' }], ms);
+  }
+  setTimeout(headLoop, ms + rnd(150, 1600)); // nie zwei Kopfbewegungen übereinander
+}
+function blink() { // halb → ganz → halb geschlossen, gelegentlich doppelt
+  const full = rigPart('lid'), half = rigPart('lidh'); if (!full) return;
+  const once = delay => {
+    if (half) half.animate([{ opacity: 0 }, { opacity: 1, offset: .28 }, { opacity: 0, offset: .29 }, { opacity: 0, offset: .71 }, { opacity: 1, offset: .72 }, { opacity: 0 }], { duration: 240, delay });
+    full.animate([{ opacity: 0 }, { opacity: 0, offset: half ? .29 : 0 }, { opacity: 1, offset: half ? .3 : .2 }, { opacity: 1, offset: half ? .7 : .8 }, { opacity: 0, offset: half ? .71 : 1 }, { opacity: 0 }], { duration: 240, delay });
+  };
+  once(0); if (Math.random() < .2) once(360);
+}
 function startLife() {
-  breatheLoop(); swayLoop();
+  breatheLoop(); swayLoop(); headLoop();
+  lifeLoop(blink, 2500, 7000);                               // Blinzeln
   lifeLoop(() => wings(Math.random() < .55), 3800, 8000);   // Flügel regelmäßig, mal ganzer Schlag, mal Anheben
   lifeLoop(jawMove, 5500, 11000);                            // Maul
   lifeLoop(() => smoke(Math.random() < .5 ? 1 : 2), 2600, 6000); // Rauch aus den Nüstern

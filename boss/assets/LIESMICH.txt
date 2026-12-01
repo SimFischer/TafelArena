@@ -16,3 +16,9 @@ dragon-wing-left.png   Drehpunkt Schulter 462 | 440 px   (RIG in app.js)
 dragon-wing-right.png  Drehpunkt Schulter 668 | 432 px
 dragon-jaw.png         wird zum Öffnen abgesenkt
 Alle vier übereinander (Flügel, Körper, Kiefer) = dragon.png.
+
+Kopf-Ebenen (Version 2 des Rigs – dragon-body.png enthält seitdem KEINEN Kopf mehr):
+dragon-head.png           Kopf + oberer Hals, Drehpunkt Halsansatz 566 | 372 px; Unterkiefer und Lider hängen daran
+dragon-eyelids.png        geschlossene Lider (Blinzeln)
+dragon-eyelids-half.png   halb geschlossene Lider (weicher Übergang)
+Reihenfolge: Flügel, Körper, Kopf, Unterkiefer, Lider = dragon.png.
