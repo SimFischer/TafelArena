@@ -98,8 +98,8 @@ const BUILTIN = [
       ['Welche Farbe entsteht, wenn man Blau und Gelb mischt?', 'Grün'],
       ['Wie viele Tage hat ein Schaltjahr?', '366'],
       ['Welcher Planet wird „der Rote Planet“ genannt?', 'Mars'],
-      ['Wie viele Felder hat ein Schachbrett?', '64'],
-      ['Wer schrieb das Kinderbuch „Das doppelte Lottchen“?', 'Erich Kästner']]]
+      ['In welcher italienischen Stadt steht ein berühmter schiefer Turm?', 'In Pisa'],
+      ['Wie viele Felder hat ein Schachbrett?', '64']]]
   ]),
   GQ(6, [
     ['Geografie', [
@@ -173,7 +173,7 @@ const BUILTIN = [
     ['Sprache', [
       ['Wie lautet das Simple Past von „go“?', 'went'],
       ['Wie nennt man ein spannendes Erzählgedicht wie „Der Erlkönig“?', 'Ballade'],
-      ['Wer schrieb die Ballade „Der Erlkönig“?', 'Johann Wolfgang von Goethe'],
+      ['Was bedeutet die Redewendung „jemandem einen Bären aufbinden“?', 'Jemandem eine Lüge oder Unwahrheit erzählen'],
       ['Setze ins Passiv: „Der Hund beißt den Mann.“', '„Der Mann wird vom Hund gebissen.“'],
       ['Setze ins Present Perfect: „I eat an apple.“', '„I have eaten an apple.“']]]
   ]),
@@ -213,7 +213,7 @@ const BUILTIN = [
       ['Wie nennt man ein sprachliches Bild ohne „wie“, z. B. „Er ist ein schlauer Fuchs“?', 'Metapher'],
       ['Wie heißt das Reimschema aabb?', 'Paarreim'],
       ['Welcher Modus wird in der indirekten Rede verwendet: „Er sagt, er sei krank“?', 'Konjunktiv I'],
-      ['Welche Epoche des 18. Jahrhunderts setzte auf die Vernunft – Motto: „Habe Mut, dich deines eigenen Verstandes zu bedienen!“?', 'Die Aufklärung (Zitat von Immanuel Kant)']]]
+      ['Wie nennt man ein Wort, das vorwärts und rückwärts gelesen gleich ist, z. B. „Anna“ oder „Rentner“?', 'Palindrom']]]
   ]),
   GQ(9, [
     ['Geschichte', [
@@ -250,8 +250,8 @@ const BUILTIN = [
       ['Wer schrieb das Drama „Faust“?', 'Johann Wolfgang von Goethe'],
       ['Wie heißt die Textsorte, in der man Argumente für und gegen eine Frage abwägt?', 'Erörterung'],
       ['Welches jüdische Mädchen schrieb im Versteck in Amsterdam ein berühmtes Tagebuch?', 'Anne Frank'],
-      ['Wer schrieb das Drama „Die Räuber“?', 'Friedrich Schiller'],
-      ['Wie heißt die Epoche, in der Goethe und Schiller gemeinsam in Weimar wirkten?', 'Weimarer Klassik']]]
+      ['Wie heißt das Stilmittel der starken Übertreibung, z. B. „Das habe ich dir schon tausendmal gesagt!“?', 'Hyperbel'],
+      ['Was bedeutet das Fremdwort „ambivalent“?', 'Zwiespältig, widersprüchlich (gleichzeitig positive und negative Gefühle/Seiten)']]]
   ])
 ];
 
