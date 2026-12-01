@@ -135,7 +135,7 @@ const BUILTIN = [
     ['Deutsch & Kultur', [
       ['Welche Brüder sammelten Märchen wie „Hänsel und Gretel“?', 'Die Brüder Grimm (Jacob und Wilhelm)'],
       ['Wer malte die „Mona Lisa“?', 'Leonardo da Vinci'],
-      ['Welche Schreibweise ist richtig: „Farrad“, „Fahrad“ oder „Fahrrad“?', '„Fahrrad“ (fahr + Rad)'],
+      ['Welche Schreibweise ist richtig: „Reperatur“, „Reparatur“ oder „Repparatur“?', '„Reparatur“ (wie „reparieren“)'],
       ['Wie lautet die Mehrzahl von „Atlas“?', 'Atlanten (auch: Atlasse)'],
       ['Welcher berühmte Komponist wurde 1770 in Bonn geboren und wurde später taub?', 'Ludwig van Beethoven']]]
   ]),
@@ -212,7 +212,7 @@ const BUILTIN = [
       ['Wer schrieb „Romeo und Julia“?', 'William Shakespeare'],
       ['Wie nennt man ein sprachliches Bild ohne „wie“, z. B. „Er ist ein schlauer Fuchs“?', 'Metapher'],
       ['Was bedeutet die Redewendung „etwas auf dem Kerbholz haben“?', 'Etwas angestellt / etwas Unrechtes getan haben'],
-      ['„seit“ oder „seid“: „Ich warte ___ einer Stunde.“ – Wie schreibt man es und warum?', '„seit“ – es geht um Zeit; „seid“ kommt von „sein“ (ihr seid)'],
+      ['Welche Schreibweise ist richtig: „agressiv“, „aggressiv“ oder „aggresiv“?', '„aggressiv“ (doppeltes g und doppeltes s)'],
       ['Wie nennt man ein Wort, das vorwärts und rückwärts gelesen gleich ist, z. B. „Anna“ oder „Rentner“?', 'Palindrom']]]
   ]),
   GQ(9, [
@@ -249,7 +249,7 @@ const BUILTIN = [
     ['Deutsch & Kultur', [
       ['Wer schrieb das Drama „Faust“?', 'Johann Wolfgang von Goethe'],
       ['Welches jüdische Mädchen schrieb im Versteck in Amsterdam ein berühmtes Tagebuch?', 'Anne Frank'],
-      ['„Standard“ oder „Standart“ – was ist richtig?', '„Standard“ (mit d am Ende)'],
+      ['Welche Schreibweise ist richtig: „Resource“, „Ressource“ oder „Ressourse“?', '„Ressource“ (doppeltes s, c am Ende)'],
       ['Was bedeutet die Redewendung „Perlen vor die Säue werfen“?', 'Etwas Wertvolles jemandem geben, der es nicht zu schätzen weiß'],
       ['Was bedeutet das Fremdwort „ambivalent“?', 'Zwiespältig, widersprüchlich (gleichzeitig positive und negative Gefühle/Seiten)']]]
   ])
