@@ -9,3 +9,10 @@ dragon-defeated.png    1120 x 1120 px  transparent, Kopf gesenkt, Flügel angele
 boss-cover.webp        1200 x 600 px   Kachelbild für die Startseite
 Wichtig: Alle Drachenposen deckungsgleich auf derselben Leinwand (gleicher Standpunkt der Füße),
 damit die Überblendungen ohne Sprünge wirken. Rauch kommt aus ca. 16,5 % Bildhöhe (NOSE in app.js).
+
+Ebenen-Drache (ersetzt die Grundhaltung, wenn alle vier vorhanden sind; flüssige Flügel- und Maulbewegung):
+dragon-body.png        Körper ohne Flügel/Unterkiefer, mit Mundinnerem
+dragon-wing-left.png   Drehpunkt Schulter 462 | 440 px   (RIG in app.js)
+dragon-wing-right.png  Drehpunkt Schulter 668 | 432 px
+dragon-jaw.png         wird zum Öffnen abgesenkt
+Alle vier übereinander (Flügel, Körper, Kiefer) = dragon.png.

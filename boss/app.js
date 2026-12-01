@@ -206,14 +206,43 @@ function loadPoses() { // vorab laden, damit Wechsel ohne Verzögerung erfolgen
     const im = new Image();
     im.onload = () => {
       have[k] = true;
-      const img = document.createElement('img'); img.className = 'pose'; img.dataset.pose = k; img.src = im.src; img.alt = k === 'base' ? 'Drache' : '';
+      const img = document.createElement('img'); img.className = 'pose'; img.dataset.pose = k === 'base' && rig ? 'base-flat' : k; img.src = im.src; img.alt = k === 'base' ? 'Drache' : '';
       $('#dragonBody').appendChild(img);
       if (k === 'base') { const ph = $('#dragonPh'); if (ph) ph.remove(); } // Platzhalter nur als Fallback – mit echter Grafik vollständig entfernen
       setPose(curPose); render();
     };
     im.src = 'assets/' + f;
   }
+  loadRig();
 }
+/* Ebenen-Drache (optional): Körper fest, Flügel drehen um die Schultergelenke, Unterkiefer senkt sich.
+   Ersetzt die Grundhaltung, sobald alle vier Ebenen geladen sind. Drehpunkte in Prozent der 1120-px-Leinwand. */
+const RIG = { wl: ['dragon-wing-left.png', '41.25% 39.3%'], wr: ['dragon-wing-right.png', '59.64% 38.57%'], body: ['dragon-body.png'], jaw: ['dragon-jaw.png'] };
+let rig = null, rigAnims = [];
+function loadRig() {
+  const parts = Object.entries(RIG), loaded = {};
+  parts.forEach(([k, [f]]) => {
+    const im = new Image();
+    im.onload = () => {
+      loaded[k] = im.src;
+      if (Object.keys(loaded).length < parts.length) return;
+      rig = document.createElement('div'); rig.className = 'pose rig'; rig.dataset.pose = 'base';
+      rig.innerHTML = parts.map(([n, [, o]]) => `<img class="r-${n}" src="${loaded[n]}" alt=""${o ? ` style="transform-origin:${o}"` : ''}>`).join('');
+      const flat = $('#dragonBody .pose[data-pose="base"]'); if (flat) flat.dataset.pose = 'base-flat';
+      $('#dragonBody').appendChild(rig);
+      const ph = $('#dragonPh'); if (ph) ph.remove();
+      have.base = true; setPose(curPose);
+    };
+    im.src = 'assets/' + f;
+  });
+}
+const rigPart = n => rig && rig.querySelector('.r-' + n);
+function rigAnim(n, frames, ms) { // weiche Bewegung eines Körperteils (Web Animations API, kein Dauerloop)
+  const el = rigPart(n); if (!el) return;
+  const a = el.animate(frames, { duration: ms, easing: 'ease-in-out' }); rigAnims.push(a);
+  a.onfinish = a.oncancel = () => { rigAnims = rigAnims.filter(x => x !== a); };
+}
+const stopRig = () => rigAnims.slice().forEach(a => a.cancel());
 const still = () => paused || document.hidden;
 const canIdle = () => !busy && !still() && phase() > 0 && !$('.overlay.show');
 function poseSeq(steps) { // [[pose, ms], …] – wird abgebrochen, sobald eine neue Reaktion beginnt
@@ -222,17 +251,36 @@ function poseSeq(steps) { // [[pose, ms], …] – wird abgebrochen, sobald eine
   return tok;
 }
 // Flügel: ganzer Schlag oder nur kurzes Anheben, Haltezeiten leicht zufällig – kein mechanischer Takt
+// Flügel: mit Ebenen flüssig gedreht (Amplitude/Tempo leicht zufällig), sonst Wechsel der Flügel-Posen
 function wings(full) {
+  if (rig && curPose === 'base') {
+    const up = rnd(10, 14) * (phase() === 3 ? 1.15 : 1), dn = rnd(5, 8), ms = full ? rnd(2000, 2600) : rnd(1400, 1900);
+    const f = s => full ? [{ transform: 'none' }, { transform: `rotate(${s * up}deg)`, offset: .32 }, { transform: `rotate(${-s * dn}deg)`, offset: .66 }, { transform: `rotate(${s * up * .4}deg)`, offset: .85 }, { transform: 'none' }]
+      : [{ transform: 'none' }, { transform: `rotate(${s * up * .7}deg)`, offset: .45 }, { transform: 'none' }];
+    rigAnim('wl', f(1), ms); rigAnim('wr', f(-1), ms * rnd(.97, 1.03));
+    return;
+  }
   if (!have.up) return;
   const h = () => rnd(520, 820);
   poseSeq(full && have.down ? [['up', h()], ['down', h()], ['up', h()], ['base', 0]] : [['up', rnd(900, 1400)], ['base', 0]]);
 }
+// Drohgebärde: idle mit Ebenen (Maul öffnet sich, Flügel spreizen sich); bei Phasenwechseln (ms gesetzt) die ausdrucksstarke Brüll-Pose
 function roar(cls, ms) {
+  if (rig && !ms && curPose === 'base') {
+    const t = rnd(1500, 2100), open = rnd(1.2, 1.7);
+    rigAnim('jaw', [{ transform: 'none' }, { transform: `translateY(${open}%)`, offset: .25 }, { transform: `translateY(${open}%)`, offset: .75 }, { transform: 'none' }], t);
+    rigAnim('wl', [{ transform: 'none' }, { transform: 'rotate(7deg)', offset: .3 }, { transform: 'rotate(7deg)', offset: .7 }, { transform: 'none' }], t);
+    rigAnim('wr', [{ transform: 'none' }, { transform: 'rotate(-7deg)', offset: .3 }, { transform: 'rotate(-7deg)', offset: .7 }, { transform: 'none' }], t);
+    setTimeout(() => smoke(3), t * .3);
+    return;
+  }
   if (!have.roar && have.base) return;
+  stopRig();
   poseSeq([['roar', ms || rnd(1300, 1800)], ['base', 0]]);
   setTimeout(() => smoke(3), 250);
 }
 function react() {
+  stopRig();
   const p = phase(), tok = poseSeq([['hit', p === 3 ? 700 : 520], ['base', 0]]);
   restart($('#dragon'), 'hit');
   return tok;
