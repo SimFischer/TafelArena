@@ -142,11 +142,11 @@ const BUILTIN = [
       ['Wie viel ist die Hälfte von ¾?', '3/8'],
       ['Wie viele Ecken, Kanten und Flächen hat ein Würfel?', '8 Ecken, 12 Kanten, 6 Flächen']]],
     ['Physik & Weltall', [
-      ['Welches Metall wird von einem Magneten angezogen: Kupfer, Eisen oder Aluminium?', 'Eisen'],
+      ['Wie lange braucht die Erde einmal um die Sonne?', 'Ein Jahr (etwa 365 Tage)'],
       ['Welches ist der größte Planet unseres Sonnensystems?', 'Jupiter'],
       ['Wer betrat 1969 als erster Mensch den Mond?', 'Neil Armstrong'],
       ['Wie heißt die Galaxie, in der unser Sonnensystem liegt?', 'Die Milchstraße'],
-      ['Wie lange braucht das Licht der Sonne ungefähr bis zur Erde?', 'Etwa 8 Minuten']]],
+      ['Wie lange braucht der Mond ungefähr einmal um die Erde?', 'Etwa einen Monat (rund 27–29 Tage)']]],
     ['Deutsch & Kultur', [
       ['Welche Brüder sammelten Märchen wie „Hänsel und Gretel“?', 'Die Brüder Grimm (Jacob und Wilhelm)'],
       ['Wer malte die „Mona Lisa“?', 'Leonardo da Vinci'],
@@ -280,6 +280,7 @@ const NEWGAME = () => ({ scores: [0, 0, 0, 0], played: {}, used: [], card: null,
 let S = Object.assign(clone(DEF), store.get(KEY.set, {}));
 let Q = store.get(KEY.quiz, null);
 if (!validate(Q).ok) Q = clone(SAMPLE);
+{ const b = BUILTIN.concat([SAMPLE]).find(x => x.title === Q.title); if (b) Q = clone(b); } // fertige Quizze immer in aktueller Fassung
 let G = Object.assign(NEWGAME(), store.get(KEY.game, {}));
 let H = [], cur = null, D = null, E = null, tab = 'edit', SC = 1, cardToken = 0;
 let PR = { subject: '', grade: '', topic: '', cats: 5, qpc: 5, extra: '' };
