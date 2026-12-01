@@ -64,7 +64,7 @@ const GQ = (grade, cats) => ({ title: `Allgemeinwissen Klasse ${grade}`, subject
   categories: cats.map(([name, qs]) => ({ name, questions: qs5(qs) })) });
 const BUILTIN = [
   GQ(5, [
-    ['Erdkunde', [
+    ['Geografie', [
       ['In welchem Bundesland liegt München?', 'Bayern'],
       ['Wie heißt die Hauptstadt von Österreich?', 'Wien'],
       ['Wie viele Kontinente gibt es?', 'Sieben (Afrika, Antarktika, Asien, Australien, Europa, Nordamerika, Südamerika)'],
@@ -88,7 +88,7 @@ const BUILTIN = [
       ['Wie viele Minuten hat ein Tag?', '1440 Minuten'],
       ['Welche beiden Zahlen zwischen 20 und 30 sind Primzahlen?', '23 und 29'],
       ['Welche Zahl ist die römische Zahl MMXXVI?', '2026']]],
-    ['Deutsch & Englisch', [
+    ['Sprache', [
       ['Wie heißt „Dienstag“ auf Englisch?', 'Tuesday'],
       ['Zu welcher Wortart gehört „laufen“?', 'Verb (Tunwort)'],
       ['Wie nennt man die Wörter „der“, „die“ und „das“?', 'Bestimmte Artikel (Begleiter)'],
@@ -102,7 +102,7 @@ const BUILTIN = [
       ['Wer schrieb das Kinderbuch „Das doppelte Lottchen“?', 'Erich Kästner']]]
   ]),
   GQ(6, [
-    ['Erdkunde', [
+    ['Geografie', [
       ['Wie heißt die Hauptstadt von Italien?', 'Rom'],
       ['Welcher große Fluss fließt durch Köln und Düsseldorf?', 'Der Rhein'],
       ['Welches ist das flächenmäßig größte Land der Erde?', 'Russland'],
@@ -140,7 +140,7 @@ const BUILTIN = [
       ['Welcher berühmte Komponist wurde 1770 in Bonn geboren und wurde später taub?', 'Ludwig van Beethoven']]]
   ]),
   GQ(7, [
-    ['Erdkunde', [
+    ['Geografie', [
       ['Wie heißt der höchste Berg der Erde?', 'Mount Everest'],
       ['Wie heißt die größte Wüste Afrikas?', 'Sahara'],
       ['Wie heißt der Wald am Äquator, in dem es fast täglich regnet?', 'Tropischer Regenwald'],
@@ -170,7 +170,7 @@ const BUILTIN = [
       ['In welcher Einheit misst man die Kraft?', 'Newton (N)'],
       ['In welchem Spiegel siehst du dich auf dem Kopf stehend: in einem Hohlspiegel oder in einem Wölbspiegel?', 'Hohlspiegel (z. B. die Innenseite eines Löffels)'],
       ['Wie nennt man den direkten Übergang von fest zu gasförmig?', 'Sublimieren (Sublimation)']]],
-    ['Deutsch & Englisch', [
+    ['Sprache', [
       ['Wie lautet das Simple Past von „go“?', 'went'],
       ['Wie nennt man ein spannendes Erzählgedicht wie „Der Erlkönig“?', 'Ballade'],
       ['Wer schrieb die Ballade „Der Erlkönig“?', 'Johann Wolfgang von Goethe'],
@@ -202,18 +202,18 @@ const BUILTIN = [
       ['Wie heißen die Blutgefäße, die das Blut vom Herzen wegführen?', 'Arterien (Schlagadern)'],
       ['Wie heißen die drei Hauptnährstoffe?', 'Kohlenhydrate, Fette, Eiweiße (Proteine)'],
       ['Welches Enzym im Speichel beginnt schon im Mund mit der Verdauung von Stärke?', 'Amylase']]],
-    ['Welt & Gesellschaft', [
+    ['Geografie & Welt', [
       ['Wie heißt die Hauptstadt der USA?', 'Washington, D.C.'],
       ['Aus wie vielen Bundesstaaten bestehen die USA?', '50'],
       ['Wie heißt die Währung Großbritanniens?', 'Pfund Sterling'],
       ['Wie viele Mitgliedstaaten hat die Europäische Union?', '27'],
       ['Wie heißt der Breitenkreis bei etwa 23,5° nördlicher Breite?', 'Nördlicher Wendekreis (Wendekreis des Krebses)']]],
-    ['Sprache & Kunst', [
-      ['Wie lautet das Simple Past von „buy“?', 'bought'],
+    ['Deutsch & Kultur', [
       ['Wer schrieb „Romeo und Julia“?', 'William Shakespeare'],
       ['Wie nennt man ein sprachliches Bild ohne „wie“, z. B. „Er ist ein schlauer Fuchs“?', 'Metapher'],
+      ['Wie heißt das Reimschema aabb?', 'Paarreim'],
       ['Welcher Modus wird in der indirekten Rede verwendet: „Er sagt, er sei krank“?', 'Konjunktiv I'],
-      ['Welcher Maler schuf das Bild „Die Sternennacht“?', 'Vincent van Gogh']]]
+      ['Welche Epoche des 18. Jahrhunderts setzte auf die Vernunft – Motto: „Habe Mut, dich deines eigenen Verstandes zu bedienen!“?', 'Die Aufklärung (Zitat von Immanuel Kant)']]]
   ]),
   GQ(9, [
     ['Geschichte', [
@@ -246,12 +246,12 @@ const BUILTIN = [
       ['Welches Element steht im Periodensystem an erster Stelle?', 'Wasserstoff (H)'],
       ['Welches Gas entsteht bei der Verbrennung von Kohle, Öl und Gas und verstärkt den Treibhauseffekt?', 'Kohlenstoffdioxid (CO₂)'],
       ['Wie nennt man die Reaktion einer Säure mit einer Lauge, bei der Salz und Wasser entstehen?', 'Neutralisation']]],
-    ['Welt & Kultur', [
+    ['Deutsch & Kultur', [
       ['Wer schrieb das Drama „Faust“?', 'Johann Wolfgang von Goethe'],
-      ['Welcher Physiker entwickelte die Relativitätstheorie?', 'Albert Einstein'],
-      ['Welche Sprache spricht man in Brasilien?', 'Portugiesisch'],
-      ['Wie heißt die Hauptstadt von Kanada?', 'Ottawa'],
-      ['In welcher Stadt hat das Europäische Parlament seinen offiziellen Sitz?', 'Straßburg (Frankreich)']]]
+      ['Wie heißt die Textsorte, in der man Argumente für und gegen eine Frage abwägt?', 'Erörterung'],
+      ['Welches jüdische Mädchen schrieb im Versteck in Amsterdam ein berühmtes Tagebuch?', 'Anne Frank'],
+      ['Wer schrieb das Drama „Die Räuber“?', 'Friedrich Schiller'],
+      ['Wie heißt die Epoche, in der Goethe und Schiller gemeinsam in Weimar wirkten?', 'Weimarer Klassik']]]
   ])
 ];
 
