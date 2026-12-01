@@ -65,31 +65,24 @@ svg{display:block}
 
 /* Drache: 680 px groß, Füße auf dem Boden (unterer Rand der Bilddatei = Standfläche) */
 #dragonWrap{position:absolute;left:50%;bottom:58px;width:680px;height:680px;margin-left:-340px;z-index:2}
-#dragon{position:absolute;inset:0;transform-origin:50% 95%;transition:filter .4s,transform .6s cubic-bezier(.3,1.2,.4,1)}
-#dragonBody{position:absolute;inset:0;transform-origin:50% 95%;animation:breathe 4.8s ease-in-out infinite}
-.pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .3s ease;
+/* Drache: keine Skalierung, Füße bleiben fest. Lebendigkeit entsteht durch Posenwechsel (JS), Rauch und kurze Licht-Reaktionen. */
+#dragon{position:absolute;inset:0;transform-origin:50% 89%;transition:filter .4s}
+#dragonBody{position:absolute;inset:0}
+/* Posen werden hart gewechselt (keine Überblendung = keine Doppelbilder); alle Posen sind fußgenau deckungsgleich */
+.pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;visibility:hidden;
   filter:drop-shadow(0 14px 18px rgba(36,52,87,.2))}
-.pose.on{opacity:1}
+.pose.on{visibility:visible}
 #dragonPh{position:absolute;inset:0;display:grid;place-items:center;font-size:470px;line-height:1;filter:drop-shadow(0 18px 20px rgba(36,52,87,.25))}
-@keyframes breathe{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.012,1.024)}}
-@keyframes breathe3{0%,100%{transform:none}50%{transform:translateY(-8px) scale(1.02,1.035)}}
-.phase3 #dragonBody{animation:breathe3 3.8s ease-in-out infinite}
-.won #dragonBody{animation-duration:6.5s}
+#dragonPh[hidden]{display:none}
 #shadow{position:absolute;left:50%;bottom:40px;width:460px;height:70px;margin-left:-230px;border-radius:50%;
-  background:radial-gradient(ellipse,rgba(36,52,87,.32),rgba(36,52,87,.12) 55%,transparent 72%);animation:shadowB 4.8s ease-in-out infinite}
-@keyframes shadowB{50%{transform:scaleX(.95);opacity:.8}}
-.phase3 #shadow{animation-duration:3.8s}
-#dragon.hit{animation:dhit .5s ease}
-.phase3 #dragon.hit{animation:dhit3 .7s ease}
-@keyframes dhit{0%{filter:brightness(1.6)}20%{transform:translateX(-14px) rotate(-2deg)}45%{transform:translateX(12px) rotate(2deg)}70%{transform:translateX(-5px)}100%{filter:none;transform:none}}
-@keyframes dhit3{0%{filter:brightness(1.8) drop-shadow(0 0 30px #F2C14E)}20%{transform:translateX(-20px) rotate(-3deg) scale(.97)}45%{transform:translateX(16px) rotate(3deg)}70%{transform:translateX(-6px)}100%{filter:none;transform:none}}
+  background:radial-gradient(ellipse,rgba(36,52,87,.32),rgba(36,52,87,.12) 55%,transparent 72%)}
+/* Treffer: kurzes Aufleuchten und minimales Zurückweichen um die Fußlinie */
+#dragon.hit{animation:dhit .45s ease-out}
+.phase3 #dragon.hit{animation:dhit3 .6s ease-out}
+@keyframes dhit{0%{filter:brightness(1.5)}35%{transform:rotate(-.8deg)}100%{filter:none;transform:none}}
+@keyframes dhit3{0%{filter:brightness(1.7) drop-shadow(0 0 30px #F2C14E)}35%{transform:rotate(-1.2deg)}100%{filter:none;transform:none}}
 #dragon.frost{filter:drop-shadow(0 0 30px #AFCBFF) saturate(.5) brightness(1.15) hue-rotate(10deg)}
-#dragon.roar{transform:translateY(-10px) scale(1.04)}
-#dragon.rise{transform:translateY(-18px) scale(1.07)}
-#dragon.flap{animation:flap 2.4s ease-in-out}
-@keyframes flap{25%,75%{transform:scale(1.03,.985)}50%{transform:scale(.985,1.02) translateY(-6px)}}
-.won #dragon{transform:translateY(40px) rotate(-6deg) scale(.86)}
-.won.has-defeated #dragon{transform:translateY(6px)}
+.won:not(.has-defeated) #dragon{transform:translateY(40px) rotate(-6deg) scale(.86)} /* nur Platzhalter ohne Siegesgrafik */
 #aura{position:absolute;left:50%;top:52%;width:920px;height:920px;margin:-460px;border-radius:50%;opacity:0;transform:scale(.6);transition:opacity 1s,transform 1s;
   background:radial-gradient(circle,rgba(242,193,78,.42),rgba(245,154,61,.18) 45%,transparent 68%)}
 .phase3 #aura{opacity:1;transform:none;animation:auraP 6s ease-in-out infinite 1s}

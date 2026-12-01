@@ -201,14 +201,14 @@ function setPose(p) {
   const use = have[p] ? p : 'base';
   $$('#dragonBody .pose').forEach(i => i.classList.toggle('on', i.dataset.pose === use));
 }
-function loadPoses() { // vorab laden, damit Wechsel ohne Verzögerung überblenden
+function loadPoses() { // vorab laden, damit Wechsel ohne Verzögerung erfolgen
   for (const [k, f] of Object.entries(POSES)) {
     const im = new Image();
     im.onload = () => {
       have[k] = true;
       const img = document.createElement('img'); img.className = 'pose'; img.dataset.pose = k; img.src = im.src; img.alt = k === 'base' ? 'Drache' : '';
       $('#dragonBody').appendChild(img);
-      if (k === 'base') $('#dragonPh').hidden = true;
+      if (k === 'base') { const ph = $('#dragonPh'); if (ph) ph.remove(); } // Platzhalter nur als Fallback – mit echter Grafik vollständig entfernen
       setPose(curPose); render();
     };
     im.src = 'assets/' + f;
@@ -221,34 +221,44 @@ function poseSeq(steps) { // [[pose, ms], …] – wird abgebrochen, sobald eine
   steps.forEach(([p, ms]) => { setTimeout(() => { if (tok === poseTok) setPose(p); }, t); t += ms; });
   return tok;
 }
-function wings() {
-  if (have.up || have.down) poseSeq([['up', 800], ['down', 800], ['up', 800], ['base', 0]]);
-  else { poseTok++; restart($('#dragon'), 'flap'); }
+// Flügel: ganzer Schlag oder nur kurzes Anheben, Haltezeiten leicht zufällig – kein mechanischer Takt
+function wings(full) {
+  if (!have.up) return;
+  const h = () => rnd(520, 820);
+  poseSeq(full && have.down ? [['up', h()], ['down', h()], ['up', h()], ['base', 0]] : [['up', rnd(900, 1400)], ['base', 0]]);
 }
-function roar(cls = 'roar', ms = 1500) {
-  const d = $('#dragon'), tok = poseSeq([['roar', ms], ['base', 0]]);
-  d.classList.add(cls); smoke(4);
-  setTimeout(() => { if (tok === poseTok) d.classList.remove(cls); }, ms);
+function roar(cls, ms) {
+  if (!have.roar && have.base) return;
+  poseSeq([['roar', ms || rnd(1300, 1800)], ['base', 0]]);
+  setTimeout(() => smoke(3), 250);
 }
 function react() {
-  const p = phase(), tok = poseSeq([['hit', p === 3 ? 700 : 500], ['base', 0]]);
-  $('#dragon').classList.remove('roar', 'rise', 'flap');
+  const p = phase(), tok = poseSeq([['hit', p === 3 ? 700 : 520], ['base', 0]]);
   restart($('#dragon'), 'hit');
   return tok;
 }
+// Kopfhöhe je Pose (Brüllen/Treffer senken den Kopf etwas) für den Rauchansatz
+const noseY = () => NOSE.y + ({ roar: 68, hit: 27 }[curPose] || 0);
 function smoke(n = 1) {
   if (reduced || phase() === 0) return;
   for (let i = 0; i < n; i++) setTimeout(() => {
-    const s = part('smoke', NOSE.x + rnd(-30, 30), NOSE.y + rnd(-6, 6));
+    const s = part('smoke', NOSE.x + rnd(-30, 30), noseY() + rnd(-6, 6));
     s.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: .8, offset: .2 }, { opacity: 0, transform: `translate(${rnd(-50, 50)}px,-${rnd(90, 150)}px) scale(${rnd(1.8, 2.6)})` }],
       { duration: 2400, easing: 'ease-out', fill: 'forwards' });
   }, i * 180);
 }
-function idleLoop() { // gelegentliche Flügelschläge und Drohgebärden, dezent
+let lastIdle = '';
+function idleLoop() { // unregelmäßige Abstände und wechselnde Aktionen, nie zweimal dieselbe hintereinander
   setTimeout(() => {
-    if (canIdle() && !reduced) Math.random() < (phase() === 3 ? .4 : .25) ? roar() : wings();
+    if (canIdle() && !reduced) {
+      const p = phase(), pool = [['wings', 4], ['lift', 3], ['roar', p === 3 ? 3 : 1.5], ['smoke', p >= 2 ? 2 : 0], ['rest', 2]].filter(a => a[0] !== lastIdle && a[1]);
+      let r = Math.random() * pool.reduce((s, a) => s + a[1], 0), act = pool[0][0];
+      for (const [a, w] of pool) { if ((r -= w) <= 0) { act = a; break; } }
+      lastIdle = act;
+      if (act === 'wings') wings(true); else if (act === 'lift') wings(false); else if (act === 'roar') roar(); else if (act === 'smoke') smoke(2);
+    }
     idleLoop();
-  }, rnd(7000, 11000));
+  }, rnd(4500, 13000));
 }
 function smokeLoop() { setTimeout(() => { if (canIdle() && phase() >= 2) smoke(Math.random() < .5 ? 1 : 2); smokeLoop(); }, rnd(3000, 5500)); }
 document.addEventListener('visibilitychange', () => world.classList.toggle('still', still()));
