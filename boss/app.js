@@ -50,7 +50,9 @@ const phase = () => { const p = pct(); return p <= 0 ? 0 : p >= 67 ? 1 : p >= 34
 const PHASE = ['Besiegt!', 'Phase 1 · Schutzschild', 'Phase 2 · Erwachter Drache', 'Phase 3 · Das große Finale'];
 function render() {
   const p = phase(), P = Math.max(0, pct());
-  world.className = p ? 'phase' + p : 'won';
+  world.className = (p ? 'phase' + p : 'won') + (have.defeated ? ' has-defeated' : '') + (still() ? ' still' : '');
+  if (!p && curPose !== 'defeated') { poseTok++; setPose('defeated'); $('#dragon').classList.remove('roar', 'rise', 'flap'); }
+  else if (p && curPose === 'defeated') setPose('base');
   $('#barFill').style.width = P + '%';
   $('#pctLbl').textContent = P + ' %';
   $('#phaseChip').textContent = PHASE[p];
@@ -188,13 +190,76 @@ const SPELLS = {
   }
 };
 const CHEERS = ['Treffer!', 'Volltreffer!', 'Super!', 'Stark!', 'Weiter so!', 'Klasse!'];
+/* ---------- Drache: Posen, Atmen, Idle-Verhalten, Rauch ---------- */
+// Optionale Posen in boss/assets/. Fehlt eine Datei, bleibt die Grundhaltung (bzw. der Platzhalter) sichtbar.
+const POSES = { base: 'dragon.png', up: 'dragon-wings-up.png', down: 'dragon-wings-down.png', roar: 'dragon-roar.png', hit: 'dragon-hit.png', defeated: 'dragon-defeated.png' };
+const have = {}, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let curPose = 'base', poseTok = 0;
+const NOSE = { x: 932, y: 44 + 680 * .3 }; // Nüstern in Weltkoordinaten (ca. 30 % von oben im Drachenbild)
+function setPose(p) {
+  curPose = p;
+  const use = have[p] ? p : 'base';
+  $$('#dragonBody .pose').forEach(i => i.classList.toggle('on', i.dataset.pose === use));
+}
+function loadPoses() { // vorab laden, damit Wechsel ohne Verzögerung überblenden
+  for (const [k, f] of Object.entries(POSES)) {
+    const im = new Image();
+    im.onload = () => {
+      have[k] = true;
+      const img = document.createElement('img'); img.className = 'pose'; img.dataset.pose = k; img.src = im.src; img.alt = k === 'base' ? 'Drache' : '';
+      $('#dragonBody').appendChild(img);
+      if (k === 'base') $('#dragonPh').hidden = true;
+      setPose(curPose); render();
+    };
+    im.src = 'assets/' + f;
+  }
+}
+const still = () => paused || document.hidden;
+const canIdle = () => !busy && !still() && phase() > 0 && !$('.overlay.show');
+function poseSeq(steps) { // [[pose, ms], …] – wird abgebrochen, sobald eine neue Reaktion beginnt
+  const tok = ++poseTok; let t = 0;
+  steps.forEach(([p, ms]) => { setTimeout(() => { if (tok === poseTok) setPose(p); }, t); t += ms; });
+  return tok;
+}
+function wings() {
+  if (have.up || have.down) poseSeq([['up', 800], ['down', 800], ['up', 800], ['base', 0]]);
+  else { poseTok++; restart($('#dragon'), 'flap'); }
+}
+function roar(cls = 'roar', ms = 1500) {
+  const d = $('#dragon'), tok = poseSeq([['roar', ms], ['base', 0]]);
+  d.classList.add(cls); smoke(4);
+  setTimeout(() => { if (tok === poseTok) d.classList.remove(cls); }, ms);
+}
+function react() {
+  const p = phase(), tok = poseSeq([['hit', p === 3 ? 700 : 500], ['base', 0]]);
+  $('#dragon').classList.remove('roar', 'rise', 'flap');
+  restart($('#dragon'), 'hit');
+  return tok;
+}
+function smoke(n = 1) {
+  if (reduced || phase() === 0) return;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const s = part('smoke', NOSE.x + rnd(-30, 30), NOSE.y + rnd(-6, 6));
+    s.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: .8, offset: .2 }, { opacity: 0, transform: `translate(${rnd(-50, 50)}px,-${rnd(90, 150)}px) scale(${rnd(1.8, 2.6)})` }],
+      { duration: 2400, easing: 'ease-out', fill: 'forwards' });
+  }, i * 180);
+}
+function idleLoop() { // gelegentliche Flügelschläge und Drohgebärden, dezent
+  setTimeout(() => {
+    if (canIdle() && !reduced) Math.random() < (phase() === 3 ? .4 : .25) ? roar() : wings();
+    idleLoop();
+  }, rnd(7000, 11000));
+}
+function smokeLoop() { setTimeout(() => { if (canIdle() && phase() >= 2) smoke(Math.random() < .5 ? 1 : 2); smokeLoop(); }, rnd(3000, 5500)); }
+document.addEventListener('visibilitychange', () => world.classList.toggle('still', still()));
+
 function shatter() {
   for (let i = 0; i < 28; i++) {
-    const a = i / 28 * Math.PI * 2, x = 932 + Math.cos(a) * 300, y = 388 + Math.sin(a) * 300, e = part('shard', x, y);
+    const a = i / 28 * Math.PI * 2, x = 932 + Math.cos(a) * 370, y = 384 + Math.sin(a) * 370, e = part('shard', x, y);
     e.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * rnd(120, 260)}px,${Math.sin(a) * rnd(120, 260) + 80}px) rotate(${rnd(-300, 300)}deg) scale(.5)`, opacity: 0 }],
       { duration: rnd(800, 1200), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   }
-  burst('flake', 932, 388, 18, 340, 1000, '✻');
+  burst('flake', 932, 384, 22, 420, 1000, '✻');
 }
 function banner(title, sub) { $('#bannerTitle').textContent = title; $('#bannerSub').textContent = sub; restart($('#banner'), 'show'); }
 
@@ -206,7 +271,7 @@ function hit(type) {
   const before = phase(); H.push(G.hits); G.hits++; save();
   const k = before === 3 ? 1.6 : 1, delay = SPELLS[type](k);
   setTimeout(() => {
-    if (before === 1) restart($('#shield'), 'flash'); else restart($('#dragon'), 'hit');
+    if (before === 1) restart($('#shield'), 'flash'); else react();
     if (before === 3) restart(world, 'shake');
     restart($('#bar'), 'hitflash');
     const p = part('pop', T.x + rnd(-160, 160), T.y - 170, CHEERS[Math.random() * CHEERS.length | 0]);
@@ -218,6 +283,8 @@ function hit(type) {
     if (after === 0) { setTimeout(victory, 500); wait = 2200; }
     else if (after !== before) {
       if (before === 1) shatter();
+      // Phase 2: Drohgebärde · Phase 3: der Drache richtet sich auf, goldene Aura erscheint (CSS)
+      setTimeout(() => after === 2 ? roar('roar', 1600) : roar('rise', 1800), 350);
       setTimeout(() => after === 2 ? banner('Der Schild ist gebrochen!', 'Jetzt trifft jeder Zauber den Drachen direkt.') : banner('Das große Finale!', 'Nur noch wenige richtige Antworten!'), 450);
       wait = 2600;
     }
@@ -252,7 +319,7 @@ function newGame() {
   banner('Der Drache erscheint!', 'Besiegt ihn gemeinsam – jede richtige Antwort zählt.');
 }
 function setPause(on) {
-  paused = on; $('#pauseBtn').classList.toggle('on', on);
+  paused = on; $('#pauseBtn').classList.toggle('on', on); world.classList.toggle('still', still());
   if (on) show('#pauseOv'); else hide('#pauseOv');
 }
 
@@ -422,12 +489,10 @@ addEventListener('resize', fit);
 const bgImg = new Image();
 bgImg.onload = () => { $('#bg').style.setProperty('--bgimg', `url(${bgImg.src})`); $('#bg').classList.add('img'); };
 bgImg.src = 'assets/arena.jpg';
-const drImg = new Image();
-drImg.onload = () => { $('#dragonImg').src = drImg.src; $('#dragonImg').hidden = false; $('#dragonPh').hidden = true; };
-drImg.src = 'assets/dragon.png';
+loadPoses();
+if (reduced) document.body.classList.add('reduced');
 
 /* ---------- Start ---------- */
 if (G.hits > S.hits) G.hits = S.hits;
 if (S.limit && (G.clock == null)) G.clock = S.limit * 60;
-fit(); render(); renderControls();
-if (phase() === 0) world.className = 'won';
+fit(); render(); renderControls(); idleLoop(); smokeLoop();

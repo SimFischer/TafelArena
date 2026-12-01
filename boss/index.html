@@ -39,7 +39,10 @@
     </div>
     <div id="dragonWrap">
       <div id="aura"></div>
-      <div id="dragon"><img id="dragonImg" alt="Drache" hidden><span id="dragonPh" aria-hidden="true">🐉</span></div>
+      <div id="shadow"></div>
+      <!-- #dragon: Reaktionen (Treffer, Drohen, Sieg) · #dragonBody: Atmen · .pose-Bilder werden per JS geladen und überblendet -->
+      <div id="dragon"><div id="dragonBody"><span id="dragonPh" aria-hidden="true">🐉</span></div></div>
+      <div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <svg id="shield" viewBox="-340 -340 680 680" aria-hidden="true">
         <defs>
           <radialGradient id="shG" r=".5"><stop offset=".72" stop-color="#AFCBFF" stop-opacity=".05"/><stop offset="1" stop-color="#AFCBFF" stop-opacity=".45"/></radialGradient>

@@ -145,6 +145,8 @@ h1 b{color:var(--honey);font-weight:inherit;text-shadow:0 7px 0 var(--navy)}
 <script>
 const fit=()=>document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;
 addEventListener('resize',fit);fit();
+// Bosskampf-Cover (optional): ersetzt die gezeichnete Illustration, sobald boss/assets/boss-cover.webp vorhanden ist
+const cover=new Image();cover.onload=()=>{const a=document.querySelector('.art.boss');a.style.background=`url(${cover.src}) center/cover`;a.querySelector('svg').remove();};cover.src='boss/assets/boss-cover.webp';
 </script>
 </body>
 </html>

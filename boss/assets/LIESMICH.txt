@@ -1,0 +1,11 @@
+Grafiken für Bosskampf (werden automatisch erkannt; fehlende Dateien = Platzhalter):
+arena.jpg              3728 x 1496 px  Hintergrund, freie Bodenfläche mittig unten
+dragon.png             1120 x 1120 px  transparent, Grundhaltung, frontal, Füße am unteren Bildrand
+dragon-wings-up.png    1120 x 1120 px  transparent, Flügel oben  (gleiche Position/Größe wie dragon.png)
+dragon-wings-down.png  1120 x 1120 px  transparent, Flügel unten
+dragon-roar.png        1120 x 1120 px  transparent, Drohgebärde
+dragon-hit.png         1120 x 1120 px  transparent, Trefferreaktion
+dragon-defeated.png    1120 x 1120 px  transparent, Kopf gesenkt, Flügel angelegt
+boss-cover.webp        1200 x 600 px   Kachelbild für die Startseite
+Wichtig: Alle Drachenposen deckungsgleich auf derselben Leinwand (gleicher Standpunkt der Füße),
+damit die Überblendungen ohne Sprünge wirken. Rauch kommt aus ca. 30 % Bildhöhe (NOSE in app.js).
