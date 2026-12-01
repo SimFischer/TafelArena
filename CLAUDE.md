@@ -19,7 +19,7 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
 - Optionale Assets für später: `assets/stadium.jpg` (Stadionhintergrund 1920×1080), `assets/logo.svg`.
 
 ## Struktur
-- `/` (index.html, style.css, app.js) = Tafelfußball – URL bleibt unverändert, Code nicht für andere Spiele anpassen.
-- `start/` = Spielauswahl (2 Kacheln). `jeopardy/` = Jeopardy (eigene index.html, style.css, app.js).
+- `/` (index.html) = Spielauswahl (Startseite). `fussball/` = Tafelfußball (Code nicht für andere Spiele anpassen).
+- `start/` = nur Umleitung auf `/` für alte Links. `jeopardy/` = Jeopardy (helles, farbiges Design; Kategorienfarben `THEMES`, Teamsymbole `ICONS`).
 - Jeopardy: Quiz-JSON {title, subject, grade, categories[{name, questions[{points, question, answer}]}]}, max. 6 Kategorien × 5 Fragen.
   localStorage-Schlüssel `tafelarena-jeopardy-*`; Beispielquiz `SAMPLE` in jeopardy/app.js.

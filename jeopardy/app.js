@@ -18,6 +18,21 @@ const SUITS = [ // Spielfarbe je Mannschaft in fester Reihenfolge
 ];
 const SWATCHES = ['#1d6fe0', '#e63946', '#2bb673', '#f5c542', '#8338ec', '#ff7b00', '#18c8e0', '#ff4fa3', '#f2f2f2', '#22262f'];
 const MODES = [['team', 'Mannschaftsduell'], ['cards', 'Kartenduell'], ['numbers', 'Geheimes Zahlenduell']];
+// Farbwelt je Kategorie (wiederholt sich ab der 7.): Grundton, dunkel, hell, Schrift
+const THEMES = [
+  ['#8366ff', '#5a3ee0', '#efebff', '#4527c4'], ['#2f8cff', '#1769d9', '#e5f0ff', '#0f56b8'],
+  ['#14b8a6', '#0b8f83', '#dff7f3', '#076b62'], ['#ff8a3d', '#e2640f', '#fff0e3', '#a94600'],
+  ['#ff5c8a', '#df3a6a', '#ffe8ef', '#ad1d4a'], ['#4cbf4f', '#2c9a30', '#e6f7e6', '#1f7223']
+];
+const themeVars = i => { const [b, d, l, t] = THEMES[i % THEMES.length]; return `--b:${b};--d:${d};--l:${l};--i:${t};--rgb:${hexRgb(b).join(',')}`; };
+const ICONS = [ // Mannschaftssymbole: Stern, Blitz, Flamme, Krone
+  'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z',
+  'M13.5 2 4.5 13.5h6.5L10 22l9.5-12H13z',
+  'M12 2c.8 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.3 1-3.9 2.2-5 .1 2.1 1 3.2 2.1 3.4C10.6 8.6 10.4 5 12 2z',
+  'M3 7.5l4.6 4L12 4.5l4.4 7 4.6-4-2 11.5H5z'
+];
+const icon = i => `<svg viewBox="0 0 24 24"><path d="${ICONS[i]}"/></svg>`;
+let lastKey = null;
 const DEF = {
   teams: [{ name: 'Team Blau', color: '#1d6fe0' }, { name: 'Team Rot', color: '#e63946' }, { name: 'Team Grün', color: '#2bb673' }, { name: 'Team Gold', color: '#f5c542' }],
   teamCount: 2, cats: 5, qpc: 5, timer: 0, penalty: false,
@@ -159,21 +174,26 @@ function renderBoard() {
   const bd = boardData(), b = $('#board');
   b.style.gridTemplateColumns = `repeat(${bd.length},1fr)`;
   b.style.gridTemplateRows = `108px repeat(${S.qpc},1fr)`;
-  let h = bd.map(c => `<div class="cat"><span>${esc(c.name)}</span></div>`).join('');
-  for (let qi = 0; qi < S.qpc; qi++) for (const c of bd) {
+  let h = bd.map((c, ci) => `<div class="cat" style="${themeVars(ci)}"><span>${esc(c.name)}</span></div>`).join('');
+  for (let qi = 0; qi < S.qpc; qi++) bd.forEach((c, ci) => {
     const q = c.qs[qi];
-    if (!q) { h += '<div class="cell empty"></div>'; continue; }
+    if (!q) { h += '<div class="cell empty"></div>'; return; }
     const p = G.played[q.key], t = p && p.t != null ? S.teams[p.t] : null;
-    h += `<button class="cell${p ? ' played' : ''}" data-key="${q.key}" type="button"><span class="pts">${q.points}</span>` +
-      (p ? `<span class="who" style="--c:${t ? t.color : '#3a4664'};--t:${t ? textOn(t.color) : '#fff'}">${t ? esc(t.name) : 'Ohne Wertung'}</span>` : '') + '</button>';
-  }
-  b.innerHTML = h;
-  $$('.cat').forEach(el => fitText(el, 30, 15));
+    h += `<button class="cell${p ? ' played' : ''}${p && q.key === lastKey ? ' fresh' : ''}" data-key="${q.key}" type="button" style="${themeVars(ci)}"><span class="pts">${q.points}</span>` +
+      (p ? `<span class="who" style="--c:${t ? t.color : '#a5abc4'};--t:${t ? textOn(t.color) : '#fff'}">${t ? esc(t.name) : 'Ohne Wertung'}</span>` : '') + '</button>';
+  });
+  b.innerHTML = h; lastKey = null;
+  $$('.cat').forEach(el => fitText(el, 34, 16));
 }
 function renderTeams() {
   $('#teams').innerHTML = teams().map((t, i) =>
-    `<div class="team${G.scores[i] < 0 ? ' neg' : ''}" style="--c:${t.color};--rgb:${hexRgb(t.color).join(',')}">` +
-    `<div class="tn">${S.mode === 'cards' ? `<i>${SUITS[i].s}</i>` : ''}${esc(t.name)}</div><div class="ts">${G.scores[i]}</div></div>`).join('');
+    `<div class="team${G.scores[i] < 0 ? ' neg' : ''}" style="--c:${t.color};--t:${textOn(t.color)};--rgb:${hexRgb(t.color).join(',')}">` +
+    `<div class="ic">${icon(i)}</div><div class="tn">${S.mode === 'cards' ? `<i>${SUITS[i].s}</i>` : ''}${esc(t.name)}</div><div class="ts">${G.scores[i]}</div></div>`).join('');
+  markLead();
+}
+function markLead() { // Führende Mannschaft(en) hervorheben, sobald Punkte vergeben sind
+  const sc = G.scores.slice(0, S.teamCount), max = Math.max(...sc);
+  $$('.team').forEach((el, i) => el.classList.toggle('lead', max > 0 && sc[i] === max));
 }
 function applyTheme() {
   $('#qTitle').textContent = Q.title;
@@ -196,6 +216,7 @@ function openQ(cell) {
   $('#qAns').classList.remove('show'); $('#showAns').disabled = false;
   renderAwards();
   const card = $('#qCard'), r = toStage(cell);
+  card.setAttribute('style', themeVars(+key.split('-')[0]));
   card.classList.remove('anim'); card.classList.add('closed');
   card.style.transform = `translate(${r.x - 50}px,${r.y - 36}px) scale(${r.w / 1820},${r.h / 1008})`;
   show('#qOv'); void card.offsetWidth;
@@ -207,7 +228,7 @@ function closeQ() { stopTimer(); hide('#qOv'); cur = null; }
 function renderAwards() {
   const pts = cur.q.points;
   $('#awards').innerHTML = teams().map((t, i) =>
-    `<div class="award" style="--c:${t.color};--t:${textOn(t.color)}"><button class="plus" type="button" data-award="${i}"><b>+${pts}</b><span>${esc(t.name)}</span></button>` +
+    `<div class="award" style="--c:${t.color};--t:${textOn(t.color)}"><button class="plus" type="button" data-award="${i}">${icon(i)}<span class="aw"><b>+${pts}</b><span>${esc(t.name)}</span></span></button>` +
     (S.penalty ? `<button class="minus" type="button" data-pen="${i}" aria-label="Punktabzug">−${pts}</button>` : '') + '</div>').join('') +
     '<button id="noScore" class="btn ghost" type="button">Ohne Wertung</button>';
 }
@@ -219,7 +240,7 @@ const snap = () => { H.push(clone({ scores: G.scores, played: G.played })); if (
 
 function award(i) {
   const pts = cur.q.points, from = G.scores[i];
-  snap(); G.scores[i] += pts; G.played[cur.key] = { t: i }; save();
+  snap(); G.scores[i] += pts; G.played[cur.key] = { t: i }; lastKey = cur.key; save();
   closeQ(); renderBoard();
   fly(i, '+' + pts, () => countUp(i, from, G.scores[i]));
 }
@@ -230,12 +251,13 @@ function penalty(i) {
   toast(`−${pts} Punkte für ${S.teams[i].name}`);
 }
 function noScore() {
-  snap(); G.played[cur.key] = { t: null }; save();
+  snap(); G.played[cur.key] = { t: null }; lastKey = cur.key; save();
   closeQ(); renderBoard(); checkEnd(300);
 }
 function fly(i, txt, done) {
   const f = $('#fly'), r = toStage($$('.team')[i]);
   f.style.setProperty('--c', S.teams[i].color);
+  f.style.setProperty('--t', textOn(S.teams[i].color));
   f.textContent = txt;
   f.style.transition = 'none'; f.style.opacity = 1;
   f.style.transform = 'translate(960px,470px) translate(-50%,-50%) scale(1.25)';
@@ -251,7 +273,7 @@ function countUp(i, from, to) {
   const step = now => {
     const k = Math.min(1, (now - t0) / 700);
     num.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-    if (k < 1) requestAnimationFrame(step); else { el.classList.toggle('neg', to < 0); checkEnd(500); }
+    if (k < 1) requestAnimationFrame(step); else { el.classList.toggle('neg', to < 0); markLead(); checkEnd(500); }
   };
   requestAnimationFrame(step);
 }
