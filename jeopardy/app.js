@@ -135,7 +135,7 @@ const BUILTIN = [
     ['Deutsch & Kultur', [
       ['Welche Brüder sammelten Märchen wie „Hänsel und Gretel“?', 'Die Brüder Grimm (Jacob und Wilhelm)'],
       ['Wer malte die „Mona Lisa“?', 'Leonardo da Vinci'],
-      ['Wie viele „r“ hat das Wort „Fahrrad“ – und wo?', 'Zwei: Fah-r-r-ad (Fahr + Rad)'],
+      ['Welche Schreibweise ist richtig: „Farrad“, „Fahrad“ oder „Fahrrad“?', '„Fahrrad“ (fahr + Rad)'],
       ['Wie lautet die Mehrzahl von „Atlas“?', 'Atlanten (auch: Atlasse)'],
       ['Welcher berühmte Komponist wurde 1770 in Bonn geboren und wurde später taub?', 'Ludwig van Beethoven']]]
   ]),
@@ -174,7 +174,7 @@ const BUILTIN = [
       ['Wie lautet die Mehrzahl des englischen Wortes „mouse“?', 'mice'],
       ['Was bedeutet die Redewendung „jemandem einen Bären aufbinden“?', 'Jemandem eine Lüge oder Unwahrheit erzählen'],
       ['Aus welcher Sprache stammen Wörter wie „Pizza“, „Konto“ und „Cello“?', 'Italienisch'],
-      ['Buchstabiere das Wort „Rhythmus“.', 'R-h-y-t-h-m-u-s'],
+      ['Welche Schreibweise ist richtig: „Rytmus“, „Rhytmus“ oder „Rhythmus“?', '„Rhythmus“ (zweimal h: Rh… und …th…)'],
       ['Was ist ein Anglizismus? Nenne ein Beispiel.', 'Ein aus dem Englischen übernommenes Wort, z. B. Team, Computer, cool, chatten']]]
   ]),
   GQ(8, [
