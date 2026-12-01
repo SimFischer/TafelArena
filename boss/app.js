@@ -270,7 +270,10 @@ function loadRig() {
       loaded[k] = im.src;
       if (Object.keys(loaded).length < parts.length) return;
       rig = document.createElement('div'); rig.className = 'pose rig'; rig.dataset.pose = 'base';
-      rig.innerHTML = parts.map(([n, [, o]]) => `<img class="r-${n}" src="${loaded[n]}" alt=""${o ? ` style="transform-origin:${o}"` : ''}>`).join('');
+      // Verschachtelt, damit sich Bewegungen überlagern statt sich zu überschreiben:
+      // .r-all (Gewichtsverlagerung um die Füße) › Flügel (Atem-Mitschwingen › Flügelschlag) + .r-core (Atmen) › Körper + Kiefer (Atem › Maul)
+      const lay = (n, o, inner) => `<div class="r-${n}"${o ? ` style="transform-origin:${o}"` : ''}>${inner || `<img class="f-${n}" src="${loaded[n]}" alt=""${o ? ` style="transform-origin:${o}"` : ''}>`}</div>`;
+      rig.innerHTML = `<div class="r-all">${lay('wl', RIG.wl[1])}${lay('wr', RIG.wr[1])}<div class="r-core"><img class="f-body" src="${loaded.body}" alt="">${lay('jaw')}</div></div>`;
       const flat = $('#dragonBody .pose[data-pose="base"]'); if (flat) flat.dataset.pose = 'base-flat';
       $('#dragonBody').appendChild(rig);
       const ph = $('#dragonPh'); if (ph) ph.remove();
@@ -279,7 +282,8 @@ function loadRig() {
     im.src = 'assets/' + f;
   });
 }
-const rigPart = n => rig && rig.querySelector('.r-' + n);
+const rigPart = n => rig && rig.querySelector('.f-' + n);  // Einzelbewegung (Flügelschlag, Maul)
+const rigLayer = n => rig && rig.querySelector('.r-' + n); // Grundbewegung (Atmen, Wiegen)
 function rigAnim(n, frames, ms) { // weiche Bewegung eines Körperteils (Web Animations API, kein Dauerloop)
   const el = rigPart(n); if (!el) return;
   const a = el.animate(frames, { duration: ms, easing: 'ease-in-out' }); rigAnims.push(a);
@@ -297,6 +301,7 @@ function poseSeq(steps) { // [[pose, ms], …] – wird abgebrochen, sobald eine
 // Flügel: mit Ebenen flüssig gedreht (Amplitude/Tempo leicht zufällig), sonst Wechsel der Flügel-Posen
 function wings(full) {
   if (rig && curPose === 'base') {
+    if (rigPart('wl').getAnimations().length) return; // kein Überlagern zweier Flügelbewegungen
     const up = rnd(10, 14) * (phase() === 3 ? 1.15 : 1), dn = rnd(5, 8), ms = full ? rnd(2000, 2600) : rnd(1400, 1900);
     const f = s => full ? [{ transform: 'none' }, { transform: `rotate(${s * up}deg)`, offset: .32 }, { transform: `rotate(${-s * dn}deg)`, offset: .66 }, { transform: `rotate(${s * up * .4}deg)`, offset: .85 }, { transform: 'none' }]
       : [{ transform: 'none' }, { transform: `rotate(${s * up * .7}deg)`, offset: .45 }, { transform: 'none' }];
@@ -310,6 +315,8 @@ function wings(full) {
 // Drohgebärde: idle mit Ebenen (Maul öffnet sich, Flügel spreizen sich); bei Phasenwechseln (ms gesetzt) die ausdrucksstarke Brüll-Pose
 function roar(cls, ms) {
   if (rig && !ms && curPose === 'base') {
+    if (jawBusy || rigPart('wl').getAnimations().length) return;
+    jawBusy = true; setTimeout(() => { jawBusy = false; }, 2200);
     const t = rnd(1500, 2100), open = rnd(1.2, 1.7);
     rigAnim('jaw', [{ transform: 'none' }, { transform: `translateY(${open}%)`, offset: .25 }, { transform: `translateY(${open}%)`, offset: .75 }, { transform: 'none' }], t);
     rigAnim('wl', [{ transform: 'none' }, { transform: 'rotate(7deg)', offset: .3 }, { transform: 'rotate(7deg)', offset: .7 }, { transform: 'none' }], t);
@@ -342,7 +349,8 @@ let lastIdle = '';
 function idleLoop() { // unregelmäßige Abstände und wechselnde Aktionen, nie zweimal dieselbe hintereinander
   setTimeout(() => {
     if (canIdle() && !reduced) {
-      const p = phase(), pool = [['wings', 4], ['lift', 3], ['roar', p === 3 ? 3 : 1.5], ['smoke', p >= 2 ? 2 : 0], ['rest', 2]].filter(a => a[0] !== lastIdle && a[1]);
+      // Mit Ebenen-Drache übernehmen die Lebens-Takte Flügel, Maul und Rauch – hier nur noch gelegentliche große Drohgebärden
+      const p = phase(), pool = (rig ? [['roar', p === 3 ? 3 : 1.5], ['rest', 3]] : [['wings', 4], ['lift', 3], ['roar', p === 3 ? 3 : 1.5], ['smoke', p >= 2 ? 2 : 0], ['rest', 2]]).filter(a => a[0] !== lastIdle && a[1]);
       let r = Math.random() * pool.reduce((s, a) => s + a[1], 0), act = pool[0][0];
       for (const [a, w] of pool) { if ((r -= w) <= 0) { act = a; break; } }
       lastIdle = act;
@@ -351,8 +359,58 @@ function idleLoop() { // unregelmäßige Abstände und wechselnde Aktionen, nie 
     idleLoop();
   }, [0, rnd(5500, 13000), rnd(4500, 10000), rnd(3500, 8000)][phase()] || 8000); // ab Phase 2 lebhafter
 }
-function smokeLoop() { setTimeout(() => { if (canIdle() && phase() >= 2) smoke(Math.random() < .5 ? 1 : 2); smokeLoop(); }, rnd(3000, 5500)); }
-document.addEventListener('visibilitychange', () => world.classList.toggle('still', still()));
+function smokeLoop() { setTimeout(() => { if (canIdle() && phase() >= 2 && !rig) smoke(Math.random() < .5 ? 1 : 2); smokeLoop(); }, rnd(3000, 5500)); }
+
+/* ---------- Lebendige Grundanimation des Ebenen-Drachen ----------
+   Mehrere unabhängige Takte mit leicht zufälliger Dauer/Stärke laufen gleichzeitig und überlappen:
+   Atmen (permanent), Gewichtsverlagerung, Flügel, Maul, Rauch. Ab Phase 2/3 etwas kräftiger und häufiger. */
+const amp = () => [1, 1, 1.2, 1.4][phase()] || 1;
+const alive = () => rig && !reduced && phase() > 0;
+const ease = 'cubic-bezier(.45,0,.55,1)';
+function lifeAnim(el, frames, ms) { if (el) el.animate(frames, { duration: ms, easing: ease }); }
+function breatheLoop() { // permanent: Brustkorb hebt sich minimal (nur Körper, Füße fix), Flügel und Kiefer schwingen mit
+  const ms = rnd(3400, 4600) / (phase() === 3 ? 1.2 : 1);
+  if (alive() && !still()) {
+    const k = amp() * rnd(.85, 1.15), wing = rnd(1.2, 1.8) * k;
+    lifeAnim(rigLayer('core'), [{ transform: 'none' }, { transform: `scaleY(${1 + .007 * k})`, offset: .42 }, { transform: 'none' }], ms);
+    lifeAnim(rigLayer('wl'), [{ transform: 'none' }, { transform: `rotate(${wing}deg)`, offset: .42 }, { transform: 'none' }], ms);
+    lifeAnim(rigLayer('wr'), [{ transform: 'none' }, { transform: `rotate(${-wing}deg)`, offset: .45 }, { transform: 'none' }], ms * rnd(.98, 1.02));
+    lifeAnim(rigLayer('jaw'), [{ transform: 'none' }, { transform: `translateY(${.18 * k}%)`, offset: .5 }, { transform: 'none' }], ms);
+  }
+  setTimeout(breatheLoop, ms); // nahtlos: der nächste Atemzug beginnt, wenn der vorige endet
+}
+function swayLoop() { // langsame Gewichtsverlagerung um die Fußlinie (wirkt wie leichte Kopf-/Halsbewegung)
+  const ms = rnd(6500, 9500);
+  if (alive() && !still()) { const a = rnd(.35, .6) * amp() * (Math.random() < .5 ? -1 : 1);
+    lifeAnim(rigLayer('all'), [{ transform: 'none' }, { transform: `rotate(${a}deg)`, offset: .3 }, { transform: `rotate(${-a * .6}deg)`, offset: .72 }, { transform: 'none' }], ms); }
+  setTimeout(swayLoop, ms * rnd(.85, 1)); // nächste Bewegung beginnt teils schon vor dem Ende der vorigen
+}
+let jawBusy = false;
+function jawMove() { // Maul gelegentlich öffnen und schließen, oft mit Rauch
+  if (jawBusy || !rigPart('jaw')) return;
+  jawBusy = true;
+  const ms = rnd(1200, 2000), open = rnd(.6, 1.2) * amp();
+  rigPart('jaw').animate([{ transform: 'none' }, { transform: `translateY(${open}%)`, offset: .3 }, { transform: `translateY(${open * .8}%)`, offset: .7 }, { transform: 'none' }], { duration: ms, easing: ease })
+    .onfinish = () => { jawBusy = false; };
+  if (Math.random() < .6) setTimeout(() => smoke(2), ms * .3);
+}
+function lifeLoop(fn, min, max) { // eigener, leicht variierender Takt je Bewegung
+  const run = () => { if (alive() && !still() && curPose === 'base' && !busy) fn(); setTimeout(run, rnd(min, max) / (phase() === 3 ? 1.3 : phase() === 2 ? 1.12 : 1)); };
+  setTimeout(run, rnd(800, 2500));
+}
+function startLife() {
+  breatheLoop(); swayLoop();
+  lifeLoop(() => wings(Math.random() < .55), 3800, 8000);   // Flügel regelmäßig, mal ganzer Schlag, mal Anheben
+  lifeLoop(jawMove, 5500, 11000);                            // Maul
+  lifeLoop(() => smoke(Math.random() < .5 ? 1 : 2), 2600, 6000); // Rauch aus den Nüstern
+}
+// Pause / verdeckter Tab: laufende Animationen in der Spielwelt anhalten und danach fortsetzen
+let frozen = [];
+function freeze(on) {
+  if (on) { frozen = document.getAnimations().filter(a => a.playState === 'running' && a.effect && world.contains(a.effect.target)); frozen.forEach(a => a.pause()); }
+  else { frozen.forEach(a => a.playState === 'paused' && a.play()); frozen = []; }
+}
+document.addEventListener('visibilitychange', () => { world.classList.toggle('still', still()); freeze(still()); });
 
 function shatter() {
   for (let i = 0; i < 28; i++) {
@@ -542,7 +600,7 @@ function newGame() {
   banner('Der Drache erscheint!', 'Besiegt ihn gemeinsam – jede richtige Antwort zählt.');
 }
 function setPause(on) {
-  paused = on; $('#pauseBtn').classList.toggle('on', on); world.classList.toggle('still', still());
+  paused = on; $('#pauseBtn').classList.toggle('on', on); world.classList.toggle('still', still()); freeze(still());
   if (on) show('#pauseOv'); else hide('#pauseOv');
 }
 
@@ -730,4 +788,4 @@ if (reduced) document.body.classList.add('reduced');
 /* ---------- Start ---------- */
 if (G.hits > S.hits) G.hits = S.hits;
 if (S.limit && (G.clock == null)) G.clock = S.limit * 60;
-fit(); render(); renderControls(); idleLoop(); smokeLoop();
+fit(); render(); renderControls(); idleLoop(); smokeLoop(); startLife();

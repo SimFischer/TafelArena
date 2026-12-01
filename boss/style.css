@@ -244,3 +244,5 @@ h3{font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
 .motes{position:absolute;inset:-60px;pointer-events:none}
 #dragonPh[hidden]{display:none}
 .rig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.rig div{position:absolute;inset:0}
+.rig .r-all,.rig .r-core{transform-origin:50% 89%} /* Füße bleiben fix */
