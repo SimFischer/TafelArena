@@ -116,36 +116,36 @@ const BUILTIN = [
       ['Welcher römische Feldherr und Politiker wurde 44 v. Chr. ermordet?', 'Gaius Julius Caesar']]],
     ['Biologie', [
       ['Wie viele Beine hat ein Insekt?', 'Sechs'],
-      ['Welches Säugetier kann aktiv fliegen?', 'Die Fledermaus'],
+      ['Welches ist das schnellste Landtier der Erde?', 'Der Gepard'],
       ['Welches ist das größte Organ des Menschen?', 'Die Haut'],
-      ['Wie heißen die fünf Klassen der Wirbeltiere?', 'Fische, Amphibien, Reptilien, Vögel, Säugetiere'],
+      ['Welches Säugetier legt Eier und hat einen Schnabel wie eine Ente?', 'Das Schnabeltier'],
       ['Wie heißt der grüne Farbstoff, den Pflanzen für die Fotosynthese brauchen?', 'Chlorophyll (Blattgrün)']]],
     ['Mathematik', [
       ['Wie viele Minuten sind eine Dreiviertelstunde?', '45 Minuten'],
       ['Wie schreibt man ¼ als Dezimalzahl?', '0,25'],
+      ['Wie viele Sekunden hat eine Stunde?', '3600'],
       ['Wie viel ist die Hälfte von ¾?', '3/8'],
-      ['Kürze 18/24 so weit wie möglich.', '3/4'],
-      ['Wie viel ist 2/3 + 1/4?', '11/12']]],
+      ['Wie viele Ecken, Kanten und Flächen hat ein Würfel?', '8 Ecken, 12 Kanten, 6 Flächen']]],
     ['Physik & Weltall', [
-      ['Welcher Planet ist der Sonne am nächsten?', 'Merkur'],
       ['Welches Metall wird von einem Magneten angezogen: Kupfer, Eisen oder Aluminium?', 'Eisen'],
+      ['Welches ist der größte Planet unseres Sonnensystems?', 'Jupiter'],
       ['Wer betrat 1969 als erster Mensch den Mond?', 'Neil Armstrong'],
-      ['Wie lange braucht das Licht der Sonne ungefähr bis zur Erde?', 'Etwa 8 Minuten'],
-      ['Wie viele Meter legt der Schall in der Luft ungefähr pro Sekunde zurück?', 'Etwa 340 m (rund 1 km in 3 Sekunden)']]],
+      ['Wie heißt die Galaxie, in der unser Sonnensystem liegt?', 'Die Milchstraße'],
+      ['Wie lange braucht das Licht der Sonne ungefähr bis zur Erde?', 'Etwa 8 Minuten']]],
     ['Deutsch & Kultur', [
       ['Welche Brüder sammelten Märchen wie „Hänsel und Gretel“?', 'Die Brüder Grimm (Jacob und Wilhelm)'],
       ['Wer malte die „Mona Lisa“?', 'Leonardo da Vinci'],
-      ['Wie nennt man Subjekt, Prädikat und Objekt mit einem Oberbegriff?', 'Satzglieder'],
-      ['Welches Satzglied ist „dem Hund“ im Satz „Ich gebe dem Hund einen Knochen“?', 'Dativobjekt (Wem-Fall)'],
+      ['Wie viele „r“ hat das Wort „Fahrrad“ – und wo?', 'Zwei: Fah-r-r-ad (Fahr + Rad)'],
+      ['Wie lautet die Mehrzahl von „Atlas“?', 'Atlanten (auch: Atlasse)'],
       ['Welcher berühmte Komponist wurde 1770 in Bonn geboren und wurde später taub?', 'Ludwig van Beethoven']]]
   ]),
   GQ(7, [
     ['Geografie', [
       ['Wie heißt der höchste Berg der Erde?', 'Mount Everest'],
       ['Wie heißt die größte Wüste Afrikas?', 'Sahara'],
-      ['Wie heißt der Wald am Äquator, in dem es fast täglich regnet?', 'Tropischer Regenwald'],
+      ['Wie heißt der kälteste Kontinent der Erde?', 'Antarktis (Antarktika)'],
       ['Welches Land hat die meisten Einwohner der Erde?', 'Indien (seit 2023, vor China)'],
-      ['Wie heißen die Winde, die in den Tropen das ganze Jahr in Richtung Äquator wehen?', 'Passatwinde (Passate)']]],
+      ['Wie heißt die Hauptstadt von Australien?', 'Canberra (nicht Sydney!)']]],
     ['Mittelalter', [
       ['Wie nannte man im Mittelalter einen gepanzerten Krieger zu Pferd?', 'Ritter'],
       ['Wer wurde im Jahr 800 in Rom zum Kaiser gekrönt?', 'Karl der Große'],
@@ -154,28 +154,28 @@ const BUILTIN = [
       ['Wie nennt man die Ordnung, in der ein Herr Land an Vasallen verleiht und dafür Treue und Dienste erhält?', 'Lehnswesen (Feudalismus)']]],
     ['Mathematik', [
       ['Wie viel sind 10 % von 250?', '25'],
-      ['Wie viel ist −7 + 12?', '5'],
-      ['Wie viel ist (−4) · (−6)?', '24'],
       ['Ein Pullover kostet 60 € und wird um 25 % reduziert. Was kostet er jetzt?', '45 €'],
-      ['3 Arbeiter brauchen 12 Tage für eine Arbeit. Wie lange brauchen 4 Arbeiter?', '9 Tage (antiproportional)']]],
+      ['Wie viel Grad hat ein rechter Winkel?', '90°'],
+      ['Morgens zeigt das Thermometer −5 °C, mittags ist es 12 Grad wärmer. Wie warm ist es mittags?', '7 °C'],
+      ['3 Arbeiter brauchen 12 Tage für eine Arbeit. Wie lange brauchen 4 Arbeiter?', '9 Tage']]],
     ['Biologie', [
       ['Wie nennt man die kleinste Einheit aller Lebewesen?', 'Die Zelle'],
-      ['Wie heißt die „Steuerzentrale“ einer Zelle?', 'Der Zellkern'],
-      ['Nenne einen Bestandteil, den nur Pflanzenzellen haben, Tierzellen aber nicht.', 'Zellwand, Chloroplasten oder große Vakuole'],
-      ['Wie nennt man Lebewesen wie Pilze und Bakterien, die tote Pflanzen und Tiere zersetzen?', 'Destruenten (Zersetzer)'],
-      ['Welcher Stoff entsteht bei der Fotosynthese außer Sauerstoff?', 'Traubenzucker (Glucose)']]],
+      ['Wie heißt der Vorgang, bei dem Pflanzen mit Sonnenlicht Zucker und Sauerstoff herstellen?', 'Fotosynthese'],
+      ['Welches Organ reinigt das Blut und bildet den Urin?', 'Die Niere(n)'],
+      ['Welcher Vogel kann als einziger auch rückwärts fliegen?', 'Der Kolibri'],
+      ['Zu wie viel Prozent besteht der Körper eines Erwachsenen ungefähr aus Wasser?', 'Etwa 60 % (gelten lassen: 50–70 %)']]],
     ['Physik & Chemie', [
-      ['In welchen drei Aggregatzuständen kann Wasser vorkommen?', 'Fest, flüssig, gasförmig'],
-      ['Wie nennt man den Übergang von flüssig zu gasförmig?', 'Verdampfen (Sieden)'],
-      ['In welcher Einheit misst man die Kraft?', 'Newton (N)'],
-      ['In welchem Spiegel siehst du dich auf dem Kopf stehend: in einem Hohlspiegel oder in einem Wölbspiegel?', 'Hohlspiegel (z. B. die Innenseite eines Löffels)'],
-      ['Wie nennt man den direkten Übergang von fest zu gasförmig?', 'Sublimieren (Sublimation)']]],
+      ['In welchen drei Zustandsformen kann Wasser vorkommen?', 'Fest (Eis), flüssig (Wasser), gasförmig (Dampf)'],
+      ['Warum sieht man bei einem Gewitter zuerst den Blitz und hört erst danach den Donner?', 'Licht ist viel schneller als Schall'],
+      ['Welches Gas atmen wir ein, das der Körper braucht – und welches atmen wir vermehrt aus?', 'Ein: Sauerstoff – aus: Kohlenstoffdioxid'],
+      ['Warum schwimmt Eis auf dem Wasser?', 'Eis ist leichter als die gleiche Menge flüssiges Wasser (geringere Dichte)'],
+      ['Aus welchem Gas besteht die Luft zum größten Teil?', 'Stickstoff (etwa 78 %)']]],
     ['Sprache', [
-      ['Wie lautet das Simple Past von „go“?', 'went'],
-      ['Wie nennt man ein spannendes Erzählgedicht wie „Der Erlkönig“?', 'Ballade'],
+      ['Wie lautet die Mehrzahl des englischen Wortes „mouse“?', 'mice'],
       ['Was bedeutet die Redewendung „jemandem einen Bären aufbinden“?', 'Jemandem eine Lüge oder Unwahrheit erzählen'],
-      ['Setze ins Passiv: „Der Hund beißt den Mann.“', '„Der Mann wird vom Hund gebissen.“'],
-      ['Setze ins Present Perfect: „I eat an apple.“', '„I have eaten an apple.“']]]
+      ['Aus welcher Sprache stammen Wörter wie „Pizza“, „Konto“ und „Cello“?', 'Italienisch'],
+      ['Buchstabiere das Wort „Rhythmus“.', 'R-h-y-t-h-m-u-s'],
+      ['Was ist ein Anglizismus? Nenne ein Beispiel.', 'Ein aus dem Englischen übernommenes Wort, z. B. Team, Computer, cool, chatten']]]
   ]),
   GQ(8, [
     ['Geschichte', [
@@ -187,32 +187,32 @@ const BUILTIN = [
     ['Mathematik', [
       ['Löse: 3x = 21', 'x = 7'],
       ['Löse: 2x + 5 = 17', 'x = 6'],
-      ['Welche Steigung hat die Gerade y = 3x − 2?', 'm = 3'],
-      ['Mit welcher Formel berechnet man den Umfang eines Kreises?', 'u = 2 · π · r (oder u = π · d)'],
-      ['Multipliziere aus: (a + 3)²', 'a² + 6a + 9']]],
+      ['Wie lautet die Kreiszahl π auf zwei Nachkommastellen?', '3,14'],
+      ['Wie groß ist die Summe der Innenwinkel in einem Viereck?', '360°'],
+      ['Ein Auto fährt gleichmäßig 90 km/h. Wie weit kommt es in 20 Minuten?', '30 km']]],
     ['Chemie & Physik', [
       ['Welcher Stoff hat die Formel H₂O?', 'Wasser'],
       ['In welcher Einheit misst man die elektrische Spannung?', 'Volt (V)'],
       ['Welche drei Dinge braucht ein Feuer zum Brennen?', 'Brennstoff, Sauerstoff, Zündtemperatur (Hitze)'],
       ['Welches chemische Symbol hat Gold?', 'Au'],
-      ['Aus welchen drei Teilchen ist ein Atom aufgebaut?', 'Protonen, Neutronen, Elektronen']]],
+      ['Welches Metall ist bei Zimmertemperatur flüssig?', 'Quecksilber']]],
     ['Biologie', [
       ['In welchem Organ nimmt das Blut beim Atmen Sauerstoff auf?', 'In der Lunge'],
-      ['In welchem Teil des Verdauungstrakts gelangen die meisten Nährstoffe ins Blut?', 'Im Dünndarm'],
-      ['Wie heißen die Blutgefäße, die das Blut vom Herzen wegführen?', 'Arterien (Schlagadern)'],
-      ['Wie heißen die drei Hauptnährstoffe?', 'Kohlenhydrate, Fette, Eiweiße (Proteine)'],
-      ['Welches Enzym im Speichel beginnt schon im Mund mit der Verdauung von Stärke?', 'Amylase']]],
+      ['Welche vier Blutgruppen gibt es?', 'A, B, AB und 0'],
+      ['Wie heißt das größte innere Organ des Menschen?', 'Die Leber'],
+      ['Welches Vitamin bildet unser Körper mithilfe von Sonnenlicht?', 'Vitamin D'],
+      ['Wie viel Blut hat ein erwachsener Mensch ungefähr?', 'Etwa 5–6 Liter']]],
     ['Geografie & Welt', [
       ['Wie heißt die Hauptstadt der USA?', 'Washington, D.C.'],
       ['Aus wie vielen Bundesstaaten bestehen die USA?', '50'],
       ['Wie heißt die Währung Großbritanniens?', 'Pfund Sterling'],
       ['Wie viele Mitgliedstaaten hat die Europäische Union?', '27'],
-      ['Wie heißt der Breitenkreis bei etwa 23,5° nördlicher Breite?', 'Nördlicher Wendekreis (Wendekreis des Krebses)']]],
+      ['Durch welchen Kanal fahren Schiffe vom Mittelmeer ins Rote Meer?', 'Den Suezkanal']]],
     ['Deutsch & Kultur', [
       ['Wer schrieb „Romeo und Julia“?', 'William Shakespeare'],
       ['Wie nennt man ein sprachliches Bild ohne „wie“, z. B. „Er ist ein schlauer Fuchs“?', 'Metapher'],
-      ['Wie heißt das Reimschema aabb?', 'Paarreim'],
-      ['Welcher Modus wird in der indirekten Rede verwendet: „Er sagt, er sei krank“?', 'Konjunktiv I'],
+      ['Was bedeutet die Redewendung „etwas auf dem Kerbholz haben“?', 'Etwas angestellt / etwas Unrechtes getan haben'],
+      ['„seit“ oder „seid“: „Ich warte ___ einer Stunde.“ – Wie schreibt man es und warum?', '„seit“ – es geht um Zeit; „seid“ kommt von „sein“ (ihr seid)'],
       ['Wie nennt man ein Wort, das vorwärts und rückwärts gelesen gleich ist, z. B. „Anna“ oder „Rentner“?', 'Palindrom']]]
   ]),
   GQ(9, [
@@ -230,9 +230,9 @@ const BUILTIN = [
       ['Wie nennt man die Aufteilung der Staatsgewalt in Legislative, Exekutive und Judikative?', 'Gewaltenteilung']]],
     ['Mathematik', [
       ['Wie viel ist √144?', '12'],
-      ['Wie viel ist 2⁵?', '32'],
-      ['Wie lautet der Satz des Pythagoras?', 'a² + b² = c² (im rechtwinkligen Dreieck, c = Hypotenuse)'],
-      ['Ein rechtwinkliges Dreieck hat Katheten von 6 cm und 8 cm. Wie lang ist die Hypotenuse?', '10 cm'],
+      ['Wie viele Nullen hat eine Milliarde?', 'Neun (1 000 000 000)'],
+      ['Wie lautet der Satz des Pythagoras?', 'a² + b² = c² (im rechtwinkligen Dreieck, c = längste Seite)'],
+      ['Wie viel ist 2¹⁰ (2 hoch 10)?', '1024'],
       ['Nenne alle Lösungen der Gleichung x² = 49.', 'x = 7 und x = −7']]],
     ['Biologie', [
       ['Gegen welche Erreger helfen Antibiotika: gegen Bakterien oder gegen Viren?', 'Gegen Bakterien'],
@@ -241,16 +241,16 @@ const BUILTIN = [
       ['Welcher Mönch entdeckte mit Erbsen-Kreuzungen die Grundregeln der Vererbung?', 'Gregor Mendel'],
       ['Wofür steht die Abkürzung DNS (DNA)?', 'Desoxyribonukleinsäure']]],
     ['Chemie & Physik', [
-      ['Welchen pH-Wert hat reines (neutrales) Wasser?', '7'],
+      ['Mit welchem Gas sind Luftballons gefüllt, die von allein nach oben steigen?', 'Helium'],
+      ['Welches Gas entsteht bei der Verbrennung von Kohle, Öl und Gas und verstärkt den Treibhauseffekt?', 'Kohlenstoffdioxid (CO₂)'],
       ['Welches Element hat das chemische Symbol Fe?', 'Eisen'],
       ['Welches Element steht im Periodensystem an erster Stelle?', 'Wasserstoff (H)'],
-      ['Welches Gas entsteht bei der Verbrennung von Kohle, Öl und Gas und verstärkt den Treibhauseffekt?', 'Kohlenstoffdioxid (CO₂)'],
-      ['Wie nennt man die Reaktion einer Säure mit einer Lauge, bei der Salz und Wasser entstehen?', 'Neutralisation']]],
+      ['Welche Einheit steht auf Lebensmittelverpackungen neben „kcal“?', 'kJ (Kilojoule)']]],
     ['Deutsch & Kultur', [
       ['Wer schrieb das Drama „Faust“?', 'Johann Wolfgang von Goethe'],
-      ['Wie heißt die Textsorte, in der man Argumente für und gegen eine Frage abwägt?', 'Erörterung'],
       ['Welches jüdische Mädchen schrieb im Versteck in Amsterdam ein berühmtes Tagebuch?', 'Anne Frank'],
-      ['Wie heißt das Stilmittel der starken Übertreibung, z. B. „Das habe ich dir schon tausendmal gesagt!“?', 'Hyperbel'],
+      ['„Standard“ oder „Standart“ – was ist richtig?', '„Standard“ (mit d am Ende)'],
+      ['Was bedeutet die Redewendung „Perlen vor die Säue werfen“?', 'Etwas Wertvolles jemandem geben, der es nicht zu schätzen weiß'],
       ['Was bedeutet das Fremdwort „ambivalent“?', 'Zwiespältig, widersprüchlich (gleichzeitig positive und negative Gefühle/Seiten)']]]
   ])
 ];
