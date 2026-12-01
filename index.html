@@ -4,58 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TafelArena – Spielauswahl</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230a1633' stroke='%23f5c542' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='20' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='26' fill='%235E88D9'/%3E%3Cpath d='M50 24l7.6 15.4 17 2.5-12.3 12 2.9 16.9L50 62.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z' fill='%23F2C14E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="brand.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#01040b}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--beige)}
+body{font-family:var(--font-ui);color:var(--navy);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);overflow:hidden;
-  background:radial-gradient(ellipse at 50% 0%,rgba(245,197,66,.13),transparent 55%),radial-gradient(ellipse at 50% 120%,#13285c,transparent 60%),linear-gradient(#071027,#030814)}
-#stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 80px),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 80px)}
-h1{position:absolute;top:110px;left:0;right:0;text-align:center;font-size:150px;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1;
-  text-shadow:0 10px 0 #020713,0 0 60px rgba(245,197,66,.25)}
-h1 b{color:#f5c542;text-shadow:0 10px 0 #020713,0 0 40px rgba(245,197,66,.35)}
-.sub{position:absolute;top:290px;left:0;right:0;text-align:center;font-size:30px;font-weight:700;letter-spacing:.4em;text-transform:uppercase;color:#9fb3e0}
-.tiles{position:absolute;top:390px;left:0;right:0;display:flex;justify-content:center;gap:80px}
-.tile{display:block;width:700px;height:560px;border-radius:34px;overflow:hidden;text-decoration:none;color:#fff;
-  background:linear-gradient(180deg,#14295e,#0a1633);box-shadow:0 0 0 4px #f5c542,0 40px 90px rgba(0,0,0,.65);transition:transform .15s}
-.tile:hover{transform:translateY(-8px)}.tile:active{transform:scale(.98)}
-.art{height:340px;position:relative;overflow:hidden}
-.tile h2{font-size:70px;font-weight:900;font-style:italic;text-transform:uppercase;text-align:center;margin-top:34px}
-.tile p{font-size:26px;text-align:center;color:#cfdcff;margin-top:8px}
-.pitch{position:absolute;inset:40px 50px;border:5px solid rgba(255,255,255,.85);border-radius:6px;
-  background:repeating-linear-gradient(90deg,#2f9a3e 0 50px,#27863a 50px 100px)}
-.pitch::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:5px solid rgba(255,255,255,.85)}
-.pitch::after{content:"";position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px;border:5px solid rgba(255,255,255,.85);border-radius:50%}
-.ball{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;z-index:1;
-  background:radial-gradient(circle at 35% 30%,#fff,#ddd 50%,#999);box-shadow:0 8px 14px rgba(0,0,0,.5)}
-.grid{position:absolute;inset:40px 50px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:42px repeat(4,1fr);gap:8px}
-.grid i{border-radius:8px;background:linear-gradient(#1d3a82,#0f2350);border:2px solid rgba(245,197,66,.6);display:grid;place-items:center;
-  font-style:normal;font-weight:900;font-size:28px;color:#f5c542}
-.grid i.h{background:#f5c542;color:#0a1633;font-size:15px}
-.grid i.x{opacity:.3}
+  background:radial-gradient(circle at 8% 6%,rgba(175,203,255,.55),transparent 30%),radial-gradient(circle at 95% 92%,rgba(242,193,78,.35),transparent 30%),
+  radial-gradient(rgba(36,52,87,.06) 2px,transparent 2.5px) 0 0/36px 36px,var(--cream)}
+.deco{position:absolute;inset:0;pointer-events:none}
+header{position:absolute;top:70px;left:0;right:0;display:flex;flex-direction:column;align-items:center}
+.brand{display:flex;align-items:center;gap:34px}
+.mark{width:150px;height:150px;border-radius:44px;background:linear-gradient(160deg,#7FA2E6,var(--blue));display:grid;place-items:center;
+  box-shadow:0 8px 0 #4A6FBC,0 20px 40px rgba(94,136,217,.35);transform:rotate(-6deg)}
+.mark svg{width:96px;height:96px}
+h1{font-family:var(--font-display);font-size:150px;font-weight:900;line-height:1;letter-spacing:-.01em;color:var(--navy)}
+h1 b{color:var(--honey);font-weight:inherit;text-shadow:0 7px 0 var(--navy)}
+.tag{margin-top:26px;padding:12px 30px;border-radius:40px;background:var(--paper);box-shadow:var(--shadow-card);font-size:28px;font-weight:800;color:var(--navy2)}
+.tag span{color:var(--blue)}
+.tiles{position:absolute;top:400px;left:0;right:0;display:flex;justify-content:center;gap:70px}
+.tile{display:flex;flex-direction:column;width:760px;height:600px;padding:20px;border-radius:44px;text-decoration:none;color:var(--navy);
+  background:var(--paper);box-shadow:0 7px 0 var(--beige2),0 24px 50px rgba(36,52,87,.13);transition:transform .18s ease,box-shadow .18s ease}
+.tile:hover{transform:translateY(-8px) rotate(-.4deg);box-shadow:0 12px 0 var(--beige2),0 34px 60px rgba(36,52,87,.18)}
+.tile:active{transform:translateY(2px) scale(.99)}
+.art{position:relative;height:350px;border-radius:32px;overflow:hidden}
+.chip{position:absolute;top:20px;left:20px;z-index:2;padding:8px 18px;border-radius:20px;background:rgba(255,253,248,.92);font-size:21px;font-weight:800;color:var(--navy);
+  box-shadow:0 4px 12px rgba(36,52,87,.15)}
+.info{flex:1;display:flex;align-items:center;gap:24px;padding:0 18px 0 22px}
+.info div{flex:1}
+.tile h2{font-family:var(--font-display);font-size:66px;font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.tile p{font-size:25px;font-weight:700;color:var(--navy2);margin-top:8px;line-height:1.3}
+.go{flex:none;display:flex;align-items:center;gap:10px;height:84px;padding:0 30px;border-radius:42px;font-size:27px;font-weight:900;color:var(--navy);
+  background:linear-gradient(180deg,#F6D06F,var(--honey));box-shadow:0 6px 0 var(--honey2),0 12px 24px rgba(221,165,49,.35)}
+.go svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.foot{background:linear-gradient(160deg,#86D07A,#4FA653)}
+.foot::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 60px,transparent 60px 120px)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.quiz{background:linear-gradient(160deg,#C9DBFF,#93B4F2)}
+footer{position:absolute;bottom:34px;left:0;right:0;text-align:center;font-size:21px;font-weight:700;color:var(--muted)}
 </style>
 </head>
 <body>
 <div id="stage">
-  <h1>TAFEL<b>ARENA</b></h1>
-  <div class="sub">Spielauswahl</div>
+  <svg class="deco" viewBox="0 0 1920 1080" aria-hidden="true">
+    <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+      <path d="M170 380l14 28 31 5-22 22 5 31-28-15-28 15 5-31-22-22 31-5z" stroke="#F2C14E"/>
+      <path d="M1745 300v44M1723 322h44" stroke="#F46A8A"/>
+      <circle cx="1690" cy="150" r="26" stroke="#46C2B5"/>
+      <path d="M110 760q30-34 60 0t60 0" stroke="#7B61FF"/>
+      <path d="M1800 690l14 28 31 5-22 22 5 31-28-15-28 15 5-31-22-22 31-5z" stroke="#5E88D9"/>
+      <path d="M300 170v40M280 190h40" stroke="#59B85C"/>
+      <circle cx="1560" cy="1000" r="18" stroke="#F59A3D"/>
+    </g>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFFDF8"/><path d="M8 20.5h8M12 17v3.5" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round"/><path d="M12 6.6l1.4 2.9 3.2.5-2.3 2.2.5 3.1-2.8-1.5-2.8 1.5.5-3.1-2.3-2.2 3.2-.5z" fill="#F2C14E"/></svg></div>
+      <h1>Tafel<b>Arena</b></h1>
+    </div>
+    <div class="tag">Lernspiele für die Tafel · <span>Klasse 5–9</span></div>
+  </header>
+
   <div class="tiles">
     <a class="tile" href="fussball/">
-      <div class="art"><div class="pitch"></div><div class="ball"></div></div>
-      <h2>Tafelfußball</h2><p>Richtige Antworten bringen den Ball ins Tor</p>
+      <div class="art foot"><span class="chip">⚽ Sport &amp; Teamgeist</span>
+        <svg viewBox="0 0 720 350" aria-hidden="true">
+          <g fill="none" stroke="#fff" stroke-width="6" opacity=".9">
+            <rect x="60" y="40" width="600" height="270" rx="14"/><line x1="360" y1="40" x2="360" y2="310"/><circle cx="360" cy="175" r="56"/>
+            <rect x="60" y="110" width="80" height="130"/><rect x="580" y="110" width="80" height="130"/>
+          </g>
+          <g stroke="#fff" stroke-width="8" stroke-linejoin="round"><path d="M60 140h-30v70h30" fill="rgba(255,255,255,.25)"/><path d="M660 140h30v70h-30" fill="rgba(255,255,255,.25)"/></g>
+          <g fill="#F2C14E" opacity=".95"><circle cx="470" cy="120" r="9"/><circle cx="500" cy="96" r="6"/><circle cx="520" cy="130" r="5"/></g>
+          <path d="M410 175 h70" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 18" opacity=".8"/>
+          <ellipse cx="400" cy="214" rx="38" ry="10" fill="rgba(0,0,0,.18)"/>
+          <g transform="translate(400 172)"><circle r="40" fill="#FFFDF8" stroke="#243457" stroke-width="4"/>
+            <polygon points="0,-14 13.3,-4.3 8.2,11.3 -8.2,11.3 -13.3,-4.3" fill="#243457"/>
+            <path d="M0-14v-24M13.3-4.3l22-7M8.2 11.3l14 19M-8.2 11.3l-14 19M-13.3-4.3l-22-7" stroke="#243457" stroke-width="3.5" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+      <div class="info"><div><h2>Tafelfußball</h2><p>Richtige Antwort – Ball nach vorn. Wer schießt die meisten Tore?</p></div>
+        <span class="go">Spielen<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></div>
     </a>
     <a class="tile" href="jeopardy/">
-      <div class="art"><div class="grid">
-        <i class="h">KATEGORIE</i><i class="h">KATEGORIE</i><i class="h">KATEGORIE</i><i class="h">KATEGORIE</i><i class="h">KATEGORIE</i>
-        <i>100</i><i class="x">100</i><i>100</i><i>100</i><i class="x">100</i>
-        <i>200</i><i>200</i><i class="x">200</i><i>200</i><i>200</i>
-        <i>300</i><i>300</i><i>300</i><i>300</i><i>300</i>
-        <i>400</i><i>400</i><i>400</i><i>400</i><i>400</i>
-      </div></div>
-      <h2>Jeopardy</h2><p>Kategorien, Punktwerte, große Quizshow</p>
+      <div class="art quiz"><span class="chip">💡 Wissen &amp; Kategorien</span>
+        <svg viewBox="0 0 720 350" aria-hidden="true">
+          <g font-family="Arial Rounded MT Bold,Segoe UI,Arial" font-weight="900" text-anchor="middle">
+            <g transform="translate(90 80)">
+              <rect width="120" height="40" rx="20" fill="#DCE7FB"/><rect x="130" width="120" height="40" rx="20" fill="#FDDDE5"/>
+              <rect x="260" width="120" height="40" rx="20" fill="#D3F1ED"/><rect x="390" width="120" height="40" rx="20" fill="#FDE5CC"/>
+              <g font-size="30">
+                <rect y="52" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="60" y="92" fill="#2B4F9E">100</text>
+                <rect x="130" y="52" width="120" height="58" rx="16" fill="#FFFDF8" opacity=".55"/>
+                <rect x="260" y="52" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="320" y="92" fill="#17766C">100</text>
+                <rect x="390" y="52" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="450" y="92" fill="#A65A10">100</text>
+                <rect y="120" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="60" y="160" fill="#2B4F9E">200</text>
+                <rect x="130" y="120" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="190" y="160" fill="#B02E4E">200</text>
+                <rect x="260" y="120" width="120" height="58" rx="16" fill="#FFFDF8" opacity=".55"/>
+                <rect x="390" y="120" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="450" y="160" fill="#A65A10">200</text>
+                <rect y="188" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="60" y="228" fill="#2B4F9E">300</text>
+                <rect x="130" y="188" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="190" y="228" fill="#B02E4E">300</text>
+                <rect x="260" y="188" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="320" y="228" fill="#17766C">300</text>
+                <rect x="390" y="188" width="120" height="58" rx="16" fill="#FFFDF8"/><text x="450" y="228" fill="#A65A10">300</text>
+              </g>
+            </g>
+            <g transform="translate(650 96) rotate(10)"><circle r="44" fill="#F2C14E" stroke="#FFFDF8" stroke-width="6"/><text y="20" font-size="58" fill="#243457">?</text></g>
+          </g>
+        </svg>
+      </div>
+      <div class="info"><div><h2>Jeopardy</h2><p>Kategorie wählen, Punkte sammeln – wer weiß am meisten?</p></div>
+        <span class="go">Spielen<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></div>
     </a>
   </div>
+  <footer>Ohne Anmeldung · ohne Ton · gemacht für Smartboard und Beamer</footer>
 </div>
 <script>
 const fit=()=>document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;

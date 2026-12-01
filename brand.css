@@ -1,0 +1,18 @@
+/* TafelArena – gemeinsames Gestaltungssystem (Startseite & Jeopardy)
+   Farben: warm & hell · Formen: groß gerundet, weiche Schatten · Schriften: Display + UI */
+:root{
+  /* Grundfarben */
+  --cream:#F7F2E8; --beige:#EFE5D2; --beige2:#E4D6BC; --paper:#FFFDF8;
+  --navy:#243457; --navy2:#4A5878; --muted:#7D8499;
+  --blue:#5E88D9; --sky:#AFCBFF; --honey:#F2C14E; --honey2:#DDA531;
+  /* Akzente */
+  --violet:#7B61FF; --teal:#46C2B5; --green:#59B85C; --orange:#F59A3D; --coral:#F46A8A;
+  --ok:#3FA56B; --bad:#E0545F;
+  /* Schriften: Display (Logo, Titel, große Zahlen) und UI (Bedienung, Texte) */
+  --font-display:"Fredoka","Baloo 2","Arial Rounded MT Bold","Segoe UI Black","Segoe UI",system-ui,sans-serif;
+  --font-ui:"Nunito","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  /* Formen */
+  --r-xl:40px; --r-l:28px; --r-m:20px; --r-s:14px;
+  --shadow-card:0 5px 0 var(--beige2),0 14px 30px rgba(36,52,87,.09);
+  --shadow-pop:0 24px 70px rgba(36,52,87,.22);
+}

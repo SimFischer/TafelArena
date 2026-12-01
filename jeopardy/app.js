@@ -16,15 +16,15 @@ const SUITS = [ // Spielfarbe je Mannschaft in fester Reihenfolge
   { s: '♠︎', n: 'Pik', red: false }, { s: '♥︎', n: 'Herz', red: true },
   { s: '♦︎', n: 'Karo', red: true }, { s: '♣︎', n: 'Kreuz', red: false }
 ];
-const SWATCHES = ['#1d6fe0', '#e63946', '#2bb673', '#f5c542', '#8338ec', '#ff7b00', '#18c8e0', '#ff4fa3', '#f2f2f2', '#22262f'];
+const SWATCHES = ['#5E88D9', '#F46A8A', '#46C2B5', '#F2C14E', '#7B61FF', '#F59A3D', '#59B85C', '#243457', '#AFCBFF', '#C9A27A'];
 const MODES = [['team', 'Mannschaftsduell'], ['cards', 'Kartenduell'], ['numbers', 'Geheimes Zahlenduell']];
-// Farbwelt je Kategorie (wiederholt sich ab der 7.): Grundton, dunkel, hell, Schrift
+// Farbwelt je Kategorie (ab der 7. wiederholt): Akzent, Kapsel, Feld, Schrift – abgestimmt auf ../brand.css, warm/kühl im Wechsel
 const THEMES = [
-  ['#8366ff', '#5a3ee0', '#efebff', '#4527c4'], ['#2f8cff', '#1769d9', '#e5f0ff', '#0f56b8'],
-  ['#14b8a6', '#0b8f83', '#dff7f3', '#076b62'], ['#ff8a3d', '#e2640f', '#fff0e3', '#a94600'],
-  ['#ff5c8a', '#df3a6a', '#ffe8ef', '#ad1d4a'], ['#4cbf4f', '#2c9a30', '#e6f7e6', '#1f7223']
+  ['#5E88D9', '#DCE7FB', '#F2F6FE', '#2B4F9E'], ['#F46A8A', '#FDDDE5', '#FEF3F6', '#B02E4E'],
+  ['#46C2B5', '#D3F1ED', '#EFFAF8', '#17766C'], ['#F59A3D', '#FDE5CC', '#FEF6EC', '#A65A10'],
+  ['#7B61FF', '#E4DEFF', '#F6F3FF', '#4C35C9'], ['#59B85C', '#DAF0DA', '#F2FAF2', '#2F7A32']
 ];
-const themeVars = i => { const [b, d, l, t] = THEMES[i % THEMES.length]; return `--b:${b};--d:${d};--l:${l};--i:${t};--rgb:${hexRgb(b).join(',')}`; };
+const themeVars = i => { const [b, tn, l, t] = THEMES[i % THEMES.length]; return `--b:${b};--tn:${tn};--l:${l};--i:${t};--rgb:${hexRgb(b).join(',')}`; };
 const ICONS = [ // Mannschaftssymbole: Stern, Blitz, Flamme, Krone
   'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z',
   'M13.5 2 4.5 13.5h6.5L10 22l9.5-12H13z',
@@ -34,7 +34,7 @@ const ICONS = [ // Mannschaftssymbole: Stern, Blitz, Flamme, Krone
 const icon = i => `<svg viewBox="0 0 24 24"><path d="${ICONS[i]}"/></svg>`;
 let lastKey = null;
 const DEF = {
-  teams: [{ name: 'Team Blau', color: '#1d6fe0' }, { name: 'Team Rot', color: '#e63946' }, { name: 'Team Grün', color: '#2bb673' }, { name: 'Team Gold', color: '#f5c542' }],
+  teams: [{ name: 'Team Blau', color: '#5E88D9' }, { name: 'Team Rosa', color: '#F46A8A' }, { name: 'Team Türkis', color: '#46C2B5' }, { name: 'Team Gold', color: '#F2C14E' }],
   teamCount: 2, cats: 5, qpc: 5, timer: 0, penalty: false,
   mode: 'team', release: true, pool: VALUES.map(v => v.k), noRepeat: true, numMin: 1, numMax: 30
 };
@@ -288,7 +288,7 @@ const save = () => { store.set(KEY.set, S); store.set(KEY.game, G); store.set(KE
 /* ---------- Hilfen ---------- */
 const stage = $('#stage');
 const hexRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, c => c + c); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-const textOn = h => { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#0a1633' : '#ffffff'; };
+const textOn = h => { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58 ? '#243457' : '#ffffff'; };
 const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const show = id => $(id).classList.add('show');
 const hide = id => $(id).classList.remove('show');
@@ -483,7 +483,7 @@ function endGame() {
   $('#endSub').textContent = top.length > 1 ? 'Gleichstand: ' + top.map(t => t.name).join(' & ') : `${list[0].name} gewinnt!`;
   $('#endRank').innerHTML = list.map((t, n) => `<div style="--c:${t.color}">${n + 1}. ${esc(t.name)}<b>${t.s}</b></div>`).join('');
   closeQ(); show('#endOv');
-  confetti(top.map(t => t.color).concat('#f5c542', '#ffffff'), 220);
+  confetti(top.map(t => t.color).concat('#F2C14E', '#5E88D9', '#F46A8A', '#46C2B5'), 220);
 }
 function undo() {
   if (!H.length) return toast('Nichts zum Rückgängigmachen');

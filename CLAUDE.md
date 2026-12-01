@@ -7,7 +7,7 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
 - Vollständig tonlos. Keine Schülerdaten erfassen (nur Einstellungen + Spielstand in localStorage).
 - Nur Tafelfußball: keine weiteren Spiele, keine Fragenbibliothek, keine KI.
 - Layout ist eine feste 1920×1080-Bühne (`#stage`), per `fit()` skaliert → nur px-Werte in dieser Bühne verwenden.
-- Stil: dunkelblau (`--navy`) + gold (`--gold`), Teamfarben über `--ca/--cb` (+ `-rgb`, `-t`).
+- Stil Tafelfußball: dunkelblau + gold (Stadion). Startseite & Jeopardy: gemeinsames System `brand.css` (Creme, Navy-Text, Honiggold, Akzente; Display- + UI-Schrift).
 - Tokensparend arbeiten, Tests gebündelt.
 
 ## Stand (2026-11-30)
