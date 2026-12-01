@@ -23,3 +23,5 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
 - `start/` = nur Umleitung auf `/` für alte Links. `jeopardy/` = Jeopardy (helles, farbiges Design; Kategorienfarben `THEMES`, Teamsymbole `ICONS`).
 - Jeopardy: Quiz-JSON {title, subject, grade, categories[{name, questions[{points, question, answer}]}]}, max. 6 Kategorien × 5 Fragen.
   localStorage-Schlüssel `tafelarena-jeopardy-*`; Beispielquiz `SAMPLE` in jeopardy/app.js.
+  Fest eingebaute Allgemeinwissen-Quizze Kl. 5–9 (`BUILTIN`, je 6×5, 500 = schwer) im Reiter „Fertige Quizze“ (öffnet über „Fragen“);
+  „Spielen“ übernimmt das Quiz direkt und stellt die Kategorienzahl auf alle Kategorien.

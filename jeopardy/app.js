@@ -74,6 +74,201 @@ const SAMPLE = {
       ['In welcher deutschen Stadt fanden 1972 die Olympischen Sommerspiele statt?', 'München']]) }
   ]
 };
+/* Fest eingebaute Allgemeinwissen-Quizze Kl. 5–9 (Schulstoff + Allgemeinwissen, 500 = schwer) */
+const GQ = (grade, cats) => ({ title: `Allgemeinwissen Klasse ${grade}`, subject: 'Allgemeinwissen', grade,
+  categories: cats.map(([name, qs]) => ({ name, questions: qs5(qs) })) });
+const BUILTIN = [
+  GQ(5, [
+    ['Geografie', [
+      ['In welchem Bundesland liegt München?', 'Bayern'],
+      ['Wie heißt die Hauptstadt von Österreich?', 'Wien'],
+      ['Wie viele Kontinente gibt es?', 'Sieben (Afrika, Antarktika, Asien, Australien, Europa, Nordamerika, Südamerika)'],
+      ['Welcher große Fluss fließt durch Hamburg?', 'Die Elbe'],
+      ['Wie nennt man die Angabe „1 : 25 000“ auf einer Landkarte?', 'Maßstab (1 cm auf der Karte = 250 m in der Wirklichkeit)']]],
+    ['Geschichte', [
+      ['Wie nennt man die Zeit, in der Menschen ihre Werkzeuge vor allem aus Stein herstellten?', 'Steinzeit'],
+      ['An welchem Fluss entstand die Hochkultur der alten Ägypter?', 'Am Nil'],
+      ['Wie heißt die Bilderschrift der alten Ägypter?', 'Hieroglyphen'],
+      ['Wie wird die Gletschermumie genannt, die 1991 in den Ötztaler Alpen gefunden wurde?', 'Ötzi'],
+      ['Welche ägyptische Königin war die Geliebte des römischen Feldherrn Julius Caesar?', 'Kleopatra']]],
+    ['Tiere & Pflanzen', [
+      ['Wie nennt man Tiere, die ihre Jungen mit Milch ernähren?', 'Säugetiere'],
+      ['Wer hält Winterschlaf: der Igel oder das Eichhörnchen?', 'Der Igel (das Eichhörnchen hält nur Winterruhe)'],
+      ['Wie viele Mägen (Magenabschnitte) hat eine Kuh?', 'Vier (Pansen, Netzmagen, Blättermagen, Labmagen)'],
+      ['Aus welchen drei Grundorganen besteht eine Blütenpflanze?', 'Wurzel, Sprossachse und Blätter'],
+      ['Wie nennt man die Übertragung von Blütenstaub (Pollen) auf die Narbe einer Blüte?', 'Bestäubung']]],
+    ['Mathematik', [
+      ['Wie viel ist 12 · 12?', '144'],
+      ['Wie groß ist der Flächeninhalt eines Rechtecks mit 7 cm Länge und 4 cm Breite?', '28 cm²'],
+      ['Wie viele Minuten hat ein Tag?', '1440 Minuten'],
+      ['Welche Zahl ist die römische Zahl MMXXVI?', '2026'],
+      ['Welche beiden Zahlen zwischen 20 und 30 sind Primzahlen?', '23 und 29']]],
+    ['Sprache', [
+      ['Wie lautet die Mehrzahl des englischen Wortes „child“?', 'children'],
+      ['In welchem Fall steht „des Hundes“?', 'Genitiv (2. Fall, Wessen?)'],
+      ['Wie heißt „Mittwoch“ auf Englisch – und wie schreibt man es?', 'Wednesday (W-e-d-n-e-s-d-a-y)'],
+      ['Wie nennt man Wörter mit gleicher oder ähnlicher Bedeutung, z. B. „schnell“ und „flink“?', 'Synonyme'],
+      ['Wann schreibt man „dass“ mit Doppel-s statt „das“?', 'Wenn es eine Konjunktion ist, die einen Nebensatz einleitet – „das“ lässt sich durch „dieses“, „jenes“ oder „welches“ ersetzen, „dass“ nicht']]],
+    ['Bunt gemischt', [
+      ['Welche Farbe entsteht, wenn man Blau und Gelb mischt?', 'Grün'],
+      ['Wie viele Tage hat ein Schaltjahr?', '366'],
+      ['Welcher Planet wird „der Rote Planet“ genannt?', 'Mars'],
+      ['In welcher italienischen Stadt steht ein berühmter schiefer Turm?', 'In Pisa'],
+      ['Wie viele Felder hat ein Schachbrett?', '64']]]
+  ]),
+  GQ(6, [
+    ['Geografie', [
+      ['Wie heißt die Hauptstadt von Italien?', 'Rom'],
+      ['Welcher große Fluss fließt durch Köln und Düsseldorf?', 'Der Rhein'],
+      ['Welches ist das flächenmäßig größte Land der Erde?', 'Russland'],
+      ['Wie heißt die gedachte Linie, die die Erde in Nord- und Südhalbkugel teilt?', 'Der Äquator'],
+      ['Wie heißt der längste Fluss Europas?', 'Die Wolga']]],
+    ['Antike', [
+      ['Wie nannte man die Könige im alten Ägypten?', 'Pharaonen'],
+      ['In welcher Stadt steht das Kolosseum?', 'In Rom'],
+      ['In welchem Land fanden die Olympischen Spiele der Antike statt?', 'In Griechenland (in Olympia)'],
+      ['Wie heißt die Herrschaftsform, die im antiken Athen entstand und „Volksherrschaft“ bedeutet?', 'Demokratie'],
+      ['Welcher römische Feldherr und Politiker wurde 44 v. Chr. ermordet?', 'Gaius Julius Caesar']]],
+    ['Biologie', [
+      ['Wie viele Beine hat ein Insekt?', 'Sechs'],
+      ['Welches ist das schnellste Landtier der Erde?', 'Der Gepard'],
+      ['Welches ist das größte Organ des Menschen?', 'Die Haut'],
+      ['Welches Säugetier legt Eier und hat einen Schnabel wie eine Ente?', 'Das Schnabeltier'],
+      ['Wie heißt der grüne Farbstoff, den Pflanzen für die Fotosynthese brauchen?', 'Chlorophyll (Blattgrün)']]],
+    ['Mathematik', [
+      ['Wie viele Minuten sind eine Dreiviertelstunde?', '45 Minuten'],
+      ['Wie schreibt man ¼ als Dezimalzahl?', '0,25'],
+      ['Wie viele Sekunden hat eine Stunde?', '3600'],
+      ['Wie viel ist die Hälfte von ¾?', '3/8'],
+      ['Wie viele Ecken, Kanten und Flächen hat ein Würfel?', '8 Ecken, 12 Kanten, 6 Flächen']]],
+    ['Physik & Weltall', [
+      ['Welches Metall wird von einem Magneten angezogen: Kupfer, Eisen oder Aluminium?', 'Eisen'],
+      ['Welches ist der größte Planet unseres Sonnensystems?', 'Jupiter'],
+      ['Wer betrat 1969 als erster Mensch den Mond?', 'Neil Armstrong'],
+      ['Wie heißt die Galaxie, in der unser Sonnensystem liegt?', 'Die Milchstraße'],
+      ['Wie lange braucht das Licht der Sonne ungefähr bis zur Erde?', 'Etwa 8 Minuten']]],
+    ['Deutsch & Kultur', [
+      ['Welche Brüder sammelten Märchen wie „Hänsel und Gretel“?', 'Die Brüder Grimm (Jacob und Wilhelm)'],
+      ['Wer malte die „Mona Lisa“?', 'Leonardo da Vinci'],
+      ['Welche Schreibweise ist richtig: „Reperatur“, „Reparatur“ oder „Repparatur“?', '„Reparatur“ (wie „reparieren“)'],
+      ['Wie lautet die Mehrzahl von „Atlas“?', 'Atlanten (auch: Atlasse)'],
+      ['Welcher berühmte Komponist wurde 1770 in Bonn geboren und wurde später taub?', 'Ludwig van Beethoven']]]
+  ]),
+  GQ(7, [
+    ['Geografie', [
+      ['Wie heißt der höchste Berg der Erde?', 'Mount Everest'],
+      ['Wie heißt die größte Wüste Afrikas?', 'Sahara'],
+      ['Wie heißt der kälteste Kontinent der Erde?', 'Antarktis (Antarktika)'],
+      ['Welches Land hat die meisten Einwohner der Erde?', 'Indien (seit 2023, vor China)'],
+      ['Wie heißt die Hauptstadt von Australien?', 'Canberra (nicht Sydney!)']]],
+    ['Mittelalter', [
+      ['Wie nannte man im Mittelalter einen gepanzerten Krieger zu Pferd?', 'Ritter'],
+      ['Wer wurde im Jahr 800 in Rom zum Kaiser gekrönt?', 'Karl der Große'],
+      ['Wie nennt man die Kriegszüge der Christen nach Jerusalem ins „Heilige Land“?', 'Kreuzzüge'],
+      ['Welche Seuche tötete um 1350 etwa ein Drittel der Menschen in Europa?', 'Die Pest („Schwarzer Tod“)'],
+      ['Wie nennt man die Ordnung, in der ein Herr Land an Vasallen verleiht und dafür Treue und Dienste erhält?', 'Lehnswesen (Feudalismus)']]],
+    ['Mathematik', [
+      ['Wie viel sind 10 % von 250?', '25'],
+      ['Ein Pullover kostet 60 € und wird um 25 % reduziert. Was kostet er jetzt?', '45 €'],
+      ['Wie viel Grad hat ein rechter Winkel?', '90°'],
+      ['Morgens zeigt das Thermometer −5 °C, mittags ist es 12 Grad wärmer. Wie warm ist es mittags?', '7 °C'],
+      ['3 Arbeiter brauchen 12 Tage für eine Arbeit. Wie lange brauchen 4 Arbeiter?', '9 Tage']]],
+    ['Biologie', [
+      ['Wie nennt man die kleinste Einheit aller Lebewesen?', 'Die Zelle'],
+      ['Wie heißt der Vorgang, bei dem Pflanzen mit Sonnenlicht Zucker und Sauerstoff herstellen?', 'Fotosynthese'],
+      ['Welches Organ reinigt das Blut und bildet den Urin?', 'Die Niere(n)'],
+      ['Welcher Vogel kann als einziger auch rückwärts fliegen?', 'Der Kolibri'],
+      ['Zu wie viel Prozent besteht der Körper eines Erwachsenen ungefähr aus Wasser?', 'Etwa 60 % (gelten lassen: 50–70 %)']]],
+    ['Physik & Chemie', [
+      ['In welchen drei Zustandsformen kann Wasser vorkommen?', 'Fest (Eis), flüssig (Wasser), gasförmig (Dampf)'],
+      ['Warum sieht man bei einem Gewitter zuerst den Blitz und hört erst danach den Donner?', 'Licht ist viel schneller als Schall'],
+      ['Welches Gas atmen wir ein, das der Körper braucht – und welches atmen wir vermehrt aus?', 'Ein: Sauerstoff – aus: Kohlenstoffdioxid'],
+      ['Warum schwimmt Eis auf dem Wasser?', 'Eis ist leichter als die gleiche Menge flüssiges Wasser (geringere Dichte)'],
+      ['Aus welchem Gas besteht die Luft zum größten Teil?', 'Stickstoff (etwa 78 %)']]],
+    ['Sprache', [
+      ['Wie lautet die Mehrzahl des englischen Wortes „mouse“?', 'mice'],
+      ['Was bedeutet die Redewendung „jemandem einen Bären aufbinden“?', 'Jemandem eine Lüge oder Unwahrheit erzählen'],
+      ['Aus welcher Sprache stammen Wörter wie „Pizza“, „Konto“ und „Cello“?', 'Italienisch'],
+      ['Welche Schreibweise ist richtig: „Rytmus“, „Rhytmus“ oder „Rhythmus“?', '„Rhythmus“ (zweimal h: Rh… und …th…)'],
+      ['Was ist ein Anglizismus? Nenne ein Beispiel.', 'Ein aus dem Englischen übernommenes Wort, z. B. Team, Computer, cool, chatten']]]
+  ]),
+  GQ(8, [
+    ['Geschichte', [
+      ['Wer veröffentlichte 1517 seine 95 Thesen?', 'Martin Luther'],
+      ['In welchem Jahr begann die Französische Revolution?', '1789'],
+      ['Welcher französische König nannte sich „Sonnenkönig“?', 'Ludwig XIV.'],
+      ['Wessen Expedition umsegelte 1519–1522 als erste die ganze Welt?', 'Die Expedition von Ferdinand Magellan'],
+      ['Welcher Krieg endete 1648 mit dem Westfälischen Frieden?', 'Der Dreißigjährige Krieg']]],
+    ['Mathematik', [
+      ['Löse: 3x = 21', 'x = 7'],
+      ['Löse: 2x + 5 = 17', 'x = 6'],
+      ['Wie lautet die Kreiszahl π auf zwei Nachkommastellen?', '3,14'],
+      ['Wie groß ist die Summe der Innenwinkel in einem Viereck?', '360°'],
+      ['Ein Auto fährt gleichmäßig 90 km/h. Wie weit kommt es in 20 Minuten?', '30 km']]],
+    ['Chemie & Physik', [
+      ['Welcher Stoff hat die Formel H₂O?', 'Wasser'],
+      ['In welcher Einheit misst man die elektrische Spannung?', 'Volt (V)'],
+      ['Welche drei Dinge braucht ein Feuer zum Brennen?', 'Brennstoff, Sauerstoff, Zündtemperatur (Hitze)'],
+      ['Welches chemische Symbol hat Gold?', 'Au'],
+      ['Welches Metall ist bei Zimmertemperatur flüssig?', 'Quecksilber']]],
+    ['Biologie', [
+      ['In welchem Organ nimmt das Blut beim Atmen Sauerstoff auf?', 'In der Lunge'],
+      ['Welche vier Blutgruppen gibt es?', 'A, B, AB und 0'],
+      ['Wie heißt das größte innere Organ des Menschen?', 'Die Leber'],
+      ['Welches Vitamin bildet unser Körper mithilfe von Sonnenlicht?', 'Vitamin D'],
+      ['Wie viel Blut hat ein erwachsener Mensch ungefähr?', 'Etwa 5–6 Liter']]],
+    ['Geografie & Welt', [
+      ['Wie heißt die Hauptstadt der USA?', 'Washington, D.C.'],
+      ['Aus wie vielen Bundesstaaten bestehen die USA?', '50'],
+      ['Wie heißt die Währung Großbritanniens?', 'Pfund Sterling'],
+      ['Wie viele Mitgliedstaaten hat die Europäische Union?', '27'],
+      ['Durch welchen Kanal fahren Schiffe vom Mittelmeer ins Rote Meer?', 'Den Suezkanal']]],
+    ['Deutsch & Kultur', [
+      ['Wer schrieb „Romeo und Julia“?', 'William Shakespeare'],
+      ['Wie nennt man ein sprachliches Bild ohne „wie“, z. B. „Er ist ein schlauer Fuchs“?', 'Metapher'],
+      ['Was bedeutet die Redewendung „etwas auf dem Kerbholz haben“?', 'Etwas angestellt / etwas Unrechtes getan haben'],
+      ['Welche Schreibweise ist richtig: „agressiv“, „aggressiv“ oder „aggresiv“?', '„aggressiv“ (doppeltes g und doppeltes s)'],
+      ['Wie nennt man ein Wort, das vorwärts und rückwärts gelesen gleich ist, z. B. „Anna“ oder „Rentner“?', 'Palindrom']]]
+  ]),
+  GQ(9, [
+    ['Geschichte', [
+      ['In welchem Jahr begann der Zweite Weltkrieg?', '1939'],
+      ['In welchem Jahr begann der Erste Weltkrieg?', '1914'],
+      ['Wie heißt die erste deutsche Demokratie (1918/19–1933)?', 'Weimarer Republik'],
+      ['Welche von James Watt verbesserte Maschine trieb die Industrialisierung voran?', 'Die Dampfmaschine'],
+      ['Durch welches Gesetz von 1933 konnte Hitler ohne das Parlament Gesetze erlassen?', 'Ermächtigungsgesetz']]],
+    ['Politik', [
+      ['Wie heißt das Parlament der Bundesrepublik Deutschland?', 'Bundestag'],
+      ['Wie heißt das Amt des Staatsoberhaupts in Deutschland?', 'Bundespräsident(in)'],
+      ['Wie heißt die Verfassung Deutschlands und in welchem Jahr trat sie in Kraft?', 'Grundgesetz, 1949'],
+      ['Wie lautet der erste Satz von Artikel 1 des Grundgesetzes?', '„Die Würde des Menschen ist unantastbar.“'],
+      ['Wie nennt man die Aufteilung der Staatsgewalt in Legislative, Exekutive und Judikative?', 'Gewaltenteilung']]],
+    ['Mathematik', [
+      ['Wie viel ist √144?', '12'],
+      ['Wie viele Nullen hat eine Milliarde?', 'Neun (1 000 000 000)'],
+      ['Wie lautet der Satz des Pythagoras?', 'a² + b² = c² (im rechtwinkligen Dreieck, c = längste Seite)'],
+      ['Wie viel ist 2¹⁰ (2 hoch 10)?', '1024'],
+      ['Nenne alle Lösungen der Gleichung x² = 49.', 'x = 7 und x = −7']]],
+    ['Biologie', [
+      ['Gegen welche Erreger helfen Antibiotika: gegen Bakterien oder gegen Viren?', 'Gegen Bakterien'],
+      ['Wer begründete die Evolutionstheorie der natürlichen Auslese?', 'Charles Darwin'],
+      ['Wie viele Chromosomen hat eine normale menschliche Körperzelle?', '46 (23 Paare)'],
+      ['Welcher Mönch entdeckte mit Erbsen-Kreuzungen die Grundregeln der Vererbung?', 'Gregor Mendel'],
+      ['Wofür steht die Abkürzung DNS (DNA)?', 'Desoxyribonukleinsäure']]],
+    ['Chemie & Physik', [
+      ['Mit welchem Gas sind Luftballons gefüllt, die von allein nach oben steigen?', 'Helium'],
+      ['Welches Gas entsteht bei der Verbrennung von Kohle, Öl und Gas und verstärkt den Treibhauseffekt?', 'Kohlenstoffdioxid (CO₂)'],
+      ['Welches Element hat das chemische Symbol Fe?', 'Eisen'],
+      ['Welches Element steht im Periodensystem an erster Stelle?', 'Wasserstoff (H)'],
+      ['Welche Einheit steht auf Lebensmittelverpackungen neben „kcal“?', 'kJ (Kilojoule)']]],
+    ['Deutsch & Kultur', [
+      ['Wer schrieb das Drama „Faust“?', 'Johann Wolfgang von Goethe'],
+      ['Welches jüdische Mädchen schrieb im Versteck in Amsterdam ein berühmtes Tagebuch?', 'Anne Frank'],
+      ['Welche Schreibweise ist richtig: „Resource“, „Ressource“ oder „Ressourse“?', '„Ressource“ (doppeltes s, c am Ende)'],
+      ['Was bedeutet die Redewendung „Perlen vor die Säue werfen“?', 'Etwas Wertvolles jemandem geben, der es nicht zu schätzen weiß'],
+      ['Was bedeutet das Fremdwort „ambivalent“?', 'Zwiespältig, widersprüchlich (gleichzeitig positive und negative Gefühle/Seiten)']]]
+  ])
+];
 
 /* ---------- Speicher ---------- */
 const KEY = { set: 'tafelarena-jeopardy-settings', game: 'tafelarena-jeopardy-game', quiz: 'tafelarena-jeopardy-quiz', lib: 'tafelarena-jeopardy-sammlungen' };
@@ -499,11 +694,15 @@ function setTab(t) {
         <p class="set-note" style="margin-top:20px">Das Format entspricht dem Export und dem KI-Prompt.</p></div>
       <div><h3>JSON-Text einfügen</h3><textarea id="pasteIn" spellcheck="false" placeholder='{ "title": "…", "subject": "…", "grade": 7, "categories": [ … ] }'></textarea></div></div>`;
     foot.innerHTML = '<button type="button" class="btn gold" data-act="paste">Prüfen &amp; Vorschau öffnen</button>';
+  } else if (t === 'ready') {
+    body.innerHTML = `<div class="set-list">${BUILTIN.concat([SAMPLE]).map((q, i) => `<div class="set-item"><div><b>${esc(q === SAMPLE ? 'Beispielquiz: ' + q.title : q.title)}</b>
+        <small>Fest eingebaut · Klasse ${esc(q.grade)} · ${q.categories.map(c => esc(c.name)).join(', ')} · ${countQ(q)} Fragen</small></div>
+        <button type="button" class="btn ghost" data-act="look" data-i="${i}">Ansehen</button>
+        <button type="button" class="btn gold" data-act="play" data-i="${i}">Spielen</button></div>`).join('')}</div>`;
+    foot.innerHTML = '';
   } else if (t === 'saved') {
     const items = lib();
     body.innerHTML = `<div class="set-list">
-      <div class="set-item"><div><b>Beispielquiz: ${esc(SAMPLE.title)}</b><small>Fest eingebaut · ${SAMPLE.categories.length} Kategorien · ${countQ(SAMPLE)} Fragen</small></div>
-        <button type="button" class="btn navy" data-act="load" data-i="-1">Laden</button></div>
       ${items.length ? items.map((it, i) => `<div class="set-item"><div><b>${esc(it.quiz.title)}</b>
         <small>${esc([it.quiz.subject, it.quiz.grade !== '' ? 'Klasse ' + it.quiz.grade : ''].filter(Boolean).join(' · '))} · ${it.quiz.categories.length} Kategorien · ${countQ(it.quiz)} Fragen · gespeichert ${new Date(it.saved).toLocaleDateString('de-DE')}</small></div>
         <button type="button" class="btn navy" data-act="load" data-i="${i}">Laden</button>
@@ -577,6 +776,15 @@ function copyText(txt) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('Prompt kopiert'), fallback);
   else fallback();
 }
+function useQuiz(quiz, allCats) {
+  const go = () => {
+    Q = quiz;
+    if (allCats) S.cats = Math.min(6, Math.max(3, quiz.categories.length));
+    newGame(); applyTheme(); hide('#qmOv'); toast('Quiz übernommen – neues Spiel gestartet');
+  };
+  if (Object.keys(G.played).length || G.scores.some(x => x)) confirmBox('Quiz übernehmen?', 'Das laufende Spiel wird dabei zurückgesetzt.', 'Übernehmen', go);
+  else go();
+}
 function qmAction(b) {
   const a = b.dataset.act, ci = +b.dataset.c, i = +b.dataset.i;
   if (a === 'addq') { const qs = E.categories[ci].questions; qs.push({ points: (qs.length + 1) * 100, question: '', answer: '' }); setTab('edit'); }
@@ -594,14 +802,14 @@ function qmAction(b) {
       store.set(KEY.lib, l);
       msg('ok', n >= 0 ? `Sammlung „${esc(r.quiz.title)}“ aktualisiert.` : `Sammlung „${esc(r.quiz.title)}“ lokal gespeichert.`);
     } else {
-      const go = () => { Q = r.quiz; newGame(); applyTheme(); hide('#qmOv'); toast('Quiz übernommen – neues Spiel gestartet'); };
-      if (Object.keys(G.played).length || G.scores.some(x => x)) confirmBox('Quiz übernehmen?', 'Das laufende Spiel wird dabei zurückgesetzt.', 'Übernehmen', go);
-      else go();
+      useQuiz(r.quiz);
     }
   }
+  else if (a === 'play') useQuiz(clone(BUILTIN.concat([SAMPLE])[i]), true);
+  else if (a === 'look') { E = clone(BUILTIN.concat([SAMPLE])[i]); setTab('edit'); msg('ok', 'Fertiges Quiz geladen. Mit „Prüfen &amp; spielen“ übernehmen.'); }
   else if (a === 'file') $('#fileIn').click();
   else if (a === 'paste') { const t = $('#pasteIn').value; if (!t.trim()) return msg('err', 'Bitte zuerst JSON-Text einfügen.'); importText(t); }
-  else if (a === 'load') { E = clone(i < 0 ? SAMPLE : lib()[i].quiz); setTab('edit'); msg('ok', 'Sammlung geladen. Vorschau prüfen und mit „Prüfen &amp; spielen“ übernehmen.'); }
+  else if (a === 'load') { E = clone(lib()[i].quiz); setTab('edit'); msg('ok', 'Sammlung geladen. Vorschau prüfen und mit „Prüfen &amp; spielen“ übernehmen.'); }
   else if (a === 'exp') download(lib()[i].quiz);
   else if (a === 'del') {
     const it = lib()[i];
@@ -653,7 +861,7 @@ $('#pickBtn').addEventListener('click', openPicker);
 $('#pickGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) openCard(b.dataset.k, false); });
 $('#clearUsed').addEventListener('click', () => { if (S.mode === 'numbers') G.nused = []; else G.used = []; save(); renderChip(); openPicker(); });
 $('#undoBtn').addEventListener('click', undo);
-$('#quizBtn').addEventListener('click', () => openQM('edit'));
+$('#quizBtn').addEventListener('click', () => openQM('ready'));
 $('#setBtn').addEventListener('click', openSettings);
 $('#setApply').addEventListener('click', applySettings);
 $('#fsBtn').addEventListener('click', toggleFs);
