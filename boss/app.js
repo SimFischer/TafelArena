@@ -54,7 +54,7 @@ function confetti(n) {
 /* ---------- Zustand & Anzeige ---------- */
 const pct = () => Math.round((S.hits - G.hits) / S.hits * 100);
 const phase = () => { const p = pct(); return p <= 0 ? 0 : p >= 67 ? 1 : p >= 34 ? 2 : 3; };
-const PHASE = ['Besiegt!', 'Phase 1 · Schutzschild', 'Phase 2 · Erwachter Drache', 'Phase 3 · Das große Finale'];
+const PHASE = ['✓ Besiegt', 'Phase 1', 'Phase 2', 'Phase 3 · Finale'];
 function render() {
   const p = phase(), P = Math.max(0, pct());
   world.className = (p ? 'phase' + p : 'won') + (have.defeated ? ' has-defeated' : '') + (still() ? ' still' : '');
@@ -80,51 +80,63 @@ function render() {
   $('#classHud').classList.toggle('low', G.shield <= 30);
   $('#wardTag').hidden = !G.ward;
   const n = need();
-  $('#chargeLbl').textContent = G.defense ? 'Angriff bereit!' : p ? `${Math.min(G.charge, n)} / ${n} Runden` : '–';
+  $('#chargeLbl').textContent = G.defense ? 'Angriff!' : '';
   $('#pips').innerHTML = Array.from({ length: n }, (_, i) => `<i${i < G.charge || G.defense ? ' class="on"' : ''}></i>`).join('');
-  $('#alert').textContent = G.restore ? '✨ Wiederherstellungsfrage – eine richtige Antwort erneuert den Klassenschutz.'
-    : '⚠ Verteidigungsfrage – eine richtige Antwort wehrt den Feueratem ab!';
-  $('#streak').innerHTML = combat() && p ? (G.bonus ? '<span class="ready">✦ Bonuszauber bereit</span>'
-    : `Serie <b>${'◆'.repeat(G.streak)}${'◇'.repeat(Math.max(0, 3 - G.streak))}</b> bis zum Bonus`) + (G.superNext ? ' · <span class="ready">Superzauber aktiv</span>' : '') : '';
-  renderHitArea();
+  $('#classHud').classList.toggle('alarm', !!(G.defense && p));
+  // Serie bis zum Bonus nur als drei Edelsteine; Superzauber als kleines Symbol
+  $('#streak').innerHTML = combat() && p ? `${G.bonus ? '<i class="on all"></i>'.repeat(3) : Array.from({ length: 3 }, (_, i) => `<i${i < G.streak ? ' class="on"' : ''}></i>`).join('')}${G.superNext ? '<b title="Superzauber aktiv">✦×2</b>' : ''}` : '';
+  renderHitArea(); updateMain();
   renderClock();
 }
+// Genau eine Hauptaktion unten in der Mitte – sie wechselt mit der Kampfsituation
+function updateMain() {
+  const b = $('#callBtn'), def = combat() && G.defense && phase(), res = combat() && G.restore && phase();
+  b.textContent = def ? '🛡 Verteidigen!' : res ? '✨ Schutz erneuern' : callLabel();
+  b.classList.toggle('danger', !!def); b.classList.toggle('heal', !!res);
+}
 function renderHitArea() {
-  const miss = combat() ? '<button class="btn miss" data-act="miss" type="button">Runde ohne Treffer</button>' : '';
-  const bonus = combat() && G.bonus ? '<button class="btn bonus" data-act="bonus" type="button">✦ Bonuszauber</button>' : '';
+  const icon = (act, sym, lbl, cls = '') => `<button class="btn icon ${cls || act}" data-act="${act}" type="button" title="${lbl}">${sym}<small>${lbl}</small></button>`;
+  const miss = combat() ? icon('miss', '✗', 'Ohne Treffer') : '';
+  const bonus = combat() && G.bonus ? icon('bonus', '✦', 'Bonus') : '';
   let h;
-  if (combat() && G.restore && phase()) h = '<small>Wiederherstellungsfrage</small><button class="btn hit-btn heal" data-act="restore" type="button">✨ Richtige Antwort<small>Klassenschutz wird zur Hälfte erneuert</small></button>';
-  else if (combat() && G.defense && phase()) h = `<small>Verteidigungsfrage</small><div class="def-row"><button class="btn hit-btn defend" data-act="defend" type="button">🛡 Abgewehrt!<small>Richtige Antwort – Schutzschild wirken</small></button>
-      <button class="btn strike" data-act="strike" type="button">Angriff<br>auslösen</button></div>${bonus ? `<div class="sub-row">${bonus}</div>` : ''}`;
+  if (combat() && G.restore && phase()) h = '<button class="btn hit-btn heal" data-act="restore" type="button">✨ Erneuert!</button>';
+  else if (combat() && G.defense && phase()) h = '<button class="btn hit-btn defend" data-act="defend" type="button">🛡 Abgewehrt!</button>' + icon('strike', '🔥', 'Getroffen') + bonus;
   else h = (S.attack === 'manual'
-    ? `<small>Richtige Antwort – Zauber wählen</small><div class="atks">${ATK.map(a => `<button class="btn atk ${a.id}" data-atk="${a.id}" type="button"><span class="emblem"><img src="assets/fx/icon-${a.id}.webp" alt="" onerror="this.remove()">${a.icon}</span>${a.name}</button>`).join('')}</div>`
-    : '<small>Lehrkraft wertet</small><button class="btn hit-btn" data-atk="" type="button">✓ Richtige Antwort<small>Ein Zauber wird zufällig gewirkt</small></button>')
-    + (miss || bonus ? `<div class="sub-row">${miss}${bonus}</div>` : '');
+    ? ATK.map(a => `<button class="btn atk ${a.id}" data-atk="${a.id}" type="button"><span class="emblem"><img src="assets/fx/icon-${a.id}.webp" alt="" onerror="this.remove()">${a.icon}</span>${a.name}</button>`).join('')
+    : '<button class="btn hit-btn" data-atk="" type="button">✓ Richtig!</button>') + miss + bonus;
   const area = $('#hitArea'); if (area.dataset.h !== h) { area.innerHTML = h; area.dataset.h = h; }
 }
 function renderControls() {
   const m = S.mode, seqCards = S.seqType === 'cards';
   $('#modeLbl').textContent = MODES.find(x => x[0] === m)[1];
-  $('#callBtn').textContent = { free: 'Frage freigeben', numbers: 'Nummer ziehen', cards: 'Karte ziehen', sequence: seqCards ? 'Nächste Karte' : 'Nächste Nummer',
-    partner: 'Partnerberatung starten', class: 'Klassenberatung starten' }[m];
   const pickable = ['numbers', 'cards', 'sequence'].includes(m);
   stage.classList.toggle('no-pick', !pickable);
-  $('#pickBtn').innerHTML = (m === 'cards' || (m === 'sequence' && seqCards)) ? 'Karte<br>wählen' : 'Nummer<br>wählen';
+  $('#pickBtn').innerHTML = (m === 'cards' || (m === 'sequence' && seqCards)) ? '🂠<small>Karte wählen</small>' : '#<small>Nr. wählen</small>';
+  updateMain();
   $('#releaseBtn').style.visibility = m === 'free' ? 'hidden' : '';
   renderHitArea(); renderChip();
 }
-function renderChip() {
+const callLabel = () => ({ free: 'Frage freigeben', numbers: 'Nummer ziehen', cards: 'Karte ziehen', sequence: S.seqType === 'cards' ? 'Nächste Karte' : 'Nächste Nummer',
+  partner: 'Beratung starten', class: 'Beratung starten' }[S.mode]);
+function renderChip() { // nur eine kurze Zeile unter der Hauptaktion
   const m = S.mode, c = $('#chip');
-  if (m === 'free') c.innerHTML = 'Alle denken nach – alle dürfen antworten.';
-  else if (m === 'partner' || m === 'class') c.innerHTML = (m === 'partner' ? 'Zu zweit beraten' : 'Die ganze Klasse berät sich') + (S.talk ? ` · Countdown ${S.talk} s` : ' · ohne Countdown');
+  if (m === 'free') c.innerHTML = '';
+  else if (m === 'partner' || m === 'class') c.innerHTML = (m === 'partner' ? 'Zu zweit' : 'Ganze Klasse') + (S.talk ? ` · ${S.talk} s` : '');
   else if (m === 'sequence') {
     const list = seqList(), cur = list[G.seq];
-    c.innerHTML = cur ? `<span class="cv">${cur}</span> zuletzt aufgerufen · als Nächstes: <b>&nbsp;${list[(G.seq + 1) % list.length]}</b>` : `Reihenfolge: ${list[0]} bis ${list[list.length - 1]}`;
+    c.innerHTML = cur ? `<span class="cv">${cur}</span> → ${list[(G.seq + 1) % list.length]}` : `ab ${list[0]}`;
   } else {
     const num = m === 'numbers', all = num ? numRange() : S.pool, used = num ? G.nused : G.used, cur = num ? G.num : G.card;
     const left = all.filter(k => !used.includes(k)).length;
-    c.innerHTML = (cur ? `<span class="cv">${cur}</span>` : '') + (S.noRepeat ? `noch ${left} von ${all.length} im Stapel` : `${all.length} im Pool · mit Zurücklegen`);
+    c.innerHTML = (cur ? `<span class="cv">${cur}</span>` : '') + (S.noRepeat ? `noch ${left}` : `${all.length} im Pool`);
   }
+}
+function mainAction() { // Hauptaktion: normal der Aufruf; in Verteidigung/Wiederherstellung erst die große Einblendung, dann ggf. der Aufruf
+  if (paused) return;
+  const def = combat() && G.defense && phase(), res = combat() && G.restore && phase();
+  if (!def && !res) return primary();
+  callFx(def ? 'VERTEIDIGEN!' : 'GEMEINSAM<br>ERNEUERN!'); startClock();
+  if (S.mode !== 'free') setTimeout(primary, 1900);
 }
 
 /* ---------- Spielzeit ---------- */
@@ -232,7 +244,7 @@ const SPELLS = {
     return 720;
   }
 };
-const CHEERS = ['Treffer!', 'Volltreffer!', 'Super!', 'Stark!', 'Weiter so!', 'Klasse!'];
+const CHEERS = ['TREFFER!', 'VOLLTREFFER!', 'STARK!', 'SUPER!', 'WEITER SO!'];
 /* ---------- Drache: Posen, Atmen, Idle-Verhalten, Rauch ---------- */
 // Optionale Posen in boss/assets/. Fehlt eine Datei, bleibt die Grundhaltung (bzw. der Platzhalter) sichtbar.
 const POSES = { base: 'dragon.png', up: 'dragon-wings-up.png', down: 'dragon-wings-down.png', roar: 'dragon-roar.png', hit: 'dragon-hit.png', defeated: 'dragon-defeated.png' };
@@ -436,7 +448,7 @@ function popText(txt, x = T.x, y = T.y - 170) {
 // Eine normale Fragerunde endet genau einmal: mit Treffer oder mit „Runde ohne Treffer“. Neue Aufrufe innerhalb der Runde zählen nicht.
 function endRound(success) {
   if (!combat() || phase() === 0) return 0;
-  if (success) { if (!G.bonus && ++G.streak >= 3) { G.bonus = true; G.streak = 0; setTimeout(() => banner('Bonuszauber bereit!', 'Drei erfolgreiche Runden in Folge – stark!'), 300); } }
+  if (success) { if (!G.bonus && ++G.streak >= 3) { G.bonus = true; G.streak = 0; setTimeout(() => banner('BONUSZAUBER!', 'Drei Runden in Folge'), 300); } }
   else G.streak = 0;
   G.charge++;
   if (G.charge >= need()) { G.defense = true; return 1; }
@@ -446,18 +458,18 @@ function noHit() { // Runde beendet, niemand wird bestraft – nur die Angriffse
   if (blocked() || !combat() || G.defense || G.restore) return;
   snap(); startClock();
   const att = endRound(false); save(); render();
-  if (att) announce(); else popText('Nächste Runde!', T.x, 560);
+  if (att) announce(); else popText('Nächste Runde', T.x, 560);
 }
 function announce() { // Drache kündigt den Gegenangriff an: Energie sammelt sich am Maul
   lock(1600);
   setTimeout(() => roar('roar', 1500), 100);
-  banner('Der Drache holt Luft!', 'Verteidigungsfrage: Eine richtige Antwort wehrt den Angriff ab.');
+  banner('DRACHENANGRIFF!', 'Verteidigungsfrage');
   render();
 }
 function defend() { // richtige Antwort in der Verteidigungsrunde
   if (blocked() || !G.defense) return;
   snap(); G.defense = false; G.charge = 0; G.stats.blocked++; save();
-  lock(2300); breath(true, () => { popText('Abgewehrt!', T.x, 520); render(); });
+  lock(2300); breath(true, () => { popText('ABGEWEHRT!', T.x, 520); render(); });
 }
 function strike() { // Lehrkraft löst den Angriff aus
   if (blocked() || !G.defense) return;
@@ -467,20 +479,20 @@ function strike() { // Lehrkraft löst den Angriff aus
   else G.shield = Math.max(0, G.shield - (DMG[S.difficulty] || DMG.adventure)[phase()]);
   save(); lock(2400);
   breath(ward, () => {
-    if (ward) popText('Magischer Schutz!', T.x, 520);
-    else { restart($('#classHud'), 'hurt'); if (G.shield === 0) shieldBroken(); }
+    if (ward) popText('ABGEWEHRT!', T.x, 520);
+    else { restart($('#classHud'), 'hurt'); popText('KLASSENSCHUTZ GETROFFEN!', T.x, 520); if (G.shield === 0) shieldBroken(); }
     render();
   });
 }
 function shieldBroken() {
   if (S.difficulty === 'challenge' && S.loseOn) { G.lost = true; save(); return setTimeout(lostScreen, 700); }
   G.restore = true; save();
-  banner('Der Klassenschutz ist erschöpft!', 'Gemeinsame Wiederherstellungsfrage – gemeinsam schafft ihr das!');
+  banner('SCHUTZ ERSCHÖPFT!', 'Gemeinsam erneuern');
 }
 function restoreShield() {
   if (blocked() || !G.restore) return;
   snap(); G.restore = false; G.shield = 50; save(); lock(1400);
-  healFx(); popText('Schutz erneuert!', T.x, 560); render();
+  healFx(); popText('SCHUTZ ERNEUERT!', T.x, 560); render();
 }
 function useBonus(kind) {
   if (!G.bonus || busy) return;
@@ -547,7 +559,7 @@ function hit(type) {
       if (before === 1) shatter();
       // Phase 2: Drohgebärde · Phase 3: der Drache richtet sich auf, goldene Aura erscheint (CSS)
       setTimeout(() => after === 2 ? roar('roar', 1600) : roar('rise', 1800), 350);
-      setTimeout(() => after === 2 ? banner('Der Schild ist gebrochen!', 'Jetzt trifft jeder Zauber den Drachen direkt.') : banner('Das große Finale!', 'Nur noch wenige richtige Antworten!'), 450);
+      setTimeout(() => after === 2 ? banner('PHASE 2', 'Der Schild ist gebrochen') : banner('PHASE 3', 'Das große Finale'), 450);
       wait = 2600;
     }
     setTimeout(() => {
@@ -597,7 +609,7 @@ function newGame() {
   stopClock(); G = NEWGAME(); H = []; busy = false; stage.classList.remove('busy'); fx.innerHTML = ''; stopTalk(true);
   $$('.overlay').forEach(o => o.classList.remove('show'));
   save(); render(); renderChip();
-  banner('Der Drache erscheint!', 'Besiegt ihn gemeinsam – jede richtige Antwort zählt.');
+  banner('DER DRACHE ERSCHEINT!', 'Jede richtige Antwort zählt');
 }
 function setPause(on) {
   paused = on; $('#pauseBtn').classList.toggle('on', on); world.classList.toggle('still', still()); freeze(still());
@@ -741,7 +753,7 @@ $('#hitArea').addEventListener('click', e => {
 });
 $('#bonusOv').addEventListener('click', e => { const b = e.target.closest('[data-bonus]'); if (b) useBonus(b.dataset.bonus); });
 $('#endClose').addEventListener('click', continueFight);
-$('#callBtn').addEventListener('click', primary);
+$('#callBtn').addEventListener('click', mainAction);
 $('#pickBtn').addEventListener('click', openPicker);
 $('#releaseBtn').addEventListener('click', () => { startClock(); callFx('JETZT<br>ANTWORTEN!'); });
 $('#pickGrid').addEventListener('click', e => {

@@ -126,3 +126,66 @@
 .end-stats:empty{display:none}
 .atk .emblem:has(img){background:radial-gradient(circle at 40% 35%,#FFFDF6,#F1E2BE 75%)} /* farbige Icon-Grafik auf hellem Grund */
 #cshield.art{filter:drop-shadow(0 0 14px rgba(125,224,187,.9)) drop-shadow(0 0 4px #fff) saturate(1.4) brightness(1.15)} /* zarte Kuppel-Grafik am Smartboard gut sichtbar machen */
+
+/* =========================================================
+   Klareres Kampf-HUD: weniger Kästen, mehr Drache
+   ========================================================= */
+#world{height:780px}
+/* eine durchgehende HUD-Leiste statt drei Kästen */
+#bottom{top:908px;height:154px;display:grid;grid-template-columns:330px 1fr 720px;gap:0;padding:12px 16px;border-radius:28px;
+  background:linear-gradient(180deg,var(--sand1),var(--sand2));
+  box-shadow:inset 0 0 0 3px var(--rim),inset 0 0 0 6px var(--sand1),inset 0 0 0 7px rgba(201,165,90,.5),0 7px 0 #B89252,0 16px 30px rgba(58,46,31,.22)}
+#bottom .progress,#bottom .calls,#bottom .hit-area{background:none;box-shadow:none;border-radius:0;padding:0 18px}
+#bottom .progress::before,#bottom .progress::after,#bottom .calls::before,#bottom .calls::after,#bottom .hit-area::before,#bottom .hit-area::after{display:none}
+#bottom .calls{border-left:2px solid rgba(201,165,90,.45);border-right:2px solid rgba(201,165,90,.45)}
+/* links: Fortschritt kompakt */
+.progress{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.count{font-size:62px;line-height:1;display:flex;align-items:baseline;gap:6px}
+.count span{color:#A08560}
+.count em{font-family:var(--font-ui);font-size:22px;margin-left:6px}
+#dots{margin:0}
+#streak{display:flex;align-items:center;gap:8px;margin:0}
+#streak i{width:16px;height:16px;transform:rotate(45deg);border-radius:4px;background:#E2CFA5;box-shadow:inset 0 0 0 2px var(--rim)}
+#streak i.on{background:radial-gradient(circle at 35% 35%,#FFF1B8,#E5B94E 70%);box-shadow:0 0 8px rgba(242,193,78,.8)}
+#streak b{margin-left:6px;font-family:var(--font-fantasy);color:var(--ember);font-size:20px}
+/* Mitte: genau eine Hauptaktion, Nebenaktionen als kleine Symbole */
+.calls{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.call-row{height:100px;display:flex;justify-content:center;gap:14px}
+#callBtn{flex:0 1 460px;font-size:34px;font-family:var(--font-fantasy)}
+#callBtn.danger{color:#fff;background:linear-gradient(180deg,#F09A63,var(--crim));box-shadow:0 5px 0 #8F2F27,inset 0 0 0 2px #F6DC8C,0 0 26px rgba(200,72,60,.45)}
+#callBtn.heal{color:#fff;background:linear-gradient(180deg,#5FCB9E,var(--emer-d));box-shadow:0 5px 0 #145641,inset 0 0 0 2px #F6DC8C}
+#pickBtn,#releaseBtn{width:96px;flex:none;flex-direction:column;gap:2px;font-size:34px;padding:0}
+#pickBtn small,#releaseBtn small{font-size:14px;font-weight:800}
+.chip{flex:none;height:30px;align-self:center;padding:0 16px;border-radius:15px;font-size:18px}
+.chip:empty{visibility:hidden}
+.chip .cv{width:auto;min-width:30px;height:24px;padding:0 6px;font-size:18px;border-radius:6px;box-shadow:none}
+/* rechts: Zauber / Verteidigung als große Aktionsknöpfe + kleine Symbole */
+.hit-area{display:flex;flex-direction:row;align-items:stretch;gap:10px}
+.hit-area .hit-btn{flex:1;font-size:38px;flex-direction:row}
+.hit-area .atk{flex:1;font-size:18px}
+.btn.icon{width:92px;flex:none;flex-direction:column;gap:2px;font-size:32px;border-radius:20px;padding:0}
+.btn.icon small{font-size:14px;font-weight:800;font-family:var(--font-ui)}
+.btn.icon.strike{color:#fff;background:linear-gradient(180deg,#F09A63,var(--crim));box-shadow:0 5px 0 #8F2F27,inset 0 0 0 2px #F6DC8C}
+/* oben rechts: Klassenschutz + Angriffsladung kompakt */
+#classHud{width:460px;padding:12px 22px 14px}
+#classHud .mbar{height:30px;margin-bottom:10px}
+.charge{display:flex;align-items:center;gap:12px}
+.charge .flame{font-size:24px;filter:saturate(.8)}
+#pips{gap:10px}
+#pips i{width:22px;height:22px}
+#chargeLbl{margin-left:auto;font-family:var(--font-fantasy);font-weight:900;font-size:22px;color:var(--crim)}
+#classHud.alarm{box-shadow:inset 0 0 0 3px var(--crim),inset 0 0 0 6px var(--sand1),0 7px 0 #B89252,0 0 34px rgba(200,72,60,.45)}
+#classHud.alarm #pips i.on{animation:pipGlow 1.6s ease-in-out infinite}
+@keyframes pipGlow{50%{box-shadow:inset 0 0 0 2px #F6DC8C,0 0 22px rgba(232,116,59,.95)}}
+#bossHud{width:560px;padding:12px 22px 16px}
+#bossHud #bar{height:30px}
+/* keine Text-Warnbox mehr – Warnung kommt als kurze Einblendung + glühende Ladung */
+#alert{display:none!important}
+/* Kampf-Einblendungen: groß, kurz, ohne Kasten */
+#banner{background:none;box-shadow:none;padding:0;top:250px}
+#banner::before,#banner::after{display:none}
+#bannerTitle{font-size:118px;line-height:1;color:#FFF1C2;letter-spacing:.02em;
+  text-shadow:0 5px 0 #8A5A1C,0 0 2px #3A2E1F,0 0 26px rgba(58,46,31,.55),0 0 60px rgba(242,193,78,.55)}
+#bannerSub{margin-top:10px;font-family:var(--font-fantasy);font-size:36px;font-weight:700;color:#fff;text-shadow:0 2px 0 #3A2E1F,0 0 16px rgba(58,46,31,.7)}
+#bannerSub:empty{display:none}
+.pop{font-family:var(--font-fantasy);color:#FFF1C2;font-size:64px;text-shadow:0 4px 0 #8A5A1C,0 0 2px #3A2E1F,0 0 22px rgba(58,46,31,.6)}
