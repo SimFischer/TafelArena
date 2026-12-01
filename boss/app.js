@@ -30,7 +30,7 @@ let H = [], D = null, SC = 1, busy = false, paused = false, running = false, tic
 const save = () => { try { localStorage.setItem(KEY.set, JSON.stringify(S)); localStorage.setItem(KEY.game, JSON.stringify(G)); } catch (e) { } };
 
 const stage = $('#stage'), world = $('#world'), fx = $('#fx');
-const T = { x: 932, y: 400 }, O = { x: 932, y: 760 }; // Ziel (Drache) und Ursprung der Zauber in Weltkoordinaten
+const T = { x: 932, y: 360 }, O = { x: 932, y: 760 }; // Ziel (Drache) und Ursprung der Zauber in Weltkoordinaten
 const show = id => $(id).classList.add('show');
 const hide = id => $(id).classList.remove('show');
 const restart = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
@@ -195,7 +195,7 @@ const CHEERS = ['Treffer!', 'Volltreffer!', 'Super!', 'Stark!', 'Weiter so!', 'K
 const POSES = { base: 'dragon.png', up: 'dragon-wings-up.png', down: 'dragon-wings-down.png', roar: 'dragon-roar.png', hit: 'dragon-hit.png', defeated: 'dragon-defeated.png' };
 const have = {}, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let curPose = 'base', poseTok = 0;
-const NOSE = { x: 932, y: 44 + 680 * .3 }; // Nüstern in Weltkoordinaten (ca. 30 % von oben im Drachenbild)
+const NOSE = { x: 932, y: 10 + 680 * .165 }; // Nüstern in Weltkoordinaten (ca. 16,5 % von oben in dragon.png)
 function setPose(p) {
   curPose = p;
   const use = have[p] ? p : 'base';
@@ -255,11 +255,11 @@ document.addEventListener('visibilitychange', () => world.classList.toggle('stil
 
 function shatter() {
   for (let i = 0; i < 28; i++) {
-    const a = i / 28 * Math.PI * 2, x = 932 + Math.cos(a) * 370, y = 384 + Math.sin(a) * 370, e = part('shard', x, y);
+    const a = i / 28 * Math.PI * 2, x = 932 + Math.cos(a) * 370, y = 350 + Math.sin(a) * 370, e = part('shard', x, y);
     e.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * rnd(120, 260)}px,${Math.sin(a) * rnd(120, 260) + 80}px) rotate(${rnd(-300, 300)}deg) scale(.5)`, opacity: 0 }],
       { duration: rnd(800, 1200), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   }
-  burst('flake', 932, 384, 22, 420, 1000, '✻');
+  burst('flake', 932, 350, 22, 420, 1000, '✻');
 }
 function banner(title, sub) { $('#bannerTitle').textContent = title; $('#bannerSub').textContent = sub; restart($('#banner'), 'show'); }
 
@@ -296,7 +296,7 @@ function victory() {
   const f = document.createElement('div'); f.id = 'flag'; f.className = 'pop'; f.textContent = '🏳️';
   f.style.cssText = 'position:absolute;left:1180px;top:250px;font-size:110px;z-index:4;text-shadow:none';
   world.appendChild(f); f.animate([{ transform: 'translate(-50%,-50%) scale(0) rotate(-30deg)' }, { transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 600, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'forwards' });
-  burst('spark gold', 932, 388, 30, 380, 1300, '✦');
+  burst('spark gold', 932, 350, 30, 380, 1300, '✦');
   setTimeout(() => {
     $('#endOv .trophy').style.display = '';
     $('#endTitle').textContent = 'GEMEINSAM GESCHAFFT!';

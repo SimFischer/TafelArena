@@ -44,7 +44,7 @@ svg{display:block}
 .floor{position:absolute;left:50%;bottom:34px;width:980px;height:150px;margin-left:-490px;border-radius:50%;
   background:radial-gradient(ellipse at 50% 40%,#FBF4E6,#E8D9BB 70%,#D9C7A2);box-shadow:0 14px 0 #CDB993,0 30px 50px rgba(36,52,87,.15)}
 
-#bossHud{position:absolute;top:22px;left:24px;width:700px;z-index:5;padding:14px 26px 18px;border-radius:var(--r-l);
+#bossHud{position:absolute;top:22px;left:24px;width:600px;z-index:5;padding:14px 26px 18px;border-radius:var(--r-l);
   background:rgba(255,253,248,.92);box-shadow:0 10px 30px rgba(36,52,87,.14)}
 .hud-top{display:flex;align-items:center;gap:16px;margin-bottom:10px}
 .hud-top b{font-size:32px;font-weight:900}
@@ -64,7 +64,7 @@ svg{display:block}
 #bar.hitflash #barFill{filter:brightness(1.25)}
 
 /* Drache: 680 px groß, Füße auf dem Boden (unterer Rand der Bilddatei = Standfläche) */
-#dragonWrap{position:absolute;left:50%;bottom:24px;width:680px;height:680px;margin-left:-340px;z-index:2}
+#dragonWrap{position:absolute;left:50%;bottom:58px;width:680px;height:680px;margin-left:-340px;z-index:2}
 #dragon{position:absolute;inset:0;transform-origin:50% 95%;transition:filter .4s,transform .6s cubic-bezier(.3,1.2,.4,1)}
 #dragonBody{position:absolute;inset:0;transform-origin:50% 95%;animation:breathe 4.8s ease-in-out infinite}
 .pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .3s ease;
@@ -75,7 +75,7 @@ svg{display:block}
 @keyframes breathe3{0%,100%{transform:none}50%{transform:translateY(-8px) scale(1.02,1.035)}}
 .phase3 #dragonBody{animation:breathe3 3.8s ease-in-out infinite}
 .won #dragonBody{animation-duration:6.5s}
-#shadow{position:absolute;left:50%;bottom:-14px;width:460px;height:70px;margin-left:-230px;border-radius:50%;
+#shadow{position:absolute;left:50%;bottom:40px;width:460px;height:70px;margin-left:-230px;border-radius:50%;
   background:radial-gradient(ellipse,rgba(36,52,87,.32),rgba(36,52,87,.12) 55%,transparent 72%);animation:shadowB 4.8s ease-in-out infinite}
 @keyframes shadowB{50%{transform:scaleX(.95);opacity:.8}}
 .phase3 #shadow{animation-duration:3.8s}
@@ -249,3 +249,4 @@ h3{font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#world.shake,#dragon.hit{animation:none}}
 .motes{position:absolute;inset:-60px;pointer-events:none}
+#dragonPh[hidden]{display:none}

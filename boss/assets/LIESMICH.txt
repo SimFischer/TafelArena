@@ -8,4 +8,4 @@ dragon-hit.png         1120 x 1120 px  transparent, Trefferreaktion
 dragon-defeated.png    1120 x 1120 px  transparent, Kopf gesenkt, Flügel angelegt
 boss-cover.webp        1200 x 600 px   Kachelbild für die Startseite
 Wichtig: Alle Drachenposen deckungsgleich auf derselben Leinwand (gleicher Standpunkt der Füße),
-damit die Überblendungen ohne Sprünge wirken. Rauch kommt aus ca. 30 % Bildhöhe (NOSE in app.js).
+damit die Überblendungen ohne Sprünge wirken. Rauch kommt aus ca. 16,5 % Bildhöhe (NOSE in app.js).
