@@ -20,12 +20,19 @@ const ATK = [
   { id: 'bolt', name: 'Blitz', icon: '<svg viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.5h6.5L10 22l9.5-12H13z"/></svg>' },
   { id: 'magic', name: 'Magie', icon: '<svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>' }
 ];
-const DEF = { hits: 12, attack: 'random', limit: 0, mode: 'free', numMin: 1, numMax: 30, pool: VALUES.map(v => v.k), noRepeat: true, seqType: 'numbers', talk: 60 };
-const NEWGAME = () => ({ hits: 0, clock: S.limit ? S.limit * 60 : null, elapsed: 0, used: [], nused: [], card: null, num: null, seq: -1 });
+const DEF = { hits: 12, attack: 'random', limit: 0, mode: 'free', numMin: 1, numMax: 30, pool: VALUES.map(v => v.k), noRepeat: true, seqType: 'numbers', talk: 60,
+  difficulty: 'adventure', loseOn: false };
+// Kampfzustand: Klassenschutz (0–100), Angriffsenergie (Runden), Verteidigungs-/Wiederherstellungsrunde, Bonus – alles gemeinsam, nie personenbezogen
+const COMBAT = () => ({ shield: 100, charge: 0, defense: false, restore: false, streak: 0, bonus: false, superNext: false, ward: false, lost: false, stats: { spells: 0, blocked: 0, bonus: 0 } });
+const NEWGAME = () => Object.assign({ hits: 0, clock: S.limit ? S.limit * 60 : null, elapsed: 0, used: [], nused: [], card: null, num: null, seq: -1 }, COMBAT());
 const KEY = { set: 'tafelarena-boss-settings', game: 'tafelarena-boss-game' };
 const load = (k, d) => { try { return Object.assign(clone(d), JSON.parse(localStorage.getItem(k)) || {}); } catch (e) { return clone(d); } };
 let S = load(KEY.set, DEF);
-let G = load(KEY.game, { hits: 0, clock: null, elapsed: 0, used: [], nused: [], card: null, num: null, seq: -1 });
+let G = load(KEY.game, NEWGAME());
+// Runden bis zum Gegenangriff und Schaden am Klassenschutz je Phase [–, P1, P2, P3]
+const NEED = { adventure: [0, 4, 3, 2], challenge: [0, 3, 2, 2] }, DMG = { adventure: [0, 20, 25, 30], challenge: [0, 30, 35, 45] };
+const combat = () => S.difficulty !== 'relaxed';
+const need = () => (NEED[S.difficulty] || NEED.adventure)[phase()] || 2;
 let H = [], D = null, SC = 1, busy = false, paused = false, running = false, tick = null, cardToken = 0, lastAtk = null;
 const save = () => { try { localStorage.setItem(KEY.set, JSON.stringify(S)); localStorage.setItem(KEY.game, JSON.stringify(G)); } catch (e) { } };
 
@@ -64,8 +71,36 @@ function render() {
   let p1 = 0; while (Math.round((S.hits - p1 - 1) / S.hits * 100) >= 67) p1++;
   const cracks = p === 1 ? Math.min(6, Math.round(G.hits / (p1 + 1) * 6)) : 6;
   $$('#shield .cracks path').forEach((el, i) => el.classList.toggle('on', i < cracks));
-  if (p) { const f = $('#flag'); if (f) f.remove(); }
+  // Klassenschutz & Angriffsenergie
+  world.classList.toggle('relaxed', !combat());
+  world.classList.toggle('defense', combat() && G.defense && p > 0);
+  world.classList.toggle('restore', combat() && G.restore && p > 0);
+  $('#shieldFill').style.width = G.shield + '%';
+  $('#shieldLbl').textContent = G.shield + ' %';
+  $('#classHud').classList.toggle('low', G.shield <= 30);
+  $('#wardTag').hidden = !G.ward;
+  const n = need();
+  $('#chargeLbl').textContent = G.defense ? 'Angriff bereit!' : p ? `${Math.min(G.charge, n)} / ${n} Runden` : '–';
+  $('#pips').innerHTML = Array.from({ length: n }, (_, i) => `<i${i < G.charge || G.defense ? ' class="on"' : ''}></i>`).join('');
+  $('#alert').textContent = G.restore ? '✨ Wiederherstellungsfrage – eine richtige Antwort erneuert den Klassenschutz.'
+    : '⚠ Verteidigungsfrage – eine richtige Antwort wehrt den Feueratem ab!';
+  $('#streak').innerHTML = combat() && p ? (G.bonus ? '<span class="ready">✦ Bonuszauber bereit</span>'
+    : `Serie <b>${'◆'.repeat(G.streak)}${'◇'.repeat(Math.max(0, 3 - G.streak))}</b> bis zum Bonus`) + (G.superNext ? ' · <span class="ready">Superzauber aktiv</span>' : '') : '';
+  renderHitArea();
   renderClock();
+}
+function renderHitArea() {
+  const miss = combat() ? '<button class="btn miss" data-act="miss" type="button">Runde ohne Treffer</button>' : '';
+  const bonus = combat() && G.bonus ? '<button class="btn bonus" data-act="bonus" type="button">✦ Bonuszauber</button>' : '';
+  let h;
+  if (combat() && G.restore && phase()) h = '<small>Wiederherstellungsfrage</small><button class="btn hit-btn heal" data-act="restore" type="button">✨ Richtige Antwort<small>Klassenschutz wird zur Hälfte erneuert</small></button>';
+  else if (combat() && G.defense && phase()) h = `<small>Verteidigungsfrage</small><div class="def-row"><button class="btn hit-btn defend" data-act="defend" type="button">🛡 Abgewehrt!<small>Richtige Antwort – Schutzschild wirken</small></button>
+      <button class="btn strike" data-act="strike" type="button">Angriff<br>auslösen</button></div>${bonus ? `<div class="sub-row">${bonus}</div>` : ''}`;
+  else h = (S.attack === 'manual'
+    ? `<small>Richtige Antwort – Zauber wählen</small><div class="atks">${ATK.map(a => `<button class="btn atk ${a.id}" data-atk="${a.id}" type="button"><span class="emblem"><img src="assets/fx/icon-${a.id}.webp" alt="" onerror="this.remove()">${a.icon}</span>${a.name}</button>`).join('')}</div>`
+    : '<small>Lehrkraft wertet</small><button class="btn hit-btn" data-atk="" type="button">✓ Richtige Antwort<small>Ein Zauber wird zufällig gewirkt</small></button>')
+    + (miss || bonus ? `<div class="sub-row">${miss}${bonus}</div>` : '');
+  const area = $('#hitArea'); if (area.dataset.h !== h) { area.innerHTML = h; area.dataset.h = h; }
 }
 function renderControls() {
   const m = S.mode, seqCards = S.seqType === 'cards';
@@ -76,10 +111,7 @@ function renderControls() {
   stage.classList.toggle('no-pick', !pickable);
   $('#pickBtn').innerHTML = (m === 'cards' || (m === 'sequence' && seqCards)) ? 'Karte<br>wählen' : 'Nummer<br>wählen';
   $('#releaseBtn').style.visibility = m === 'free' ? 'hidden' : '';
-  $('#hitArea').innerHTML = S.attack === 'manual'
-    ? `<small>Richtige Antwort – Zauber wählen</small><div class="atks">${ATK.map(a => `<button class="btn atk ${a.id}" data-atk="${a.id}" type="button">${a.icon}${a.name}</button>`).join('')}</div>`
-    : '<small>Lehrkraft wertet</small><button class="btn hit-btn" data-atk="" type="button">✓ Richtige Antwort<small>Der Zauber wird zufällig gewählt</small></button>';
-  renderChip();
+  renderHitArea(); renderChip();
 }
 function renderChip() {
   const m = S.mode, c = $('#chip');
@@ -150,42 +182,53 @@ function travel(el, from, to, dur, mid, rot = 0) {
   setTimeout(() => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }), dur);
 }
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-// Jeder Zauber liefert die Zeit bis zum Einschlag (ms). k = Verstärkung im Finale.
+// Austauschbare Effektgrafiken (boss/assets/fx/). Fehlen sie, zeichnen CSS-Verläufe die Effekte.
+const FX = { fire: 'proj-fire.webp', ice: 'proj-ice.webp', bolt: 'proj-bolt.webp', magic: 'proj-magic.webp',
+  hitFire: 'impact-fire.webp', hitIce: 'impact-ice.webp', hitBolt: 'impact-bolt.webp', hitMagic: 'impact-magic.webp', dragonFire: 'dragon-fire.webp', classShield: 'class-shield.webp' };
+const ART = {};
+for (const [k, f] of Object.entries(FX)) { const im = new Image(); im.onload = () => { ART[k] = im.src; if (k === 'classShield') $('#cshield').classList.add('art'), $('#cshield').style.backgroundImage = `url(${im.src})`; }; im.src = 'assets/fx/' + f; }
+const skin = (el, key) => { if (ART[key]) { el.style.background = `url(${ART[key]}) center/contain no-repeat`; el.classList.add('art'); } return el; };
+function impact(key, color, k) {
+  const e = skin(part('impact', T.x, T.y), key); e.style.setProperty('--c', color);
+  e.animate([{ transform: 'translate(-50%,-50%) scale(.25)', opacity: 1 }, { transform: `translate(-50%,-50%) scale(${1.5 * k})`, opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+}
+// Jeder Zauber liefert die Zeit bis zum Einschlag (ms). k = Verstärkung im Finale bzw. beim Superzauber.
 const SPELLS = {
-  fire(k) {
-    travel(part('fireball', O.x, O.y), O, T, 620);
-    for (let i = 1; i < 11; i++) setTimeout(() => { const p = lerp(O, T, i / 11), e = part('ember', p.x + rnd(-14, 14), p.y);
-      e.animate([{ opacity: 1 }, { opacity: 0, transform: `translateY(${rnd(20, 50)}px) scale(.3)` }], { duration: 600, fill: 'forwards' }); }, i * 55);
-    setTimeout(() => { burst('ember', T.x, T.y, 20 * k, 190 * k, 750); ring(T.x, T.y, '#F59A3D', 7 * k); }, 620);
+  fire(k) { // glühender Feuerball mit Feuerspur, magische Explosion
+    travel(skin(part('fireball', O.x, O.y), 'fire'), O, T, 620);
+    for (let i = 1; i < 14; i++) setTimeout(() => { const p = lerp(O, T, i / 14), e = part('ember', p.x + rnd(-16, 16), p.y);
+      e.animate([{ opacity: 1 }, { opacity: 0, transform: `translateY(${rnd(20, 60)}px) scale(.3)` }], { duration: 650, fill: 'forwards' }); }, i * 42);
+    setTimeout(() => { impact('hitFire', '#F59A3D', k); burst('ember', T.x, T.y, 22 * k, 200 * k, 800); ring(T.x, T.y, '#F59A3D', 7 * k); }, 620);
     return 620;
   },
-  ice(k) {
-    for (let i = 0; i < 6; i++) setTimeout(() => { const f = { x: O.x + (i - 2.5) * 170, y: O.y }; travel(part('crystal', f.x, f.y), f, T, 520, null, rnd(-40, 40)); }, i * 55);
+  ice(k) { // Eisgeschosse, Kristallsplitter, kurzer Frost
+    for (let i = 0; i < 5; i++) setTimeout(() => { const f = { x: O.x + (i - 2) * 190, y: O.y }; travel(skin(part('crystal', f.x, f.y), 'ice'), f, T, 520, null, rnd(-30, 30)); }, i * 60);
     setTimeout(() => {
-      burst('flake', T.x, T.y, 14 * k, 210 * k, 950, '✻'); ring(T.x, T.y, '#AFCBFF', 7 * k);
-      const d = $('#dragon'); d.classList.add('frost'); setTimeout(() => d.classList.remove('frost'), 900);
+      impact('hitIce', '#AFCBFF', k); burst('flake', T.x, T.y, 14 * k, 220 * k, 950, '✻'); burst('shard', T.x, T.y, 8 * k, 160 * k, 700);
+      const d = $('#dragon'); d.classList.add('frost'); setTimeout(() => d.classList.remove('frost'), 1000);
     }, 650);
     return 650;
   },
-  bolt(k) {
-    const x0 = T.x + rnd(-220, 220); let pts = `${x0},0`, y = 0, x = x0;
-    for (let i = 1; i < 7; i++) { y = T.y * i / 7; x = x0 + (T.x - x0) * i / 7 + rnd(-45, 45); pts += ` ${x | 0},${y | 0}`; }
+  bolt(k) { // magische Aufladung bei der Klasse, Entladung zum Drachen, Funken
+    const c = skin(part('orb boltcharge', O.x, O.y - 70), 'bolt');
+    c.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 420, fill: 'forwards' });
+    const s0 = { x: O.x, y: O.y - 70 }; let pts = `${s0.x},${s0.y}`;
+    for (let i = 1; i < 7; i++) { const p = lerp(s0, T, i / 7); pts += ` ${(p.x + rnd(-50, 50)) | 0},${p.y | 0}`; }
     pts += ` ${T.x},${T.y}`;
     setTimeout(() => {
       const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'bolt'); s.setAttribute('viewBox', '0 0 1864 748');
-      s.innerHTML = `<polyline points="${pts}" fill="none" stroke="#FFE27A" stroke-width="${22 * k}" stroke-linejoin="round" opacity=".55"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${8 * k}" stroke-linejoin="round"/>`;
-      fx.appendChild(s); setTimeout(() => s.remove(), 700);
-      s.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: .3, offset: .3 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
-      part('wflash', 0, 0).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' });
-    }, 150);
-    setTimeout(() => { burst('spark gold', T.x, T.y, 16 * k, 180 * k, 750, '✦'); ring(T.x, T.y, '#F2C14E', 6 * k); }, 450);
-    return 450;
+      s.innerHTML = `<polyline points="${pts}" fill="none" stroke="#FFE27A" stroke-width="${22 * k}" stroke-linejoin="round" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${7 * k}" stroke-linejoin="round"/>`;
+      fx.appendChild(s); setTimeout(() => s.remove(), 650);
+      s.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .6, offset: .4 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
+    }, 380);
+    setTimeout(() => { impact('hitBolt', '#F2C14E', k); burst('spark gold', T.x, T.y, 18 * k, 190 * k, 750, '✦'); }, 520);
+    return 520;
   },
-  magic(k) {
-    const orb = part('orb', O.x, O.y); travel(orb, O, T, 720, { x: O.x - 420, y: 470 });
-    for (let i = 1; i < 9; i++) setTimeout(() => { const e = part('spark', O.x - 420 * Math.sin(i / 9 * Math.PI) + rnd(-20, 20), O.y + (T.y - O.y) * i / 9, '✦');
-      e.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.2)' }], { duration: 700, fill: 'forwards' }); }, i * 75);
-    setTimeout(() => { burst('spark', T.x, T.y, 22 * k, 230 * k, 900, '✦'); ring(T.x, T.y, '#7B61FF', 7 * k); }, 720);
+  magic(k) { // violette Energiekugel, Lichtpartikel, Druckwelle
+    travel(skin(part('orb', O.x, O.y), 'magic'), O, T, 720, { x: O.x - 420, y: 470 });
+    for (let i = 1; i < 10; i++) setTimeout(() => { const e = part('spark', O.x - 420 * Math.sin(i / 10 * Math.PI) + rnd(-20, 20), O.y + (T.y - O.y) * i / 10, '✦');
+      e.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.2)' }], { duration: 700, fill: 'forwards' }); }, i * 70);
+    setTimeout(() => { impact('hitMagic', '#7B61FF', k); burst('spark', T.x, T.y, 22 * k, 240 * k, 900, '✦'); ring(T.x, T.y, '#7B61FF', 7 * k); setTimeout(() => ring(T.x, T.y, '#C7B8FF', 10 * k), 140); }, 720);
     return 720;
   }
 };
@@ -244,7 +287,7 @@ function rigAnim(n, frames, ms) { // weiche Bewegung eines Körperteils (Web Ani
 }
 const stopRig = () => rigAnims.slice().forEach(a => a.cancel());
 const still = () => paused || document.hidden;
-const canIdle = () => !busy && !still() && phase() > 0 && !$('.overlay.show');
+const canIdle = () => !busy && !still() && phase() > 0 && !G.defense && !$('.overlay.show');
 function poseSeq(steps) { // [[pose, ms], …] – wird abgebrochen, sobald eine neue Reaktion beginnt
   const tok = ++poseTok; let t = 0;
   steps.forEach(([p, ms]) => { setTimeout(() => { if (tok === poseTok) setPose(p); }, t); t += ms; });
@@ -306,7 +349,7 @@ function idleLoop() { // unregelmäßige Abstände und wechselnde Aktionen, nie 
       if (act === 'wings') wings(true); else if (act === 'lift') wings(false); else if (act === 'roar') roar(); else if (act === 'smoke') smoke(2);
     }
     idleLoop();
-  }, rnd(4500, 13000));
+  }, [0, rnd(5500, 13000), rnd(4500, 10000), rnd(3500, 8000)][phase()] || 8000); // ab Phase 2 lebhafter
 }
 function smokeLoop() { setTimeout(() => { if (canIdle() && phase() >= 2) smoke(Math.random() < .5 ? 1 : 2); smokeLoop(); }, rnd(3000, 5500)); }
 document.addEventListener('visibilitychange', () => world.classList.toggle('still', still()));
@@ -321,13 +364,116 @@ function shatter() {
 }
 function banner(title, sub) { $('#bannerTitle').textContent = title; $('#bannerSub').textContent = sub; restart($('#banner'), 'show'); }
 
+/* ---------- Rundenbasiertes Kampfsystem ---------- */
+// Jede Aktion legt vorher einen vollständigen Schnappschuss des Kampfzustands ab → „Zurück“ stellt alles exakt wieder her
+const SNAP = ['hits', 'shield', 'charge', 'defense', 'restore', 'streak', 'bonus', 'superNext', 'ward', 'lost', 'stats'];
+function snap() { const s = {}; SNAP.forEach(k => s[k] = clone(G[k])); H.push(s); if (H.length > 300) H.shift(); }
+const lock = ms => { busy = true; stage.classList.add('busy'); setTimeout(() => { busy = false; stage.classList.remove('busy'); render(); }, ms); };
+const blocked = () => busy || paused || phase() === 0 || $('.overlay.show');
+function popText(txt, x = T.x, y = T.y - 170) {
+  const p = part('pop', x + rnd(-120, 120), y, txt);
+  p.animate([{ opacity: 0, transform: 'translate(-50%,-30%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.05)', offset: .25 }, { opacity: 0, transform: 'translate(-50%,-110%) scale(1)' }],
+    { duration: 1400, easing: 'ease-out', fill: 'forwards' });
+}
+// Eine normale Fragerunde endet genau einmal: mit Treffer oder mit „Runde ohne Treffer“. Neue Aufrufe innerhalb der Runde zählen nicht.
+function endRound(success) {
+  if (!combat() || phase() === 0) return 0;
+  if (success) { if (!G.bonus && ++G.streak >= 3) { G.bonus = true; G.streak = 0; setTimeout(() => banner('Bonuszauber bereit!', 'Drei erfolgreiche Runden in Folge – stark!'), 300); } }
+  else G.streak = 0;
+  G.charge++;
+  if (G.charge >= need()) { G.defense = true; return 1; }
+  return 0;
+}
+function noHit() { // Runde beendet, niemand wird bestraft – nur die Angriffsenergie des Drachen steigt
+  if (blocked() || !combat() || G.defense || G.restore) return;
+  snap(); startClock();
+  const att = endRound(false); save(); render();
+  if (att) announce(); else popText('Nächste Runde!', T.x, 560);
+}
+function announce() { // Drache kündigt den Gegenangriff an: Energie sammelt sich am Maul
+  lock(1600);
+  setTimeout(() => roar('roar', 1500), 100);
+  banner('Der Drache holt Luft!', 'Verteidigungsfrage: Eine richtige Antwort wehrt den Angriff ab.');
+  render();
+}
+function defend() { // richtige Antwort in der Verteidigungsrunde
+  if (blocked() || !G.defense) return;
+  snap(); G.defense = false; G.charge = 0; G.stats.blocked++; save();
+  lock(2300); breath(true, () => { popText('Abgewehrt!', T.x, 520); render(); });
+}
+function strike() { // Lehrkraft löst den Angriff aus
+  if (blocked() || !G.defense) return;
+  snap(); G.defense = false; G.charge = 0;
+  const ward = G.ward;
+  if (ward) { G.ward = false; G.stats.blocked++; }
+  else G.shield = Math.max(0, G.shield - (DMG[S.difficulty] || DMG.adventure)[phase()]);
+  save(); lock(2400);
+  breath(ward, () => {
+    if (ward) popText('Magischer Schutz!', T.x, 520);
+    else { restart($('#classHud'), 'hurt'); if (G.shield === 0) shieldBroken(); }
+    render();
+  });
+}
+function shieldBroken() {
+  if (S.difficulty === 'challenge' && S.loseOn) { G.lost = true; save(); return setTimeout(lostScreen, 700); }
+  G.restore = true; save();
+  banner('Der Klassenschutz ist erschöpft!', 'Gemeinsame Wiederherstellungsfrage – gemeinsam schafft ihr das!');
+}
+function restoreShield() {
+  if (blocked() || !G.restore) return;
+  snap(); G.restore = false; G.shield = 50; save(); lock(1400);
+  healFx(); popText('Schutz erneuert!', T.x, 560); render();
+}
+function useBonus(kind) {
+  if (!G.bonus || busy) return;
+  snap(); G.bonus = false; G.stats.bonus++;
+  if (kind === 'super') { G.superNext = true; callFx('SUPER-<br>ZAUBER!'); }
+  else if (kind === 'heal') { G.shield = Math.min(100, G.shield + 30); healFx(); callFx('HEIL-<br>ZAUBER!'); }
+  else { G.ward = true; callFx('MAGISCHER<br>SCHUTZ!'); }
+  save(); hide('#bonusOv'); render();
+}
+function healFx() {
+  const r = toStage($('#classHud'));
+  burst('spark heal', r.x + r.w / 2, r.y + r.h / 2, 18, 160, 900, '✚');
+  restart($('#classHud'), 'healed');
+}
+const toStage = el => { const a = el.getBoundingClientRect(), w = world.getBoundingClientRect(); return { x: (a.left - w.left) / SC, y: (a.top - w.top) / SC, w: a.width / SC, h: a.height / SC }; };
+// Feueratem: Energie am Maul → Maul öffnet sich → Flammen kommen perspektivisch auf die Klasse zu → abgewehrt (Schild) oder Treffer (warme Hitzewelle)
+function breath(block, done) {
+  const p = phase(), k = [0, .8, 1, 1.25][p] || 1;
+  stopRig(); poseSeq([['roar', 1500], ['base', 0]]);
+  const orb = $('#chargeOrb'); restart(orb, 'flare');
+  setTimeout(() => {
+    const f = part('breath', NOSE.x, noseY() + 20);
+    if (ART.dragonFire) f.style.background = `url(${ART.dragonFire}) center/contain no-repeat`;
+    const end = block ? { y: 520, s: 3.2 * k } : { y: 700, s: 8 * k };
+    f.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: .2 }, { opacity: 1, offset: .25 }, { transform: `translate(-50%,calc(-50% + ${end.y - NOSE.y}px)) scale(${end.s})`, opacity: block ? .95 : .85 }],
+      { duration: block ? 520 : 650, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
+    for (let i = 0; i < 12 * k; i++) setTimeout(() => { const e = part('ember', NOSE.x + rnd(-60, 60) * i / 6, noseY() + 40 + i * 30);
+      e.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(${rnd(-80, 80)}px,${rnd(60, 160)}px) scale(.4)` }], { duration: 700, fill: 'forwards' }); }, i * 35);
+    if (block) setTimeout(() => {
+      const sh = $('#cshield'); restart(sh, 'up');
+      f.animate([{ opacity: .95 }, { opacity: 0, transform: `translate(-50%,calc(-50% + ${end.y - NOSE.y - 40}px)) scale(${end.s * 1.25},${end.s * .55})` }], { duration: 450, fill: 'forwards' });
+      [-1, 1].forEach(s => { for (let i = 0; i < 10; i++) { const e = part('ember', 932, 520);
+        e.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(${s * rnd(200, 520)}px,${rnd(-160, 40)}px) scale(.4)` }], { duration: rnd(600, 900), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }); } });
+      ring(932, 520, '#5FD3A8', 9);
+    }, 480);
+    else setTimeout(() => { restart($('#heat'), 'on'); restart(world, 'shake'); }, 520);
+  }, 650);
+  setTimeout(done, block ? 1900 : 2000);
+}
+
 /* ---------- Treffer ---------- */
 function hit(type) {
-  if (busy || paused || phase() === 0 || $('.overlay.show')) return;
+  if (blocked() || (combat() && (G.defense || G.restore))) return;
   if (!type) { const ids = ATK.map(a => a.id).filter(a => a !== lastAtk); type = ids[Math.random() * ids.length | 0]; }
   lastAtk = type; busy = true; stage.classList.add('busy'); startClock();
-  const before = phase(); H.push(G.hits); G.hits++; save();
-  const k = before === 3 ? 1.6 : 1, delay = SPELLS[type](k);
+  const before = phase(); snap();
+  const dmg = G.superNext ? 2 : 1; G.superNext = false;
+  G.hits = Math.min(S.hits, G.hits + dmg); G.stats.spells++;
+  const attack = phase() > 0 && endRound(true); save();
+  const k = (before === 3 ? 1.6 : 1) * (dmg > 1 ? 1.5 : 1), delay = SPELLS[type](k);
+  if (dmg > 1) setTimeout(() => popText('Superzauber!', T.x, T.y - 230), delay);
   setTimeout(() => {
     if (before === 1) restart($('#shield'), 'flash'); else react();
     if (before === 3) restart(world, 'shake');
@@ -346,29 +492,48 @@ function hit(type) {
       setTimeout(() => after === 2 ? banner('Der Schild ist gebrochen!', 'Jetzt trifft jeder Zauber den Drachen direkt.') : banner('Das große Finale!', 'Nur noch wenige richtige Antworten!'), 450);
       wait = 2600;
     }
-    setTimeout(() => { busy = false; stage.classList.remove('busy'); if (S.limit && G.clock <= 0 && phase()) timeUp(); }, wait);
+    setTimeout(() => {
+      busy = false; stage.classList.remove('busy'); render();
+      if (attack && phase()) announce();
+      if (S.limit && G.clock <= 0 && phase()) timeUp();
+    }, wait);
   }, delay);
 }
-function victory() {
+function victory() { // respektvoll: Kopf gesenkt, Flügel angelegt, Aura löst sich, goldene Partikel füllen die Arena
   stopClock();
-  const f = document.createElement('div'); f.id = 'flag'; f.className = 'pop'; f.textContent = '🏳️';
-  f.style.cssText = 'position:absolute;left:1180px;top:250px;font-size:110px;z-index:4;text-shadow:none';
-  world.appendChild(f); f.animate([{ transform: 'translate(-50%,-50%) scale(0) rotate(-30deg)' }, { transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 600, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'forwards' });
-  burst('spark gold', 932, 350, 30, 380, 1300, '✦');
+  for (let i = 0; i < 60; i++) setTimeout(() => {
+    const e = part('spark gold', rnd(60, 1800), rnd(380, 740), '✦');
+    e.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, offset: .3 }, { opacity: 0, transform: `translate(${rnd(-40, 40)}px,-${rnd(160, 320)}px) scale(1.1)` }], { duration: 2400, easing: 'ease-out', fill: 'forwards' });
+  }, i * 35);
   setTimeout(() => {
+    const s = G.stats;
+    $('#endOv .end-box').classList.add('fantasy');
     $('#endOv .trophy').style.display = '';
     $('#endTitle').textContent = 'GEMEINSAM GESCHAFFT!';
-    $('#endSub').innerHTML = `Der Drache gibt sich geschlagen.<br><b>${S.hits} richtige Antworten</b>${G.elapsed > 5 ? ` in ${mmss(G.elapsed)} min` : ''} – starke Teamarbeit!`;
+    $('#endSub').textContent = 'Ihr habt die Prüfung des Drachen bestanden.';
+    $('#endStats').innerHTML = `<span><b>${s.spells}</b> erfolgreiche Zauber</span>` + (combat() ? `<span><b>${s.blocked}</b> abgewehrte Angriffe</span>${s.bonus ? `<span><b>${s.bonus}</b> Bonuszauber</span>` : ''}` : '');
     $('#endClose').textContent = 'Schließen';
-    show('#endOv'); confetti(240);
-  }, 1300);
+    show('#endOv'); confetti(200);
+  }, 1700);
 }
+function lostScreen() { // ohne Verliereranimation: freundlich, mit Fortsetzung
+  $('#endOv .end-box').classList.add('fantasy');
+  $('#endOv .trophy').style.display = 'none';
+  $('#endTitle').textContent = 'Der Drache war diesmal stärker';
+  $('#endSub').textContent = 'Ihr habt tapfer gekämpft. Kämpft weiter oder stellt euch einer neuen Herausforderung!';
+  $('#endStats').innerHTML = `<span><b>${G.stats.spells}</b> erfolgreiche Zauber</span><span><b>${G.stats.blocked}</b> abgewehrte Angriffe</span>`;
+  $('#endClose').textContent = 'Weiterkämpfen';
+  show('#endOv');
+}
+function continueFight() { if (!G.lost) return; snap(); G.lost = false; G.shield = 50; save(); healFx(); render(); }
 function undo() {
   if (busy) return;
   if (!H.length) return toast('Nichts zum Rückgängigmachen');
-  G.hits = H.pop(); save(); render(); hide('#endOv');
+  Object.assign(G, H.pop()); save();
+  poseTok++; stopRig(); setPose('base'); $('#heat').classList.remove('on');
+  render(); hide('#endOv'); hide('#bonusOv');
   if (S.limit && G.clock > 0 && !running && G.elapsed > 0) startClock();
-  toast('Letzter Treffer zurückgenommen');
+  toast('Letzte Aktion zurückgenommen');
 }
 function newGame() {
   stopClock(); G = NEWGAME(); H = []; busy = false; stage.classList.remove('busy'); fx.innerHTML = ''; stopTalk(true);
@@ -468,6 +633,11 @@ function renderSettings() {
     : '<p class="set-row full set-note">Alle dürfen nachdenken und antworten. „Frage freigeben“ blendet groß „Jetzt antworten!“ ein.</p>';
   $('#setBody').innerHTML = `<div class="set-grid">
     <div class="set-row full"><h3>Benötigte richtige Antworten (3–50)</h3>${stepper('hits', '', [-5, -1, 1, 5])}${seg('hits', [6, 9, 12, 15, 20, 30].map(n => [n, n]))}</div>
+    <div class="set-row full"><h3>Schwierigkeit</h3>${seg('difficulty', [['relaxed', 'Entspannt'], ['adventure', 'Abenteuer'], ['challenge', 'Herausforderung']])}
+      ${D.difficulty === 'challenge' ? seg('loseOn', [[false, 'Ohne Spielverlust'], [true, 'Spielverlust möglich']]) : ''}
+      <p class="set-note">${{ relaxed: 'Keine Drachenangriffe – nur richtige Antworten und Zauber.',
+        adventure: 'Der Drache greift nach einigen Runden an (Phase 1: 4, Phase 2: 3, Phase 3: 2). Verteidigungsfragen, Klassenschutz, Bonuszauber. Kein Spielverlust.',
+        challenge: 'Häufigere und stärkere Angriffe (3 / 2 / 2 Runden). Optional endet das Spiel, wenn der Klassenschutz aufgebraucht ist.' }[D.difficulty]}</p></div>
     <div class="set-row"><h3>Zauber nach richtiger Antwort</h3>${seg('attack', [['random', 'Zufällig'], ['manual', 'Selbst wählen']])}</div>
     <div class="set-row"><h3>Zeitlimit</h3>${seg('limit', [[0, 'Aus'], [5, '5 min'], [10, '10'], [15, '15'], [20, '20'], [30, '30'], [45, '45']])}</div>
     <div class="set-row full"><h3>Antwortmodus</h3>${seg('mode', MODES)}</div>
@@ -478,6 +648,7 @@ function applySettings() {
   D.pool = VALUES.map(v => v.k).filter(k => D.pool.includes(k));
   const limitChanged = D.limit !== S.limit;
   if (D.hits !== S.hits) { G.hits = Math.min(G.hits, D.hits); H = []; }
+  if (D.difficulty !== S.difficulty) { Object.assign(G, COMBAT(), { stats: G.stats }); H = []; } // Kampfwerte frisch, Erfolge bleiben
   S = D;
   if (limitChanged) { stopClock(); G.clock = S.limit ? S.limit * 60 : null; }
   const r = numRange(); G.nused = G.nused.filter(n => r.includes(n)); G.used = G.used.filter(k => S.pool.includes(k));
@@ -505,7 +676,13 @@ function toggleFs() {
   if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => toast('Vollbild nicht verfügbar')); }
 }
-$('#hitArea').addEventListener('click', e => { const b = e.target.closest('[data-atk]'); if (b) hit(b.dataset.atk || null); });
+$('#hitArea').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('atk' in b.dataset) return hit(b.dataset.atk || null);
+  ({ miss: noHit, defend, strike, restore: restoreShield, bonus: () => !busy && show('#bonusOv') })[b.dataset.act]?.();
+});
+$('#bonusOv').addEventListener('click', e => { const b = e.target.closest('[data-bonus]'); if (b) useBonus(b.dataset.bonus); });
+$('#endClose').addEventListener('click', continueFight);
 $('#callBtn').addEventListener('click', primary);
 $('#pickBtn').addEventListener('click', openPicker);
 $('#releaseBtn').addEventListener('click', () => { startClock(); callFx('JETZT<br>ANTWORTEN!'); });
@@ -535,7 +712,7 @@ addEventListener('keydown', e => {
   if (k === 'p') return setPause(!paused);
   const open = $$('.overlay.show').pop();
   if (open) { if (k === 'escape' && open.id !== 'pauseOv') open.classList.remove('show'); return; }
-  if (k === 'enter') hit(null);
+  if (k === 'enter') G.restore ? restoreShield() : G.defense ? defend() : hit(null);
   else if ('1234'.includes(k) && k.length === 1) hit(ATK[+k - 1].id);
   else if (k === ' ') { e.preventDefault(); primary(); }
   else if (k === 'backspace' || (k === 'z' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undo(); }

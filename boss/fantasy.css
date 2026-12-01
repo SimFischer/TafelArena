@@ -1,0 +1,126 @@
+/* TafelArena – Bosskampf: Fantasy-RPG-Oberfläche (Sandstein, Creme, Gold, Smaragd).
+   Wird nach style.css geladen und überlagert nur die Spieloberfläche. Navigation oben bleibt im TafelArena-Stil. */
+#stage{--sand1:#FBF3DF;--sand2:#EEDDB6;--rim:#C9A55A;--rim-d:#9C7428;--emer:#2E9E7A;--emer-d:#1D7458;--ember:#E8743B;--crim:#C8483C;--ink:#3A2E1F;
+  --font-fantasy:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
+
+/* Steintafel mit Goldrahmen und kleinen Eck-Ornamenten */
+.rune,#bossHud,.calls,.hit-area,#banner,.end-box.fantasy,.bonus-panel{position:relative;background:linear-gradient(180deg,var(--sand1),var(--sand2));color:var(--ink);border-radius:24px;
+  box-shadow:inset 0 0 0 3px var(--rim),inset 0 0 0 6px var(--sand1),inset 0 0 0 7px rgba(201,165,90,.55),0 7px 0 #B89252,0 16px 30px rgba(58,46,31,.22)}
+.rune::before,.rune::after,#bossHud::before,#bossHud::after,.calls::before,.calls::after,.hit-area::before,.hit-area::after{content:"";position:absolute;top:-7px;width:14px;height:14px;
+  background:linear-gradient(135deg,#F6DC8C,var(--rim-d));transform:rotate(45deg);box-shadow:0 2px 3px rgba(58,46,31,.3)}
+.rune::before,#bossHud::before,.calls::before,.hit-area::before{left:22px}
+.rune::after,#bossHud::after,.calls::after,.hit-area::after{right:22px}
+.hud-top b,#bannerTitle,.end-title,.count,.bonus-panel h2,.progress small,.hit-area>small{font-family:var(--font-fantasy)}
+
+/* Energiebalken mit magischem Glanz */
+#bossHud{padding:14px 24px 18px;background:linear-gradient(180deg,rgba(251,243,223,.96),rgba(238,221,182,.96))}
+.hud-top b{font-size:30px;color:var(--ink)}
+.hud-top.small b{font-size:22px}
+#bar,.mbar{position:relative;height:36px;border-radius:18px;background:linear-gradient(180deg,#5A4630,#3A2E1F);overflow:hidden;
+  box-shadow:0 0 0 3px var(--rim),0 0 0 5px var(--sand1),inset 0 3px 6px rgba(0,0,0,.4)}
+#barFill,#shieldFill{position:absolute;left:0;top:0;bottom:0;border-radius:18px;transition:width .8s cubic-bezier(.3,1,.4,1)}
+#barFill::after,#shieldFill::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:9px;border-radius:5px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}
+.phase1 #barFill{background:linear-gradient(180deg,#9DBDF0,#4F7AC8)}
+.phase2 #barFill{background:linear-gradient(180deg,#F6A867,#D9612C)}
+.phase3 #barFill{background:linear-gradient(180deg,#F07D86,#A8324A)}
+#barTicks i{border-right:2px solid rgba(251,243,223,.45)}
+#shieldFill{background:linear-gradient(180deg,#7DE0BB,var(--emer))}
+#classHud{position:absolute;top:22px;right:24px;width:540px;z-index:5;padding:14px 24px 16px;background:linear-gradient(180deg,rgba(251,243,223,.96),rgba(238,221,182,.96))}
+#classHud .mbar{margin-bottom:12px}
+#classHud.low #shieldFill{background:linear-gradient(180deg,#F6C77A,var(--ember))}
+#classHud.hurt{animation:hurt .6s ease}
+@keyframes hurt{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#classHud.healed{animation:healed 1s ease}
+@keyframes healed{30%{transform:scale(1.03)}}
+#wardTag{padding:3px 12px;border-radius:14px;background:var(--emer);color:#fff;font-size:16px;font-weight:900}
+#wardTag[hidden]{display:none}
+#pips{display:flex;gap:14px;padding-left:4px}
+#pips i{width:28px;height:28px;transform:rotate(45deg);border-radius:6px;background:#E2CFA5;box-shadow:inset 0 0 0 2px var(--rim)}
+#pips i.on{background:radial-gradient(circle at 35% 35%,#FFE29A,var(--ember) 60%,var(--crim));box-shadow:inset 0 0 0 2px #F6DC8C,0 0 14px rgba(232,116,59,.6)}
+.relaxed #classHud{display:none}
+
+/* Warnung, Energie am Maul, Klassenschild, Hitzewelle */
+#alert{position:absolute;left:50%;bottom:18px;width:1000px;margin-left:-500px;z-index:5;display:none;padding:14px 26px;text-align:center;border-radius:22px;
+  font-size:28px;font-weight:900;color:#fff;background:linear-gradient(180deg,#E98A55,var(--crim));box-shadow:inset 0 0 0 3px #F6DC8C,0 8px 24px rgba(200,72,60,.35)}
+.restore #alert{background:linear-gradient(180deg,#4FBF97,var(--emer-d))}
+.defense #alert,.restore #alert{display:block;animation:alertIn .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes alertIn{from{transform:translateY(30px);opacity:0}}
+#chargeOrb{position:absolute;left:932px;top:132px;width:110px;height:110px;margin:-55px;border-radius:50%;z-index:3;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#FFF6C8 0 12%,#FFC75A 32%,rgba(232,116,59,.7) 55%,rgba(232,116,59,0) 72%);transition:opacity .5s}
+.defense #chargeOrb{opacity:1;animation:orb 2.6s ease-in-out infinite}
+@keyframes orb{50%{transform:scale(1.15)}}
+#chargeOrb.flare{animation:flare .7s ease-out}
+@keyframes flare{50%{transform:scale(1.8);opacity:1}100%{transform:scale(.4);opacity:0}}
+.breath{position:absolute;width:190px;height:190px;border-radius:50%;z-index:4;filter:blur(1px);
+  background:radial-gradient(circle,#FFF8D6 0 14%,#FFC75A 32%,#F5733D 55%,rgba(200,72,60,.5) 66%,rgba(200,72,60,0) 74%)}
+.breath.art{border-radius:0;filter:none}
+#cshield{position:absolute;left:50%;top:330px;width:1180px;height:480px;margin-left:-590px;z-index:5;pointer-events:none;opacity:0;border-radius:50% 50% 44% 44%;
+  background:radial-gradient(ellipse at 50% 70%,rgba(125,224,187,.06) 40%,rgba(125,224,187,.38) 68%,rgba(230,255,244,.85) 71%,rgba(125,224,187,0) 74%),
+    repeating-conic-gradient(from 30deg at 50% 70%,rgba(255,255,255,.12) 0 2deg,transparent 2deg 15deg)}
+#cshield.art{border-radius:0;background-position:center;background-size:contain;background-repeat:no-repeat}
+#cshield.up{animation:cshield 1.5s cubic-bezier(.2,.9,.3,1)}
+@keyframes cshield{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.02)}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+#heat{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 110%,rgba(245,115,61,.6),rgba(232,116,59,.25) 45%,transparent 75%)}
+#heat.on{animation:heat 1.4s ease-out}
+@keyframes heat{25%{opacity:1}100%{opacity:0}}
+.impact{position:absolute;width:260px;height:260px;border-radius:50%;z-index:4;background:radial-gradient(circle,#fff 0 10%,var(--c) 34%,transparent 70%)}
+.impact.art{border-radius:0}
+.orb.boltcharge{width:90px;height:90px;margin:-45px;background:radial-gradient(circle,#fff 0 18%,#FFE27A 42%,rgba(242,193,78,0) 70%)}
+.fireball.art,.crystal.art,.orb.art{clip-path:none;border-radius:0}
+.spark.heal{color:var(--emer)}
+
+/* Bedienleiste */
+.progress{padding:16px 24px}
+.progress small,.hit-area>small{font-size:18px;font-weight:700;letter-spacing:.02em;text-transform:none;color:#8A6E45}
+.count{color:#7A6345}.count b{color:var(--ink)}
+.count em{color:#8A6E45}
+#dots i{background:#E2CFA5;box-shadow:inset 0 0 0 2px rgba(201,165,90,.6)}
+#dots i.on{background:radial-gradient(circle at 35% 35%,#FFE9A8,#D9A93A 70%);box-shadow:0 0 6px rgba(217,169,58,.6)}
+#streak{margin-top:6px;font-size:18px;font-weight:800;color:#7A6345}
+#streak b{color:var(--rim-d);letter-spacing:2px}
+#streak .ready{color:var(--emer-d)}
+.calls{padding:14px}
+.call-row{height:92px}
+.chip{background:rgba(201,165,90,.18);color:#6B5638;box-shadow:inset 0 0 0 2px rgba(201,165,90,.4)}
+.hit-area{padding:12px 14px 14px}
+.calls .btn.gold,#bonusOv .btn.gold,#endOv .btn.gold,#pauseOv .btn.gold{background:linear-gradient(180deg,#FBE29A,#E5B94E 55%,#C99632);color:var(--ink);
+  box-shadow:0 5px 0 var(--rim-d),inset 0 0 0 2px rgba(255,255,255,.55),0 10px 20px rgba(156,116,40,.3)}
+.calls .btn.navy,.btn.miss{background:linear-gradient(180deg,#FFFBF0,var(--sand2));color:var(--ink);box-shadow:0 5px 0 #C2A36A,inset 0 0 0 2px var(--rim)}
+.hit-btn{background:linear-gradient(180deg,#45B88E,var(--emer-d));box-shadow:0 6px 0 #145641,inset 0 0 0 3px #F6DC8C,0 12px 24px rgba(29,116,88,.3);font-family:var(--font-fantasy)}
+.hit-btn.heal{background:linear-gradient(180deg,#7FD3A6,#2E9E7A)}
+.def-row{flex:1;display:flex;gap:12px}
+.def-row .hit-btn{flex:1}
+.btn.strike{width:180px;font-size:21px;color:#fff;background:linear-gradient(180deg,#E98A55,var(--crim));box-shadow:0 5px 0 #8F2F27,inset 0 0 0 2px #F6DC8C}
+.sub-row{display:flex;gap:10px;height:50px}
+.sub-row .btn{flex:1;font-size:20px;border-radius:16px}
+.btn.bonus{color:var(--ink);background:linear-gradient(180deg,#FFF1B8,#F2C14E);box-shadow:0 4px 0 var(--rim-d),inset 0 0 0 2px #fff,0 0 18px rgba(242,193,78,.7)}
+.atk{gap:4px;color:var(--ink);font-size:21px;font-family:var(--font-fantasy);background:linear-gradient(180deg,#FFFBF0,var(--sand2));box-shadow:0 5px 0 #C2A36A,inset 0 0 0 3px var(--rim)}
+.atk .emblem{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),transparent 45%),var(--c);box-shadow:inset 0 0 0 3px #F6DC8C,0 3px 8px rgba(58,46,31,.3)}
+.atk .emblem svg{width:32px;height:32px}
+.atk .emblem img{position:absolute;inset:-4px;width:64px;height:64px;object-fit:contain}
+.atk .emblem img~svg{display:none}
+
+/* Phasen-Banner, Bonus, Sieg */
+#banner{padding:26px 64px}
+#bannerTitle{font-size:72px;color:var(--ink)}
+#bannerSub{color:#7A6345}
+.bonus-panel{width:1300px;padding:34px 50px}
+.bonus-panel h2{font-size:52px;color:var(--ink)}
+.bonus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:18px}
+.bonus-opt{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 20px;border-radius:24px;text-align:center;
+  background:linear-gradient(180deg,#FFFBF0,var(--sand2));box-shadow:0 6px 0 #C2A36A,inset 0 0 0 3px var(--rim)}
+.bonus-opt:active{transform:translateY(4px)}
+.bonus-opt b{font-family:var(--font-fantasy);font-size:36px}
+.bonus-opt small{font-size:22px;font-weight:700;color:#7A6345}
+.gem{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:56px;color:#fff;box-shadow:inset 0 0 0 4px #F6DC8C,0 6px 14px rgba(58,46,31,.3)}
+.gem.super{background:radial-gradient(circle at 35% 30%,#FFD3A8,#E8743B 60%,#A8452A)}
+.gem.heal{background:radial-gradient(circle at 35% 30%,#B8F0D6,#2E9E7A 60%,#1D5F49)}
+.gem.ward{background:radial-gradient(circle at 35% 30%,#CFE0FF,#4F7AC8 60%,#2B4C8C)}
+.end-box.fantasy{padding:44px 90px 46px}
+.end-box.fantasy .end-title{font-size:92px;color:var(--ink);text-shadow:0 6px 0 #F2C14E}
+.end-box.fantasy .end-sub{color:#6B5638}
+.end-stats{display:flex;justify-content:center;gap:16px;margin:8px 0 6px}
+.end-stats span{padding:10px 22px;border-radius:18px;background:rgba(201,165,90,.2);box-shadow:inset 0 0 0 2px var(--rim);font-size:24px;font-weight:800;color:var(--ink)}
+.end-stats b{font-family:var(--font-fantasy);font-size:34px;color:var(--emer-d)}
+.end-stats:empty{display:none}

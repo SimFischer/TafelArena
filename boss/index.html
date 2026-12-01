@@ -6,7 +6,8 @@
 <title>TafelArena – Bosskampf</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='26' fill='%237B61FF'/%3E%3Cpath d='M50 22l7.6 15.4 17 2.5-12.3 12 2.9 16.9L50 60.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z' fill='%23F2C14E'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../brand.css">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="fantasy.css?v=5">
 </head>
 <body>
 <div id="stage">
@@ -58,16 +59,28 @@
         </g>
       </svg>
     </div>
+    <div id="chargeOrb"></div>
     <div id="fx"></div>
+    <div id="cshield"></div>
+    <div id="heat"></div>
+    <!-- Klassenschutz und Angriffsenergie des Drachen (nicht im Modus „Entspannt“) -->
+    <div id="classHud" class="rune">
+      <div class="hud-top"><b>Klassenschutz</b><span id="wardTag">🛡 Magischer Schutz</span><span id="shieldLbl" class="pct"></span></div>
+      <div class="mbar"><div id="shieldFill"></div></div>
+      <div class="hud-top small"><b>Angriff des Drachen</b><span id="chargeLbl" class="pct"></span></div>
+      <div id="pips"></div>
+    </div>
+    <div id="alert"></div>
     <div id="talk" hidden><span id="talkLbl"></span><div class="t-track"><div id="talkBar"></div></div></div>
     <div id="banner"><b id="bannerTitle"></b><span id="bannerSub"></span></div>
   </main>
 
   <footer id="bottom">
-    <div class="progress">
+    <div class="progress rune">
       <small>Gemeinsamer Fortschritt</small>
       <div class="count"><b id="hitNum">0</b> / <span id="hitTotal">12</span> <em>Treffer</em></div>
       <div id="dots"></div>
+      <div id="streak"></div>
     </div>
     <div class="calls">
       <div class="call-row">
@@ -128,6 +141,20 @@
     </div>
   </div>
 
+  <!-- Bonuszauber nach drei erfolgreichen Runden in Folge -->
+  <div id="bonusOv" class="overlay">
+    <div class="panel bonus-panel rune">
+      <h2>Bonuszauber</h2>
+      <p class="set-note">Drei erfolgreiche Runden in Folge! Wählt gemeinsam einen Bonuszauber:</p>
+      <div class="bonus-grid">
+        <button class="bonus-opt" data-bonus="super" type="button"><span class="gem super">✦</span><b>Superzauber</b><small>Der nächste Zauber wirkt doppelt.</small></button>
+        <button class="bonus-opt" data-bonus="heal" type="button"><span class="gem heal">✚</span><b>Heilzauber</b><small>Klassenschutz +30 %</small></button>
+        <button class="bonus-opt" data-bonus="ward" type="button"><span class="gem ward">⛨</span><b>Magischer Schutz</b><small>Wehrt den nächsten Drachenangriff sicher ab.</small></button>
+      </div>
+      <div class="panel-foot"><button class="btn ghost" type="button" data-close>Später einsetzen</button></div>
+    </div>
+  </div>
+
   <div id="pauseOv" class="overlay">
     <div class="end-box">
       <div class="end-title">Pause</div>
@@ -141,6 +168,7 @@
       <svg class="trophy" viewBox="0 0 100 100"><path d="M28 12h44v22a22 22 0 0 1-44 0z"/><path d="M28 18H14v6a14 14 0 0 0 14 14M72 18h14v6a14 14 0 0 1-14 14" fill="none" stroke-width="6"/><path d="M45 56h10v14H45zM32 72h36v8H32zM26 82h48v8H26z"/></svg>
       <div id="endTitle" class="end-title"></div>
       <div id="endSub" class="end-sub"></div>
+      <div id="endStats" class="end-stats"></div>
       <div class="panel-foot">
         <button id="endClose" class="btn ghost" type="button" data-close></button>
         <button id="endNew" class="btn gold" type="button">Neues Spiel</button>
@@ -152,6 +180,6 @@
   <div id="confetti"></div>
   <div id="toast"></div>
 </div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -1,0 +1,27 @@
+Effektgrafiken für den Bosskampf (optional – fehlende Dateien werden durch CSS-Effekte ersetzt).
+Alle Dateien: WebP mit Alphakanal (transparent), Motiv mittig, freigestellt, ohne Schlagschatten am Rand.
+
+Zauber-Icons (Zauberknöpfe bei „Zauber selbst wählen“), werden auf 64 x 64 px angezeigt:
+icon-fire.webp     256 x 256   Feuer-Emblem
+icon-ice.webp      256 x 256   Eiskristall-Emblem
+icon-bolt.webp     256 x 256   Blitz-Emblem
+icon-magic.webp    256 x 256   violetter Stern/Rune
+
+Geschosse (fliegen von unten zum Drachen; werden skaliert, Eis auch leicht gedreht):
+proj-fire.webp     256 x 256   glühender Feuerball, rund, Kern hell
+proj-ice.webp      128 x 224   Eisgeschoss/Kristall-Lanze, Spitze nach OBEN
+proj-bolt.webp     256 x 256   Blitz-Aufladung (leuchtende Energiekugel, gelb-weiß)
+proj-magic.webp    256 x 256   violette Energiekugel
+
+Auftreffeffekte (werden von klein auf groß skaliert und ausgeblendet – Einzelbild genügt):
+impact-fire.webp   512 x 512   Feuerexplosion, radial
+impact-ice.webp    512 x 512   Frost-/Kristallexplosion, radial
+impact-bolt.webp   512 x 512   elektrische Entladung, radial
+impact-magic.webp  512 x 512   violette Druckwelle, ringförmig
+
+Drache:
+dragon-fire.webp   768 x 768   Feuerstoß frontal auf den Betrachter zu (runde Flammenwolke),
+                               wird vom Maul aus stark vergrößert – weiche, ausfransende Ränder
+Klassenschutz:
+class-shield.webp  1180 x 480  magische Schutzkuppel frontal (smaragd-türkis, Wabenmuster),
+                               halbtransparent, Unterkante gerade (steht auf dem Boden)
