@@ -84,34 +84,37 @@ function render() {
   $('#pips').innerHTML = Array.from({ length: n }, (_, i) => `<i${i < G.charge || G.defense ? ' class="on"' : ''}></i>`).join('');
   $('#classHud').classList.toggle('alarm', !!(G.defense && p));
   // Serie bis zum Bonus nur als drei Edelsteine; Superzauber als kleines Symbol
-  $('#streak').innerHTML = combat() && p ? `${G.bonus ? '<i class="on all"></i>'.repeat(3) : Array.from({ length: 3 }, (_, i) => `<i${i < G.streak ? ' class="on"' : ''}></i>`).join('')}${G.superNext ? '<b title="Superzauber aktiv">✦×2</b>' : ''}` : '';
+  // Serie (3 Edelsteine) + kompakter Bonus-Indikator (antippbar) – keine eigenen Buttons
+  $('#streak').innerHTML = combat() && p ? `${G.bonus ? '<i class="on all"></i>'.repeat(3) : Array.from({ length: 3 }, (_, i) => `<i${i < G.streak ? ' class="on"' : ''}></i>`).join('')}` +
+    (G.bonus ? '<span class="bonus-chip" data-bonus-open title="Bonuszauber einsetzen">★ Bonus</span>' : '') + (G.superNext ? '<b title="Superzauber aktiv">✦×2</b>' : '') : '';
+  $('#pfill').style.width = (G.hits / S.hits * 100) + '%';
   renderHitArea(); updateMain();
   renderClock();
 }
 // Genau eine Hauptaktion unten in der Mitte – sie wechselt mit der Kampfsituation
-// Aufrufknöpfe nur in Modi, die sie brauchen (Karten, Nummern, Reihenfolge, Beratung); in der Freien Klassenrunde keine
+// Genau eine Hauptaktion in der Mitte: Verteidigen · Schutz erneuern · Aufruf (Karte/Nummer/Beratung) · sonst „Zauber wirken“ (zufälliger Zauber)
+// Das kleine Symbol links daneben: im Normalfall „selbst wählen“, in Verteidigung/Wiederherstellung der Aufruf für die Frage
 function updateMain() {
-  const b = $('#callBtn'), def = combat() && G.defense && phase(), res = combat() && G.restore && phase();
-  stage.classList.toggle('no-calls', S.mode === 'free');
-  b.textContent = callLabel();
-  b.classList.toggle('danger', !!def); b.classList.toggle('heal', !!res);
+  const b = $('#callBtn'), pk = $('#pickBtn'), def = combat() && G.defense && phase(), res = combat() && G.restore && phase(), free = S.mode === 'free';
+  b.textContent = def ? '🛡 Verteidigen' : res ? '✨ Schutz erneuern' : free ? '✦ Zauber wirken' : callLabel();
+  b.classList.toggle('danger', false); b.classList.toggle('defend', !!def); b.classList.toggle('heal', !!res);
+  const pickable = ['numbers', 'cards', 'sequence'].includes(S.mode), cardish = S.mode === 'cards' || (S.mode === 'sequence' && S.seqType === 'cards');
+  if (def || res) { pk.hidden = free; pk.innerHTML = cardish ? '🂠' : S.mode === 'partner' || S.mode === 'class' ? '⏳' : '#'; pk.title = 'Frage aufrufen'; }
+  else { pk.hidden = !pickable; pk.innerHTML = cardish ? '🂠' : '#'; pk.title = 'Selbst wählen'; }
 }
 // Fantasy-Kreuz für „Ohne Treffer“: zwei gekreuzte, an den Enden ausgestellte Klingenformen mit Goldrand
 const CROSS = '<svg viewBox="0 0 48 48"><g stroke="#F6DC8C" stroke-width="2.5" stroke-linejoin="round" fill="#A8452A">' +
   '<path d="M10 6 L24 18.5 L38 6 L42 10 L29.5 24 L42 38 L38 42 L24 29.5 L10 42 L6 38 L18.5 24 L6 10 Z"/></g><circle cx="24" cy="24" r="3.4" fill="#F6DC8C"/></svg>';
+// Feuerstoß-Symbol für „Angriff trifft“ (ersetzt in der Verteidigungsrunde „Ohne Treffer“)
+const BURST = '<svg viewBox="0 0 48 48"><path d="M24 4l4.5 11 11-5.5-5 11.5L46 26l-11.5 3.5 5 11L28 35l-4 10-4-10-11.5 5.5 5-11L2 26l11.5-5-5-11.5 11 5.5z" fill="#C8483C" stroke="#F6DC8C" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="25" r="6" fill="#FFD27A"/></svg>';
 function renderHitArea() {
-  // Alle Aktionen im selben Zauberknopf-Stil: Emblem oben, Name darunter
-  const act = (a, emblem, lbl, cls = a) => `<button class="btn spell ${cls}" data-act="${a}" type="button"><span class="emblem">${emblem}</span>${lbl}</button>`;
-  const miss = combat() ? act('miss', CROSS, 'Ohne Treffer') : '';
-  const bonus = combat() && G.bonus ? act('bonus', '<b class="gemsym">✦</b>', 'Bonus') : '';
-  let mid, side;
-  if (combat() && G.restore && phase()) { mid = '<button class="btn hit-btn heal" data-act="restore" type="button">✨ Schutz erneuert!</button>'; side = ''; }
-  else if (combat() && G.defense && phase()) { mid = '<button class="btn hit-btn defend" data-act="defend" type="button">🛡 Abgewehrt!</button>'; side = act('strike', ATK[0].icon, 'Getroffen') + bonus; }
-  else { // die vier Zauber sind immer direkt wählbar – jeder Zauber wertet die Runde als richtig beantwortet
-    mid = ATK.map(a => `<button class="btn spell atk ${a.id}" data-atk="${a.id}" type="button"><span class="emblem"><img src="assets/fx/icon-${a.id}.webp" alt="" onerror="this.remove()">${a.icon}</span>${a.name}</button>`).join('');
-    side = miss + bonus;
-  }
-  const h = `<div></div><div class="spells">${mid}</div><div class="side">${side}</div>`;
+  // Eine Aktionsgruppe aus fünf gleich großen Knöpfen: Feuer · Eis · Blitz · Magie · Ohne Treffer
+  // In Verteidigung/Wiederherstellung sind die Zauber gesperrt; der fünfte Platz wird zu „Angriff trifft“.
+  const def = combat() && G.defense && phase(), res = combat() && G.restore && phase(), off = def || res ? ' disabled' : '';
+  const act = (a, emblem, lbl, dis = '') => `<button class="btn spell ${a}" data-act="${a}" type="button"${dis}><span class="emblem">${emblem}</span>${lbl}</button>`;
+  const spells = ATK.map(a => `<button class="btn spell atk ${a.id}" data-atk="${a.id}" type="button"${off}><span class="emblem"><img src="assets/fx/icon-${a.id}.webp" alt="" onerror="this.remove()">${a.icon}</span>${a.name}</button>`).join('');
+  const fifth = !combat() ? '' : def ? act('strike', BURST, 'Angriff trifft') : act('miss', CROSS, 'Ohne Treffer', res ? ' disabled' : '');
+  const h = `<div class="group">${spells}${fifth}</div>`;
   const area = $('#hitArea'); if (area.dataset.h !== h) { area.innerHTML = h; area.dataset.h = h; }
 }
 function renderControls() {
@@ -138,12 +141,12 @@ function renderChip() { // nur eine kurze Zeile unter der Hauptaktion
     c.innerHTML = (cur ? `<span class="cv">${cur}</span>` : '') + (S.noRepeat ? `noch ${left}` : `${all.length} im Pool`);
   }
 }
-function mainAction() { // Hauptaktion: normal der Aufruf; in Verteidigung/Wiederherstellung erst die große Einblendung, dann ggf. der Aufruf
+function mainAction() { // die eine Hauptaktion in der Mitte
   if (paused) return;
-  const def = combat() && G.defense && phase(), res = combat() && G.restore && phase();
-  if (!def && !res) return primary();
-  callFx(def ? 'VERTEIDIGEN!' : 'GEMEINSAM<br>ERNEUERN!'); startClock();
-  if (S.mode !== 'free') setTimeout(primary, 1900);
+  if (combat() && G.defense && phase()) return defend();         // richtige Antwort in der Verteidigungsrunde
+  if (combat() && G.restore && phase()) return restoreShield();  // richtige Antwort in der Wiederherstellungsrunde
+  if (S.mode === 'free') return hit(null);                       // zufälliger Zauber = richtige Antwort
+  primary();                                                     // Karte/Nummer/Beratung aufrufen
 }
 
 /* ---------- Spielzeit ---------- */
@@ -784,7 +787,8 @@ $('#hitArea').addEventListener('click', e => {
 $('#bonusOv').addEventListener('click', e => { const b = e.target.closest('[data-bonus]'); if (b) useBonus(b.dataset.bonus); });
 $('#endClose').addEventListener('click', continueFight);
 $('#callBtn').addEventListener('click', mainAction);
-$('#pickBtn').addEventListener('click', openPicker);
+$('#pickBtn').addEventListener('click', () => (combat() && (G.defense || G.restore) && phase()) ? primary() : openPicker());
+$('#streak').addEventListener('click', e => { if (e.target.closest('[data-bonus-open]') && !busy) show('#bonusOv'); });
 $('#pickGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-k]'); if (!b) return;
   if (S.mode === 'sequence') { G.seq = +b.dataset.i; openCard(b.dataset.k, false, S.seqType === 'cards' ? 'card' : 'num'); }

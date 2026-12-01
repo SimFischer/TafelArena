@@ -221,3 +221,43 @@
 .btn.spell.bonus{width:118px;font-size:19px;box-shadow:0 5px 0 var(--rim-d),inset 0 0 0 3px var(--rim),0 0 20px rgba(242,193,78,.65)}
 .gemsym{font-size:44px;color:var(--rim-d);text-shadow:0 0 10px rgba(242,193,78,.8)}
 .hit-area .spells .hit-btn{width:640px;flex:none;font-size:42px}
+
+/* =========================================================
+   Action-Bar v4 – ein Raster, eine Formensprache
+   Höhe aller Bedienelemente: 104 px · Rundung 22 px · Abstand 12 px
+   ========================================================= */
+#bottom{grid-template-columns:330px 1fr 714px;align-items:center;padding:14px 16px}
+#bottom .progress,#bottom .calls,#bottom .hit-area{border:0;padding:0 18px;height:104px}
+#bottom .calls{border-left:2px solid rgba(201,165,90,.4);border-right:2px solid rgba(201,165,90,.4)}
+.no-calls #bottom .calls{visibility:visible}
+/* links: Status */
+#bottom .progress{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.count{font-size:48px}
+.count em{font-size:20px}
+#dots{display:none}
+.pbar{height:10px;border-radius:5px;background:#E2CFA5;box-shadow:inset 0 0 0 1px rgba(156,116,40,.45);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F6DC8C,#D9A93A);transition:width .8s cubic-bezier(.3,1,.4,1)}
+#streak{gap:7px;min-height:24px}
+#streak i{width:13px;height:13px}
+.bonus-chip{margin-left:8px;padding:2px 12px;border-radius:12px;cursor:pointer;font-family:var(--font-fantasy);font-size:17px;font-weight:700;color:var(--ink);
+  background:linear-gradient(180deg,#FFF1B8,#F2C14E);box-shadow:0 2px 0 var(--rim-d),0 0 12px rgba(242,193,78,.7)}
+/* Mitte: genau eine Hauptaktion (+ kleines Symbol links daneben, nur wenn nötig) */
+#bottom .calls{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+#bottom .call-row{height:84px;width:100%;max-width:520px;display:flex;justify-content:center;gap:12px}
+.no-pick #pickBtn{visibility:visible}
+#pickBtn[hidden]{display:none}
+#bottom #pickBtn{width:84px;height:84px;border-radius:22px;font-size:34px;flex:none}
+#bottom #callBtn{flex:1;height:84px;border-radius:22px;font-size:30px;font-family:var(--font-fantasy);font-weight:700}
+#callBtn.defend{color:#fff;background:linear-gradient(180deg,#4FBF97,var(--emer-d));box-shadow:0 5px 0 #145641,inset 0 0 0 2px #F6DC8C,0 0 22px rgba(46,158,122,.45)}
+#bottom .chip{height:22px;font-size:16px;padding:0 12px;background:none;box-shadow:none;color:#8A6E45}
+/* rechts: Aktionsgruppe – fünf identische Knöpfe in einer gemeinsamen Schiene */
+#bottom .hit-area{display:flex!important;justify-content:center;align-items:center}
+.group{display:flex;gap:10px;padding:6px;border-radius:28px;background:rgba(201,165,90,.16);box-shadow:inset 0 0 0 2px rgba(201,165,90,.4)}
+.group .btn.spell{width:124px;height:104px;padding:6px 0 8px;gap:4px;font-size:18px;border-radius:22px}
+.group .btn.spell .emblem{width:62px;height:62px}
+.group .btn.spell .emblem img{inset:-6px;width:74px;height:74px}
+.group .btn.spell .emblem svg{width:38px;height:38px}
+.group .btn.spell.miss .emblem svg,.group .btn.spell.strike .emblem svg{width:44px;height:44px}
+.group .btn.spell.strike .emblem{background:radial-gradient(circle at 40% 35%,#FFFDF6,#F1E2BE 75%)}
+.group .btn.spell.strike{box-shadow:0 5px 0 #8F2F27,inset 0 0 0 3px var(--crim),inset 0 0 0 6px #FFFBF0}
+.group .btn.spell:disabled{opacity:.38;filter:saturate(.4)}
