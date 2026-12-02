@@ -409,7 +409,7 @@ function openQ(cell) {
   cur = { key, q: f.q };
   $('#qCat').textContent = f.cat; $('#qPts').textContent = f.q.points;
   $('#qText').textContent = f.q.question; $('#qAnsText').textContent = f.q.answer;
-  $('#qAns').classList.remove('show'); $('#showAns').disabled = false;
+  $('#qAns').classList.remove('show'); $('#showAns').textContent = 'Lösung zeigen';
   renderAwards();
   const card = $('#qCard'), r = toStage(cell);
   card.setAttribute('style', themeVars(+key.split('-')[0]));
@@ -429,7 +429,7 @@ function renderAwards() {
     '<button id="noScore" class="btn ghost" type="button">Ohne Wertung</button>';
 }
 function showAnswer() {
-  $('#qAns').classList.add('show'); $('#showAns').disabled = true;
+  const on = $('#qAns').classList.toggle('show'); $('#showAns').textContent = on ? 'Lösung verbergen' : 'Lösung zeigen';
   fitText($('#qText'), parseInt($('#qText').style.fontSize) || 80, 30);
 }
 const snap = () => { H.push(clone({ scores: G.scores, played: G.played })); if (H.length > 200) H.shift(); };
