@@ -687,12 +687,14 @@ function setTab(t) {
         </div>`).join('')}
       ${E.categories.length < 6 ? '<button type="button" class="add" data-act="addc">+ Kategorie</button>' : ''}`;
     foot.innerHTML = '<button type="button" class="btn navy" data-act="export">Als JSON exportieren</button>' +
+      '<button type="button" class="btn navy" data-act="csv">Als Excel-Tabelle</button>' +
       '<button type="button" class="btn navy" data-act="save">Lokal speichern</button>' +
       '<button type="button" class="btn gold" data-act="use">Prüfen &amp; spielen</button>';
   } else if (t === 'import') {
     body.innerHTML = `<div class="import-grid">
-      <div class="drop">JSON-Datei vom Gerät laden<button type="button" class="btn gold" data-act="file">Datei wählen</button>
-        <p class="set-note" style="margin-top:20px">Das Format entspricht dem Export und dem KI-Prompt.</p></div>
+      <div class="drop">JSON- oder Excel-Datei (CSV) laden<button type="button" class="btn gold" data-act="file">Datei wählen</button>
+        <button type="button" class="btn navy" data-act="tpl" style="margin-top:14px">Leere Excel-Vorlage</button>
+        <p class="set-note" style="margin-top:14px">Excel: Vorlage ausfüllen und als „CSV UTF-8“ speichern.</p></div>
       <div><h3>JSON-Text einfügen</h3><textarea id="pasteIn" spellcheck="false" placeholder='{ "title": "…", "subject": "…", "grade": 7, "categories": [ … ] }'></textarea></div></div>`;
     foot.innerHTML = '<button type="button" class="btn gold" data-act="paste">Prüfen &amp; Vorschau öffnen</button>';
   } else if (t === 'ready') {
@@ -763,7 +765,52 @@ function download(quiz) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function importText(txt) {
+/* Excel über CSV (Semikolon, UTF-8 mit BOM) */
+function saveFile(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csvCell = v => /[;"\n\r]/.test(v = String(v == null ? '' : v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+function exportCsv(q, name) {
+  const rows = [['Titel', q.title], ['Fach', q.subject], ['Klasse', q.grade], [], ['Kategorie', 'Punkte', 'Frage', 'Lösung']];
+  q.categories.forEach(c => c.questions.forEach(x => rows.push([c.name, x.points, x.question, x.answer])));
+  saveFile(name || (q.title || 'quiz').replace(/[^\wäöüÄÖÜß-]+/g, '_').slice(0, 60) + '.csv', '\ufeff' + rows.map(r => r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+const TPL = { title: 'Mein Quiz', subject: '', grade: '', categories: [1, 2, 3, 4, 5, 6].map(n => ({ name: 'Kategorie ' + n, questions: [1, 2, 3, 4, 5].map(k => ({ points: k * 100, question: '', answer: '' })) })) };
+function parseCsv(t) {
+  t = t.replace(/^\ufeff/, '');
+  const first = t.split(/\r?\n/).find(l => l.trim()) || '', sep = ['\t', ';', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  row.push(cell); rows.push(row);
+  const o = { title: '', subject: '', grade: '', categories: [] }, meta = { titel: 'title', fach: 'subject', klasse: 'grade' };
+  let body = false;
+  rows.forEach(r => {
+    const c = r.map(x => x.trim()), k = c[0].toLowerCase();
+    if (!body) { if (meta[k]) o[meta[k]] = c[1] || ''; else if (k === 'kategorie') body = true; return; }
+    if (!c[0] || !c[2]) return;
+    let cat = o.categories.find(x => x.name === c[0]);
+    if (!cat) o.categories.push(cat = { name: c[0], questions: [] });
+    cat.questions.push({ points: Number(c[1]) || (cat.questions.length + 1) * 100, question: c[2], answer: c[3] || '' });
+  });
+  return o;
+}
+function importText(txt, csv) {
+  if (csv) {
+    const r = validate(parseCsv(txt));
+    if (!r.ok) return msg('err', errList(r.errors));
+    E = r.quiz; setTab('edit');
+    return msg('ok', `Import erfolgreich: ${E.categories.length} Kategorien, ${countQ(E)} Fragen. Bitte prüfen und mit „Prüfen &amp; spielen“ übernehmen.`);
+  }
   let o;
   try { o = JSON.parse(txt.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); }
   catch (err) { return msg('err', errList(['Der Text ist kein gültiges JSON. Häufige Ursachen: fehlende Kommas, Anführungszeichen oder Klammern. (' + err.message + ')'])); }
@@ -809,6 +856,8 @@ function qmAction(b) {
   else if (a === 'play') useQuiz(clone(BUILTIN.concat([SAMPLE])[i]), true);
   else if (a === 'look') { E = clone(BUILTIN.concat([SAMPLE])[i]); setTab('edit'); msg('ok', 'Fertiges Quiz geladen. Mit „Prüfen &amp; spielen“ übernehmen.'); }
   else if (a === 'file') $('#fileIn').click();
+  else if (a === 'tpl') exportCsv(TPL, 'Jeopardy-Vorlage.csv');
+  else if (a === 'csv') { const r = validate(E); if (!r.ok) return msg('err', errList(r.errors)); exportCsv(r.quiz); msg('ok', 'Excel-Tabelle (CSV) wird heruntergeladen.'); }
   else if (a === 'paste') { const t = $('#pasteIn').value; if (!t.trim()) return msg('err', 'Bitte zuerst JSON-Text einfügen.'); importText(t); }
   else if (a === 'load') { E = clone(lib()[i].quiz); setTab('edit'); msg('ok', 'Sammlung geladen. Vorschau prüfen und mit „Prüfen &amp; spielen“ übernehmen.'); }
   else if (a === 'exp') download(lib()[i].quiz);
@@ -834,8 +883,9 @@ $('#qmOv').addEventListener('input', e => {
 });
 $('#fileIn').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
+  if (/\.xlsx?$/i.test(f.name)) { e.target.value = ''; return msg('err', 'Bitte die Tabelle in Excel über „Speichern unter“ als „CSV UTF-8 (durch Trennzeichen getrennt)“ speichern und diese Datei laden.'); }
   const r = new FileReader();
-  r.onload = () => importText(String(r.result));
+  r.onload = () => importText(String(r.result), /\.(csv|txt|tsv)$/i.test(f.name));
   r.onerror = () => msg('err', 'Die Datei konnte nicht gelesen werden.');
   r.readAsText(f); e.target.value = '';
 });
