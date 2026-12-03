@@ -99,3 +99,7 @@ body{font-family:var(--font-ui);color:var(--navy)}
 .call-text{font-family:var(--font-display);font-style:normal;background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--navy);filter:none;text-shadow:0 8px 0 var(--honey)}
 #toast{background:var(--paper);color:var(--navy);box-shadow:var(--shadow-pop)}
 html,body{background:var(--beige)} /* Ränder neben der 16:9-Fläche wie bei den anderen Spielen */
+
+/* Ruhiger Hintergrund wie bei Jeopardy: kein Publikum, keine Lichter, keine Banden */
+#crowd,.lamp,.led{display:none}
+#world{background:radial-gradient(circle at 4% 0%,rgba(175,203,255,.45),transparent 28%),radial-gradient(circle at 100% 100%,rgba(242,193,78,.2),transparent 30%),radial-gradient(rgba(36,52,87,.05) 2px,transparent 2.5px) 0 0/36px 36px,var(--cream)}
