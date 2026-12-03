@@ -15,10 +15,10 @@ const SUITS = {
   pik: { s: '♠︎', n: 'Pik', red: false }, herz: { s: '♥︎', n: 'Herz', red: true },
   karo: { s: '♦︎', n: 'Karo', red: true }, kreuz: { s: '♣︎', n: 'Kreuz', red: false }
 };
-const SWATCHES = ['#1d6fe0', '#e63946', '#2bb673', '#f5c542', '#8338ec', '#ff7b00', '#18c8e0', '#ff4fa3', '#f2f2f2', '#22262f'];
+const SWATCHES = ['#5E88D9', '#F46A8A', '#46C2B5', '#F2C14E', '#7B61FF', '#F59A3D', '#59B85C', '#243457', '#AFCBFF', '#C9A27A']; // Markenfarben
 const DEF = {
-  nameA: 'Team Blau', colorA: '#1d6fe0', suitA: 'pik',
-  nameB: 'Team Rot', colorB: '#e63946', suitB: 'herz',
+  nameA: 'Team Blau', colorA: '#5E88D9', suitA: 'pik',
+  nameB: 'Team Rosa', colorB: '#F46A8A', suitB: 'herz',
   positions: 7, minutes: 0, target: 0, pool: VALUES.map(v => v.k), noRepeat: true,
   mode: 'cards', release: true, numMin: 1, numMax: 30   // mode: cards | team | numbers
 };
@@ -30,6 +30,9 @@ function load(key, def) {
   catch (e) { return clone(def); }
 }
 let S = load('tafelarena-settings', DEF);
+// Alte grelle Standardfarben auf die Markenfarben umstellen (selbst gewählte Farben bleiben)
+if (S.colorA === '#1d6fe0') S.colorA = '#5E88D9';
+if (S.colorB === '#e63946') { S.colorB = '#F46A8A'; if (S.nameB === 'Team Rot') S.nameB = 'Team Rosa'; }
 if ('cards' in S) { if (S.cards === false) S.mode = 'team'; delete S.cards; } // alte Einstellung übernehmen
 let G = load('tafelarena-game', { a: 0, b: 0, ball: 0, clock: null, used: [], card: null, nused: [], num: null });
 let H = [];                  // Verlauf für „Zurück“
@@ -48,7 +51,7 @@ const half = () => (S.positions - 1) / 2;
 const spotX = i => 810 + i * (610 / half());
 const team = t => ({ name: S['name' + t.toUpperCase()], color: S['color' + t.toUpperCase()], suit: SUITS[S['suit' + t.toUpperCase()]] });
 const hexRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, c => c + c); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-const textOn = h => { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#0a1633' : '#ffffff'; };
+const textOn = h => { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58 ? '#243457' : '#ffffff'; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const show = id => $(id).classList.add('show');
@@ -70,17 +73,17 @@ function drawCrowd() {
   const c = $('#crowd'), x = c.getContext('2d');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const g = x.createLinearGradient(0, 0, 0, 1080);
-  g.addColorStop(0, '#0c1a3d'); g.addColorStop(.5, '#060d22'); g.addColorStop(1, '#0c1a3d');
+  g.addColorStop(0, '#DCE8F6'); g.addColorStop(.5, '#F3ECDD'); g.addColorStop(1, '#E8DCC4'); // helle Tageslicht-Tribüne (TafelArena-Markenwelt)
   x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
   const skins = ['#f1c9a5', '#d9a074', '#a86b45', '#6b432a', '#e8b896'];
-  const pal = t => [S['color' + t], S['color' + t], '#ffffff', '#1b2645', '#3a4a70', '#c9b28a'];
+  const pal = t => [S['color' + t], S['color' + t], '#ffffff', '#F7F2E8', '#AFC3E0', '#D9C7A3'];
   const pA = pal('A'), pB = pal('B');
   for (let y = 6, row = 0; y < 1080; y += 17, row++) {
-    if (row % 7 === 0) { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(0, y - 2, 1920, 3); continue; }
+    if (row % 7 === 0) { x.fillStyle = 'rgba(36,52,87,.07)'; x.fillRect(0, y - 2, 1920, 3); continue; }
     for (let px = (row % 2) * 7; px < 1920; px += 14) {
       if (px > 135 && px < 1785 && y > 175 && y < 850) continue;
       const p = px + (rnd() - .5) * 300 < 960 ? pA : pB;
-      x.globalAlpha = .3 + rnd() * .4;
+      x.globalAlpha = .22 + rnd() * .3; // zartere Zuschauer
       x.fillStyle = p[rnd() * p.length | 0];
       x.beginPath(); x.ellipse(px, y + 9, 6.5, 6, 0, 0, 7); x.fill();
       x.fillStyle = skins[rnd() * skins.length | 0];
@@ -89,7 +92,7 @@ function drawCrowd() {
   }
   x.globalAlpha = 1;
   const v = x.createRadialGradient(960, 540, 400, 960, 540, 1150);
-  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.7)');
+  v.addColorStop(0, 'rgba(247,242,232,0)'); v.addColorStop(1, 'rgba(36,52,87,.16)');
   x.fillStyle = v; x.fillRect(0, 0, 1920, 1080);
 }
 

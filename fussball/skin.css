@@ -1,0 +1,101 @@
+/* TafelArena – Tafelfußball im hellen Markenstil (wie Startseite, Jeopardy, Bosskampf).
+   Wird nach style.css geladen und überlagert nur die Optik. Spielfeld, Tore, Ball und Spiellogik bleiben unverändert.
+   Basis-Farben und Schriften kommen aus ../brand.css. */
+body{font-family:var(--font-ui);color:var(--navy)}
+#stage{background:var(--cream);--navy:#243457} /* Marken-Navy statt des dunkleren Fußball-Navys */
+
+/* ---------- Stadion: Tageslicht statt Flutlicht-Show ---------- */
+.flood{display:none}
+.lamp{opacity:.35;box-shadow:none;background:repeating-linear-gradient(90deg,#FFFDF8 0 19px,#D9CDB2 19px 23px)}
+#flashes{display:none}
+.led{height:30px;background:linear-gradient(180deg,var(--paper),var(--beige));border:0;box-shadow:0 2px 0 var(--beige2),0 -2px 0 rgba(36,52,87,.06)}
+.led-track,.led-track.rev{color:var(--navy2);text-shadow:none;font-family:var(--font-ui);font-style:normal;font-weight:800;letter-spacing:.3em;font-size:17px}
+/* Spielfeld selbst bleibt – nur der Rahmen wird weicher und heller */
+#pitch{box-shadow:0 0 0 8px #3F8F4C,0 0 0 12px var(--paper),0 18px 40px rgba(36,52,87,.22),inset 0 0 120px rgba(0,0,0,.28)}
+
+/* ---------- Anzeigetafel ---------- */
+#scoreboard{background:var(--paper);border-radius:var(--r-l);box-shadow:var(--shadow-card),inset 0 0 0 2px var(--beige)}
+.sb-name{font-family:var(--font-display);font-style:normal;color:var(--navy);text-shadow:none;letter-spacing:0}
+.sb-suit{color:var(--honey2)}
+.sb-score{font-family:var(--font-display);color:var(--navy);background:var(--cream);text-shadow:none}
+.sb-team.a .sb-score{box-shadow:inset 0 -8px 0 var(--ca)}
+.sb-team.b .sb-score{box-shadow:inset 0 -8px 0 var(--cb)}
+.sb-score.bump{animation:bumpSoft .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bumpSoft{30%{transform:scale(1.45);color:var(--honey2)}}
+.sb-mid{background:var(--beige);border-left:2px solid var(--beige2);border-right:2px solid var(--beige2)}
+#clockTime{font-family:var(--font-display);color:var(--navy);text-shadow:none}
+#clock small{color:var(--navy2);opacity:1}
+#clock.low #clockTime{color:var(--bad)}
+#clock.off+#sbLogo{font-family:var(--font-display);font-style:normal;color:var(--navy)}
+#sbLogo b{color:var(--honey)}
+#targetLbl{background:var(--honey);color:var(--navy);font-family:var(--font-ui);box-shadow:0 4px 0 var(--honey2)}
+#homeBtn{background:var(--paper);border:0;color:var(--navy2);box-shadow:var(--shadow-card);border-radius:var(--r-m);font-family:var(--font-ui)}
+#homeBtn svg{stroke:var(--blue)}
+
+/* ---------- Bedienleiste ---------- */
+.team-btn{border-radius:var(--r-xl);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),var(--c);
+  box-shadow:inset 0 -8px 0 rgba(0,0,0,.14),0 14px 30px rgba(36,52,87,.18)}
+.team-btn::before{display:none}
+.team-btn:active{transform:translateY(5px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 6px 16px rgba(36,52,87,.15)}
+.team-btn small{font-family:var(--font-ui);letter-spacing:.14em;opacity:.9}
+.team-btn b{font-family:var(--font-display);font-style:normal;text-transform:none;letter-spacing:0}
+.team-btn .arrow{animation:none!important;filter:none;opacity:.9}
+.btn{font-family:var(--font-ui)}
+.btn.gold{background:linear-gradient(180deg,#F6D06F,var(--honey));color:var(--navy);box-shadow:0 5px 0 var(--honey2),0 12px 24px rgba(221,165,49,.28)}
+.btn.navy{background:var(--paper);color:var(--navy);border:0;box-shadow:var(--shadow-card)}
+.btn.ghost{background:var(--beige);color:var(--navy2);border:0;box-shadow:0 4px 0 var(--beige2)}
+.tool{background:var(--paper);border:0;color:var(--navy2);box-shadow:var(--shadow-card)}
+.tool svg{color:var(--blue)}
+.chip{background:var(--paper);border:0;color:var(--navy2);box-shadow:var(--shadow-card)}
+.chip b{color:var(--navy)}
+.chip .cv{background:var(--cream);color:var(--navy);font-family:var(--font-display);box-shadow:inset 0 0 0 2px var(--beige2)}
+.hint-row{background:var(--paper);border:2px dashed var(--beige2);color:var(--navy2)}
+
+/* ---------- Tor-Jubel: warm und festlich statt Neon-Show ---------- */
+.fx-flash{background:radial-gradient(circle at 50% 50%,rgba(var(--g-rgb),.55),rgba(var(--g-rgb),.22) 40%,rgba(247,242,232,.85) 80%)}
+.fx-rays{background:repeating-conic-gradient(rgba(255,255,255,.32) 0 5deg,transparent 5deg 15deg)}
+.fx-band{box-shadow:0 0 0 6px var(--paper),0 18px 40px rgba(36,52,87,.25)}
+.fx-text{font-family:var(--font-display);font-style:normal;letter-spacing:0;background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--navy);
+  filter:none;text-shadow:0 10px 0 var(--honey),0 18px 40px rgba(36,52,87,.25)}
+.fx-team{font-family:var(--font-display);font-style:normal;text-transform:none}
+.fx-score{font-family:var(--font-display);color:var(--navy);text-shadow:0 4px 0 var(--paper)}
+
+/* ---------- Dialoge (wie Jeopardy) ---------- */
+.overlay{background:rgba(36,52,87,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.panel{background:var(--paper);color:var(--navy);border-radius:var(--r-xl);box-shadow:var(--shadow-pop)}
+.panel h2{font-family:var(--font-display);font-style:normal;text-transform:none;color:var(--navy)}
+.panel.small p{color:var(--navy2)}
+.set-team{background:var(--cream);border-left:0;box-shadow:inset 8px 0 0 var(--c)}
+.set-team h3,.set-row h3{color:var(--muted)}
+.set-team input[type=text]{background:#fff;border:2px solid var(--beige2);color:var(--navy)}
+.set-team input[type=text]:focus{border-color:var(--blue)}
+.sw{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 2px 6px rgba(36,52,87,.15);border:0}
+.sw.sel{box-shadow:0 0 0 4px var(--paper),0 0 0 7px var(--navy)}
+.seg button{background:var(--beige);color:var(--navy2);border:0}
+.seg button.sel{background:var(--blue);color:#fff;box-shadow:0 4px 0 #4A6FBC}
+.seg .sel.red{color:#fff}
+.seg.stepper,.seg.stepper b{color:var(--navy)}
+.set-note{color:var(--muted)}
+/* Kartenaufruf */
+.card-stage{padding:50px 60px;border-radius:52px;background:var(--paper);box-shadow:var(--shadow-pop)}
+.bc-back{border-color:var(--paper);background:radial-gradient(circle,rgba(255,255,255,.2) 3px,transparent 3.5px) 0 0/30px 30px,linear-gradient(160deg,#7FA2E6,var(--blue))}
+.bc-logo{background:var(--paper);color:var(--navy);font-family:var(--font-display);font-style:normal;box-shadow:none;border-radius:52px}
+.bc-logo b{color:var(--honey2)}
+.bc-front{box-shadow:0 18px 44px rgba(36,52,87,.22),inset 0 0 0 3px var(--beige)}
+.c-val{font-family:var(--font-display);color:var(--navy)}
+.card-kicker{display:inline-block;padding:6px 18px;border-radius:20px;background:var(--beige);color:var(--navy2);letter-spacing:.1em}
+.card-head{font-family:var(--font-display);font-style:normal;color:var(--navy)}
+.card-note{color:var(--navy2)}
+.pick{background:var(--paper);box-shadow:var(--shadow-card),inset 0 0 0 2px var(--beige)}
+.pick b{font-family:var(--font-display);color:var(--navy)}
+/* Spielende */
+.end-box{padding:40px 80px 44px;border-radius:56px;background:var(--paper);box-shadow:var(--shadow-pop)}
+.trophy{fill:var(--honey);stroke:var(--honey);filter:drop-shadow(0 8px 0 var(--honey2))}
+.end-title{font-family:var(--font-display);font-style:normal;background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--navy);text-shadow:0 8px 0 var(--honey)}
+.end-sub{font-family:var(--font-display);font-style:normal;text-transform:none;color:var(--navy)}
+.end-score{color:var(--navy2)}
+/* „Jetzt antworten!“ und Hinweise */
+#callFx{background:radial-gradient(circle,rgba(247,242,232,.92),rgba(247,242,232,.5) 55%,transparent 75%)}
+.call-text{font-family:var(--font-display);font-style:normal;background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--navy);filter:none;text-shadow:0 8px 0 var(--honey)}
+#toast{background:var(--paper);color:var(--navy);box-shadow:var(--shadow-pop)}
+html,body{background:var(--beige)} /* Ränder neben der 16:9-Fläche wie bei den anderen Spielen */
