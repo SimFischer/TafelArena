@@ -8,7 +8,7 @@ const COLORS = ['#5E88D9', '#F46A8A', '#46C2B5', '#F2C14E', '#7B61FF', '#F59A3D'
 const ROWS = ['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNMß'];
 // Eigene Listen aus dem Erklär-Duell mitnutzen (gleicher Browser)
 const ownLists = () => { try { return (JSON.parse(localStorage.getItem('tafelarena-erklaer') || '{}').lists || []).filter(l => l.words.length); } catch (e) { return []; } };
-let S = Object.assign({ max: 8, motif: 'house', hint: true, cats: Object.keys(WORDS).filter(k => !k.includes('ab Kl.')) }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+let S = Object.assign({ max: 8, motif: 'puzzle', pic: 'random', hint: true, cats: Object.keys(WORDS).filter(k => !k.includes('ab Kl.')) }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 let G = null, D = null, used = [], SC = 1;
 const stage = $('#stage');
@@ -29,14 +29,14 @@ function newWord(word, hint) {
     [word, hint] = p[Math.random() * p.length | 0]; used.push(word);
   }
   G = { word: word.trim(), hint: hint || '', hit: new Set(), wrong: [], state: 'play' };
-  buildBalloons(); render(true);
+  buildBalloons(); if (S.motif === 'puzzle') buildPuzzle(); render(true);
 }
 const letters = () => [...new Set([...G.word].filter(isL).map(up))];
 
 /* ---------- Anzeige ---------- */
 function render(fresh) {
   const err = G.wrong.length, left = S.max - err, over = G.state !== 'play';
-  stage.className = (S.motif === 'balloons' ? 'm-balloons' : '') + (houseArt ? ' img' : '') + (over ? ' over' : '') + (left <= 2 && !over ? ' low' : '');
+  stage.className = (S.motif === 'balloons' ? 'm-balloons' : S.motif === 'puzzle' ? 'm-puzzle' : '') + (houseArt ? ' img' : '') + (over ? ' over' : '') + (left <= 2 && !over ? ' low' : '');
   $('#hint').textContent = S.hint && G.hint ? 'Hinweis: ' + G.hint : '';
   // Wort: Wörter bleiben zusammen, Kachelgröße passt sich der Länge an
   const words = G.word.split(/\s+/), longest = Math.max(...words.map(w => w.length)), total = G.word.length;
@@ -56,6 +56,7 @@ function render(fresh) {
   // Haus: Bauteile gleichmäßig auf die erlaubten Fehler verteilt – beim letzten Fehler ist es fertig
   const parts = stage.classList.contains('img') ? $$('#houseImg img') : $$('#house .p'), show = err ? Math.ceil(err * parts.length / S.max) : 0;
   parts.forEach((p, i) => p.classList.toggle('on', i < show));
+  $$('#puzzle .pc').forEach((p, i) => p.classList.toggle('on', over || puzzleOrder.indexOf(i) < err)); // Puzzle: ein Teil je Fehler, am Ende alles
   $$('#balloons .bl').forEach((b, i) => { if (i >= left && !b.classList.contains('pop')) b.classList.add('pop'); if (i < left) b.classList.remove('pop'); });
   $('#balloons .gift')?.classList.toggle('landed', left <= 0);
   // Tastatur
@@ -65,7 +66,7 @@ function render(fresh) {
   if (over) {
     r.innerHTML = G.state === 'won'
       ? '<b>Gelöst! 🎉</b><p>Super gemacht!</p>'
-      : `<b>${S.motif === 'balloons' ? 'Alle Ballons sind geplatzt!' : 'Das Haus ist fertig!'}</b><p>Gesucht war: <strong>${esc(G.word)}</strong></p>`;
+      : `<b>${S.motif === 'balloons' ? 'Alle Ballons sind geplatzt!' : S.motif === 'puzzle' ? 'Das Bild ist vollständig!' : 'Das Haus ist fertig!'}</b><p>Gesucht war: <strong>${esc(G.word)}</strong></p>`;
     r.innerHTML += '<div class="res-btns"><button class="btn gold" type="button" data-next>Nächstes Wort ▶</button></div>';
     r.classList.add('show'); $('#solveRow').style.display = 'none';
   } else { r.classList.remove('show'); $('#solveRow').style.display = ''; }
@@ -100,17 +101,67 @@ function renderSettings() {
   const own = ownLists();
   $('#setBody').innerHTML = `
     <h3>Erlaubte Fehlversuche</h3>${seg('max', [4, 5, 6, 7, 8, 9, 10].map(n => [n, n]))}
-    <h3>Motiv</h3>${seg('motif', [['house', '🏠 Haus bauen'], ['balloons', '🎈 Luftballons']])}
-    <p class="set-note">Haus: Jeder Fehler baut ein Stück weiter – ist es fertig, ist die Runde vorbei. Ballons: Jeder Fehler lässt einen Ballon platzen.</p>
+    <h3>Motiv</h3>${seg('motif', [['puzzle', '🧩 Puzzle-Bild'], ['house', '🏠 Haus bauen'], ['balloons', '🎈 Luftballons']])}
+    <p class="set-note">Puzzle: Jeder Fehler setzt ein Bildteil ein – ist das Bild vollständig, ist die Runde vorbei. Haus: wird Stück für Stück gebaut. Ballons: Jeder Fehler lässt einen platzen.</p>
+    ${D.motif === 'puzzle' ? `<h3>Bild</h3><div class="seg">${[['random', '🎲 Zufällig'], ...pics().map(p => [p.id, (p.own ? '★ ' : '') + p.name])].map(([v, l]) =>
+      `<button type="button" class="${D.pic === v ? 'sel' : ''}" data-k="pic" data-v='${JSON.stringify(v)}'>${esc(l)}</button>`).join('')}
+      <button type="button" class="manage" data-upload>＋ Eigenes Bild hochladen</button>${String(D.pic).startsWith('o:') ? '<button type="button" class="manage" data-delpic>Bild löschen</button>' : ''}</div>
+      <p class="set-note">Eigene Bilder (z. B. passend zum Unterrichtsthema) bleiben nur in diesem Browser gespeichert.</p>` : ''}
     <h3>Hinweis (Kategorie) anzeigen</h3>${seg('hint', [[true, 'An'], [false, 'Aus']])}
     <h3>Wörter aus</h3><div class="seg">${Object.keys(WORDS).concat(own.map(l => l.name)).map(c => `<button type="button" class="${D.cats.includes(c) ? 'sel' : ''}" data-cat="${esc(c)}">${WORDS[c] ? '' : '★ '}${esc(c)}</button>`).join('')}</div>
     <p class="set-note">★ = eigene Listen aus dem Erklär-Duell (dort unter Einstellungen › Eigene Listen anlegen oder aus Excel importieren).</p>`;
 }
 $('#setBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.k) D[d.k] = JSON.parse(d.v); else if (d.cat) D.cats = D.cats.includes(d.cat) ? D.cats.filter(c => c !== d.cat) : D.cats.concat(d.cat); else return;
+  if (d.k) D[d.k] = JSON.parse(d.v); else if (d.cat) D.cats = D.cats.includes(d.cat) ? D.cats.filter(c => c !== d.cat) : D.cats.concat(d.cat);
+  else if ('upload' in d) return $('#picFile').click();
+  else if ('delpic' in d) { const i = +D.pic.slice(2), own = ownPics(); if (!confirm(`Bild „${own[i].name}“ löschen?`)) return; own.splice(i, 1); saveOwnPics(own); D.pic = 'random'; }
+  else return;
   renderSettings();
 });
+
+/* ---------- Puzzle-Bilder: Sammlung + eigene Uploads ---------- */
+// Motiv-Sammlung: Dateien in assets/motive/ hier eintragen. Bis die Serie da ist, dienen vorhandene Grafiken als Platzhalter.
+const MOTIVES = [
+  { file: '../boss/assets/arena.jpg', name: 'Waldarena' },
+  { file: '../boss/assets/boss-cover.webp', name: 'Drache' }
+];
+const PICKEY = 'tafelarena-wortraten-bilder';
+const ownPics = () => { try { return JSON.parse(localStorage.getItem(PICKEY) || '[]'); } catch (e) { return []; } };
+function saveOwnPics(a) { try { localStorage.setItem(PICKEY, JSON.stringify(a)); return true; } catch (e) { alert('Der Speicher im Browser ist voll – bitte ein eigenes Bild löschen.'); return false; } }
+const pics = () => MOTIVES.map((m, i) => ({ id: 'm:' + i, name: m.name, src: m.file })).concat(ownPics().map((p, i) => ({ id: 'o:' + i, name: p.name, src: p.data, own: true })));
+$('#picFile').addEventListener('change', e => { // Bild verkleinern (max. 1200 × 1040) und lokal speichern
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const sc = Math.min(1, 1200 / im.width, 1040 / im.height), c = document.createElement('canvas');
+    c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    const own = ownPics(); own.push({ name: f.name.replace(/\.[^.]+$/, '').slice(0, 24), data: c.toDataURL('image/jpeg', .82) });
+    if (saveOwnPics(own)) { D.pic = 'o:' + (own.length - 1); renderSettings(); }
+    URL.revokeObjectURL(url);
+  };
+  im.onerror = () => alert('Diese Datei konnte nicht als Bild gelesen werden.');
+  im.src = url;
+});
+let puzzleOrder = [];
+function buildPuzzle() { // Bild in so viele Teile zerlegen, wie Fehlversuche erlaubt sind
+  const all = pics(); if (!all.length) return;
+  const p = S.pic && S.pic !== 'random' ? all.find(x => x.id === S.pic) || all[0] : all[Math.random() * all.length | 0];
+  G.pic = p.name;
+  const n = S.max, rows = n <= 3 ? 1 : n <= 8 ? 2 : 3, W = 580, H = 500, base = Math.floor(n / rows), extra = n % rows;
+  puzzleOrder = [...Array(n).keys()].sort(() => Math.random() - .5); // zufällige Reihenfolge der Teile
+  // leere Plätze sofort zeigen (gestrichelte Umrisse), Bild wird nachgeladen
+  const cells = [];
+  for (let r = 0; r < rows; r++) { const cnt = base + (r < extra ? 1 : 0); for (let c = 0; c < cnt; c++) cells.push({ x: c * W / cnt, y: r * H / rows, w: W / cnt, h: H / rows }); }
+  const draw = (bw, bh, ox, oy) => {
+    $('#puzzle').innerHTML = cells.map(q => `<i class="pc" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px;${bw ? `background-image:url('${p.src}');background-size:${bw}px ${bh}px;background-position:${ox - q.x}px ${oy - q.y}px;` : ''}--fx:${(Math.random() * 600 - 300) | 0}px;--fy:${(Math.random() * -300 - 150) | 0}px;--fr:${(Math.random() * 60 - 30) | 0}deg"></i>`).join('');
+    render();
+  };
+  draw();
+  const im = new Image();
+  im.onload = () => { const s = Math.max(W / im.width, H / im.height), bw = im.width * s, bh = im.height * s; draw(bw, bh, (W - bw) / 2, (H - bh) / 2); }; // wie „cover“
+  im.src = p.src;
+}
 $('#setBtn').addEventListener('click', () => { D = JSON.parse(JSON.stringify(S)); renderSettings(); $('#setOv').classList.add('show'); });
 $('#setApply').addEventListener('click', () => { S = D; save(); $('#setOv').classList.remove('show'); newWord(); });
 
