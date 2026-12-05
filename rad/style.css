@@ -82,3 +82,11 @@ svg{display:block}
 #confetti i{position:absolute;top:-40px;width:16px;height:26px;border-radius:5px;animation:fall var(--d) cubic-bezier(.3,.5,.6,1) forwards}
 @keyframes fall{to{transform:translate(var(--dx),1180px) rotate(var(--r)) rotateY(720deg)}}
 @media (prefers-reduced-motion:reduce){.rays{animation:none}}
+
+/* Bühnenmodus: beim Drehen (und auf Wunsch dauerhaft) nur das Rad – Liste gleitet weg, Rad rückt in die Mitte */
+#panel{transition:transform .55s cubic-bezier(.3,.9,.3,1),opacity .4s}
+#wheelArea{transition:left .55s cubic-bezier(.3,.9,.3,1),width .55s cubic-bezier(.3,.9,.3,1)}
+.stage-focus #panel{transform:translateX(620px);opacity:0;pointer-events:none}
+.stage-focus #wheelArea{left:0;width:1920px}
+.tool.on{background:var(--honey);color:var(--navy)}
+.tool.on svg{stroke:var(--navy)}

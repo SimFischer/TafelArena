@@ -63,7 +63,7 @@ const rand01 = () => randInt(1e6) / 1e6;
 /* ---------- Drehen ---------- */
 function spin() {
   if (spinning || !list.length) return;
-  spinning = true; $('#spinBtn').disabled = true;
+  spinning = true; $('#spinBtn').disabled = true; stage.classList.add('stage-focus'); // Liste weg, Rad in die Mitte
   const n = list.length, seg = 360 / n;
   pick = randInt(n);                                   // zuerst fair ziehen …
   const center = (pick + .5) * seg + (rand01() - .5) * seg * .7; // … dann genau dorthin drehen (zufällige Stelle im Feld)
@@ -94,6 +94,7 @@ function closeWin(removeIt) {
   $('#win').classList.remove('show');
   if ((st.remove || removeIt) && pick !== null) { st.removed.push(list[pick]); save(); draw(); }
   pick = null; spinning = false; $('#spinBtn').disabled = !list.length;
+  stage.classList.toggle('stage-focus', st.focus); // Liste kommt zurück, außer „Nur Rad“ ist aktiv
 }
 function confetti(n) {
   let h = '';
@@ -119,6 +120,7 @@ $('#numPlus').addEventListener('click', () => setNum(1));
 $('#restoreBtn').addEventListener('click', () => { st.removed = []; save(); draw(); });
 $('#clearBtn').addEventListener('click', () => { if (!ta.value.trim() || confirm('Alle Namen löschen?')) { ta.value = ''; st.text = ''; st.removed = []; st.hist = []; save(); renderHist(); draw(); } });
 $('#spinBtn').addEventListener('click', spin);
+$('#focusBtn').addEventListener('click', () => { st.focus = !st.focus; save(); $('#focusBtn').classList.toggle('on', st.focus); if (!spinning) stage.classList.toggle('stage-focus', st.focus); });
 $('#winOk').addEventListener('click', () => closeWin(false));
 $('#winRemove').addEventListener('click', () => closeWin(true));
 $('#fsBtn').addEventListener('click', () => { const d = document, el = d.documentElement; if (d.fullscreenElement) d.exitFullscreen(); else el.requestFullscreen && el.requestFullscreen().catch(() => { }); });
@@ -129,3 +131,4 @@ addEventListener('keydown', e => {
 });
 addEventListener('resize', fit);
 fit(); draw(); renderHist();
+$('#focusBtn').classList.toggle('on', !!st.focus); stage.classList.toggle('stage-focus', !!st.focus);
