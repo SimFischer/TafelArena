@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TafelArena – Erklär-Duell</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M12 18h60a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H40L22 84V68h-10A10 10 0 0 1 2 58V28a10 10 0 0 1 10-10z' fill='%2346C2B5'/%3E%3Ctext x='42' y='58' font-size='38' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <a id="homeBtn" class="tool" href="../"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Spielauswahl</a>
+    <h1>Erklär-Duell</h1>
+    <span id="roundLbl" class="pill"></span>
+    <div class="tools">
+      <button id="undoBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button>
+      <button id="pauseBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>Pause</button>
+      <button id="setBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Einstellungen</button>
+      <button id="fsBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
+      <button id="endBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>Spielende</button>
+    </div>
+  </header>
+
+  <main id="card">
+    <!-- Bereit: Hot-Seat-Hinweis -->
+    <section id="vReady" class="view">
+      <span id="readyTeam" class="team-chip"></span>
+      <h2>Auf den heißen Stuhl!</h2>
+      <div class="seat">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="10" width="100" height="56" rx="10" fill="#243457"/><text x="60" y="47" font-size="26" font-family="Arial" font-weight="900" fill="#F2C14E" text-anchor="middle">TAFEL</text>
+          <path d="M40 112V88h40v24M36 88h48" stroke="#5E88D9" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="60" cy="78" r="9" fill="#F59A3D"/></svg>
+        <p>Ein Kind setzt sich vorne <b>mit dem Rücken zur Tafel</b> und rät.<br>Das eigene Team erklärt – ohne die verbotenen Wörter.</p>
+      </div>
+      <button id="startBtn" class="btn gold big" type="button">▶ Runde starten</button>
+    </section>
+    <!-- Spiel: Begriff + Tabu-Wörter -->
+    <section id="vPlay" class="view">
+      <div class="timer"><i id="tBar"></i><span id="tNum"></span></div>
+      <div id="term"></div>
+      <div id="tabu"><small>Nicht sagen:</small><div id="tabuWords"></div></div>
+      <div id="roundCount"></div>
+    </section>
+    <!-- Rundenende -->
+    <section id="vEnd" class="view">
+      <h2 id="endHead">Zeit um!</h2>
+      <div id="endPts"></div>
+      <ul id="endList"></ul>
+      <button id="nextBtn" class="btn gold big" type="button">Nächstes Team ▶</button>
+    </section>
+  </main>
+
+  <div id="actions">
+    <button id="tabuBtn" class="act tabu" type="button">✗ Tabu!</button>
+    <button id="skipBtn" class="act skip" type="button">↷ Überspringen</button>
+    <button id="okBtn" class="act ok" type="button">✓ Erraten!</button>
+  </div>
+
+  <footer id="teams"></footer>
+
+  <div id="setOv" class="overlay">
+    <div class="panel">
+      <h2>Einstellungen</h2>
+      <div id="setBody"></div>
+      <div class="panel-foot">
+        <button class="btn ghost" type="button" data-close>Abbrechen</button>
+        <button id="setApply" class="btn gold" type="button">Übernehmen &amp; neues Spiel</button>
+      </div>
+    </div>
+  </div>
+  <div id="pauseOv" class="overlay"><div class="end-box"><div class="end-title">Pause</div><div class="panel-foot"><button id="resumeBtn" class="btn gold" type="button">Weiter</button></div></div></div>
+  <div id="overOv" class="overlay">
+    <div class="end-box">
+      <svg class="trophy" viewBox="0 0 100 100"><path d="M28 12h44v22a22 22 0 0 1-44 0z"/><path d="M28 18H14v6a14 14 0 0 0 14 14M72 18h14v6a14 14 0 0 1-14 14" fill="none" stroke-width="6"/><path d="M45 56h10v14H45zM32 72h36v8H32zM26 82h48v8H26z"/></svg>
+      <div id="overTitle" class="end-title"></div>
+      <div id="overSub" class="end-sub"></div>
+      <div id="overRank" class="end-rank"></div>
+      <div class="panel-foot"><button class="btn ghost" type="button" data-close>Schließen</button><button id="againBtn" class="btn gold" type="button">Neues Spiel</button></div>
+    </div>
+  </div>
+  <div id="confetti"></div>
+</div>
+<script src="words.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

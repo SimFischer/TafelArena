@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TafelArena – Glücksrad</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23F2C14E'/%3E%3Cpath d='M50 6v88M6 50h88M19 19l62 62M81 19 19 81' stroke='%23fff' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23243457'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <a id="homeBtn" class="tool" href="../"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Spielauswahl</a>
+    <h1>Glücksrad</h1>
+    <button id="fsBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
+  </header>
+
+  <main id="wheelArea">
+    <div id="wheelWrap">
+      <canvas id="wheel" width="1840" height="1840"></canvas>
+      <div id="rim"></div>
+      <button id="spinBtn" type="button">Drehen</button>
+      <div id="pointer"><svg viewBox="0 0 80 100"><path d="M40 96 6 14a34 34 0 0 1 68 0z" fill="#F2C14E" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="40" cy="30" r="10" fill="#243457"/></svg></div>
+    </div>
+    <p id="empty" hidden>Rechts Namen eintragen – dann kann es losgehen.</p>
+  </main>
+
+  <aside id="panel">
+    <h2>Namen <span id="count"></span></h2>
+    <textarea id="names" spellcheck="false" placeholder="Ein Name pro Zeile"></textarea>
+    <div class="row">
+      <button id="numBtn" class="btn ghost" type="button">Nummern 1–<b id="numMax">30</b></button>
+      <button id="numMinus" class="btn ghost small" type="button" aria-label="weniger">−</button>
+      <button id="numPlus" class="btn ghost small" type="button" aria-label="mehr">+</button>
+    </div>
+    <label class="toggle"><input id="removeOpt" type="checkbox"><span></span>Gezogene vom Rad nehmen</label>
+    <div class="row">
+      <button id="restoreBtn" class="btn ghost" type="button">Alle zurück aufs Rad</button>
+      <button id="clearBtn" class="btn ghost" type="button">Liste leeren</button>
+    </div>
+    <h3>Zuletzt gezogen</h3>
+    <ol id="history"></ol>
+    <p class="note">Die Namen bleiben nur in diesem Browser gespeichert.</p>
+  </aside>
+
+  <div id="win" class="overlay">
+    <div class="rays"></div>
+    <div class="win-card">
+      <small>Ausgewählt</small>
+      <div id="winName"></div>
+      <div class="win-foot">
+        <button id="winRemove" class="btn ghost" type="button">Vom Rad nehmen</button>
+        <button id="winOk" class="btn gold" type="button">Weiter</button>
+      </div>
+    </div>
+  </div>
+  <div id="confetti"></div>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>

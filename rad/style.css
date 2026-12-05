@@ -1,0 +1,84 @@
+/* TafelArena – Glücksrad. Helle Markenwelt (../brand.css), feste 1920×1080-Bühne. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--beige)}
+body{font-family:var(--font-ui);color:var(--navy);-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg{display:block}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 34% 55%,rgba(242,193,78,.28),transparent 42%),radial-gradient(circle at 4% 0%,rgba(175,203,255,.45),transparent 28%),
+  radial-gradient(rgba(36,52,87,.05) 2px,transparent 2.5px) 0 0/36px 36px,var(--cream)}
+.tool{width:116px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:var(--r-m);background:var(--paper);
+  box-shadow:var(--shadow-card);font-size:15px;font-weight:800;color:var(--navy2);text-decoration:none}
+.tool svg{width:30px;height:30px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#top{position:absolute;top:18px;left:28px;right:28px;height:84px;display:flex;align-items:center;gap:22px}
+#top h1{flex:1;font-family:var(--font-display);font-size:46px;font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:62px;padding:0 22px;border-radius:var(--r-m);font-weight:800;font-size:21px;transition:transform .1s}
+.btn:active{transform:translateY(3px)}
+.btn.gold{background:linear-gradient(180deg,#F6D06F,var(--honey));box-shadow:0 5px 0 var(--honey2),0 12px 24px rgba(221,165,49,.3)}
+.btn.ghost{background:var(--beige);color:var(--navy2);box-shadow:0 4px 0 var(--beige2)}
+.btn.small{width:62px;padding:0;font-size:28px}
+
+/* ---------- Rad ---------- */
+#wheelArea{position:absolute;left:28px;top:118px;width:1270px;height:950px;display:grid;place-items:center}
+#wheelWrap{position:relative;width:900px;height:900px}
+#wheel{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;will-change:transform;
+  filter:drop-shadow(0 24px 40px rgba(36,52,87,.25))}
+#rim{position:absolute;inset:-28px;border-radius:50%;pointer-events:none; /* goldener Kranz mit Lichtpunkten */
+  background:repeating-conic-gradient(from 3deg,#FFF6D8 0 1.8deg,transparent 1.8deg 12deg),linear-gradient(160deg,#F6D06F,#C99632);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 93.5%,#000 94%);mask:radial-gradient(circle closest-side,transparent 93.5%,#000 94%);
+  box-shadow:0 10px 30px rgba(36,52,87,.2)}
+#spinBtn{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px;border-radius:50%;z-index:3;
+  font-family:var(--font-display);font-size:40px;font-weight:900;color:var(--navy);
+  background:radial-gradient(circle at 35% 30%,#FFF1B8,var(--honey) 55%,var(--honey2));box-shadow:0 8px 0 #B5862A,0 18px 34px rgba(36,52,87,.3),inset 0 0 0 6px rgba(255,255,255,.55)}
+#spinBtn:active{transform:translateY(4px)}
+#spinBtn:disabled{filter:saturate(.6);cursor:default}
+#pointer{position:absolute;left:50%;top:-62px;width:86px;height:108px;margin-left:-43px;z-index:4;transform-origin:50% 28%;filter:drop-shadow(0 6px 8px rgba(36,52,87,.35))}
+#pointer svg{width:100%;height:100%}
+#pointer.tick{animation:tick .14s ease-out}
+@keyframes tick{40%{transform:rotate(-14deg)}}
+#empty{position:absolute;bottom:20px;font-size:28px;font-weight:800;color:var(--navy2)}
+
+/* ---------- Namensliste ---------- */
+#panel{position:absolute;right:28px;top:118px;width:560px;height:942px;padding:26px 28px;border-radius:var(--r-xl);background:var(--paper);box-shadow:var(--shadow-card);
+  display:flex;flex-direction:column;gap:14px}
+#panel h2{font-family:var(--font-display);font-size:36px;font-weight:900}
+#count{font-family:var(--font-ui);font-size:22px;color:var(--muted);font-weight:800}
+#names{flex:1;min-height:0;width:100%;padding:14px 18px;border-radius:var(--r-m);border:2px solid var(--beige2);background:#fff;resize:none;
+  font:700 26px/1.35 var(--font-ui);color:var(--navy);-webkit-user-select:text;user-select:text}
+#names:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(94,136,217,.18)}
+.row{display:flex;gap:10px}
+.row .btn:not(.small){flex:1}
+.toggle{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;cursor:pointer}
+.toggle input{display:none}
+.toggle span{width:64px;height:36px;border-radius:18px;background:var(--beige2);position:relative;transition:background .2s}
+.toggle span::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.toggle input:checked+span{background:var(--blue)}
+.toggle input:checked+span::after{transform:translateX(28px)}
+#panel h3{font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#history{display:flex;flex-wrap:wrap;gap:8px;list-style:none;min-height:44px}
+#history li{padding:6px 16px;border-radius:20px;background:var(--beige);font-size:20px;font-weight:800}
+#history li:first-child{background:var(--honey)}
+.note{font-size:16px;color:var(--muted)}
+
+/* ---------- Gewinner-Anzeige ---------- */
+.overlay{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(36,52,87,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.overlay.show{display:flex;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}}
+.rays{position:absolute;left:50%;top:50%;width:2400px;height:2400px;margin:-1200px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,241,184,.45) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%);animation:raysIn 1.2s ease-out,spin 30s linear infinite}
+@keyframes raysIn{from{opacity:0;transform:scale(.4)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.win-card{position:relative;min-width:900px;max-width:1500px;padding:44px 80px 46px;border-radius:56px;text-align:center;background:var(--paper);
+  box-shadow:0 0 0 10px rgba(242,193,78,.55),var(--shadow-pop);animation:winPop .7s cubic-bezier(.25,1.6,.45,1)}
+@keyframes winPop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.05) rotate(1deg);opacity:1}100%{transform:none}}
+.win-card small{display:inline-block;padding:6px 20px;border-radius:20px;background:var(--beige);font-size:24px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--navy2)}
+#winName{font-family:var(--font-display);font-size:170px;font-weight:900;line-height:1.1;margin:18px 0 28px;color:var(--navy);text-shadow:0 8px 0 var(--honey);
+  white-space:nowrap;animation:nameIn .9s .25s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes nameIn{0%{transform:translateY(40px) scale(.6);opacity:0;letter-spacing:.3em}100%{transform:none;opacity:1}}
+.win-foot{display:flex;justify-content:center;gap:16px}
+.win-foot .btn{height:80px;min-width:240px;font-size:26px}
+#confetti{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#confetti i{position:absolute;top:-40px;width:16px;height:26px;border-radius:5px;animation:fall var(--d) cubic-bezier(.3,.5,.6,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),1180px) rotate(var(--r)) rotateY(720deg)}}
+@media (prefers-reduced-motion:reduce){.rays{animation:none}}
