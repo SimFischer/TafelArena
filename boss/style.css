@@ -246,3 +246,13 @@ h3{font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
 .rig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .rig div{position:absolute;inset:0}
 .rig .r-all,.rig .r-core{transform-origin:50% 89%} /* Füße bleiben fix */
+/* Ebenen-Drache: keine Filter auf Eltern bewegter Ebenen – Schatten nur am Körper, Treffer-/Frosteffekt je Ebene */
+.pose.rig{filter:none}
+.rig .f-body{filter:drop-shadow(0 14px 18px rgba(36,52,87,.2))}
+#dragon.has-rig{transition:none}
+#dragon.has-rig.hit,.phase3 #dragon.has-rig.hit{animation:dhitR .5s ease-out}
+@keyframes dhitR{35%{transform:rotate(-.8deg)}100%{transform:none}}
+#dragon.has-rig.hit .rig img{animation:dflash .5s ease-out}
+@keyframes dflash{0%{filter:brightness(1.6)}100%{filter:none}}
+#dragon.has-rig.frost{filter:none}
+#dragon.has-rig.frost .rig img{filter:saturate(.5) brightness(1.15) hue-rotate(10deg)}

@@ -304,7 +304,7 @@ function loadRig() {
         `<div class="r-head" style="transform-origin:${RIG.head[1]}"><img class="f-head" src="${loaded.head}" alt="">${lay('jaw')}</div></div></div>`;
       setTimeout(addLids);
       const flat = $('#dragonBody .pose[data-pose="base"]'); if (flat) flat.dataset.pose = 'base-flat';
-      $('#dragonBody').appendChild(rig);
+      $('#dragonBody').appendChild(rig); $('#dragon').classList.add('has-rig'); // Filter nur auf Einzelebenen, nie auf dem Ebenen-Container (sonst verschwinden bewegte Ebenen, v. a. Safari/iPad)
       const ph = $('#dragonPh'); if (ph) ph.remove();
       have.base = true; setPose(curPose);
     };
