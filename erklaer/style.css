@@ -133,3 +133,46 @@ h3{font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
 #pOut{width:100%;height:150px;padding:10px 14px;border-radius:var(--r-s);border:2px solid var(--beige2);font:500 16px/1.4 Consolas,monospace;color:var(--navy);resize:none}
 .panel.lists .panel-foot{flex-wrap:wrap}
 .panel.lists .panel-foot .btn{height:64px;font-size:21px;padding:0 20px}
+
+/* =========================================================
+   Spielansicht v2: echte Tabu-Karte, Countdown-Ring, Zähler
+   ========================================================= */
+.s-play #vPlay{flex-direction:row;gap:56px;padding:30px 60px}
+.timer,#roundCount{display:none}
+.ring{position:relative;width:240px;height:240px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rbg{fill:var(--cream);stroke:var(--beige);stroke-width:16}
+.rfg{fill:none;stroke:var(--tc);stroke-width:16;stroke-linecap:round;stroke-dasharray:540.4;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.low .rfg{stroke:var(--bad)}
+.ring b{position:relative;font-family:var(--font-display);font-size:84px;font-weight:900;line-height:1}
+.ring.low b{color:var(--bad)}
+.ring small{position:relative;font-size:18px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+/* Die Karte */
+#tcard{width:760px;flex:none;border-radius:40px;background:#fff;overflow:hidden;box-shadow:0 0 0 6px var(--paper),0 0 0 9px var(--beige2),0 24px 50px rgba(36,52,87,.2);transform:rotate(-1deg)}
+#tcard.flip{animation:flip .45s cubic-bezier(.3,1.2,.5,1)}
+@keyframes flip{0%{transform:rotate(-1deg) rotateY(90deg) scale(.96)}100%{transform:rotate(-1deg)}}
+.th{padding:26px 36px 30px;text-align:center;color:var(--tt);
+  background:radial-gradient(circle at 20% 0%,rgba(255,255,255,.28),transparent 50%),var(--tc)}
+.th small,#tabu small{display:block;font-size:20px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+#term{margin-top:4px;font-size:96px;animation:none;color:inherit;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+#tabu{padding:22px 36px 30px;align-items:stretch;gap:10px}
+#tabu small{color:#B6404B;text-align:center;margin-bottom:4px}
+#tabuWords{flex-direction:column;gap:10px}
+#tabuWords span{display:flex;align-items:center;gap:16px;padding:10px 22px;border-radius:18px;background:#FFF3F3;color:#8E2330;
+  font-family:var(--font-display);font-size:46px;font-weight:900;text-decoration:none;box-shadow:none;line-height:1.1}
+#tabuWords span::before{content:"";flex:none;width:36px;height:36px;border-radius:50%;border:6px solid #E0545F;
+  background:linear-gradient(45deg,transparent 42%,#E0545F 42%,#E0545F 58%,transparent 58%)} /* Verbotsschild */
+.no-tabu #tcard .th{padding:60px 36px}
+/* Zähler + zuletzt erraten */
+.tally{width:240px;flex:none;display:flex;flex-direction:column;align-items:center}
+.tally b{font-family:var(--font-display);font-size:110px;font-weight:900;line-height:1;color:var(--ok)}
+.tally small{font-size:20px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tally.bump b{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+#recent{list-style:none;margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#recent li{padding:6px 16px;border-radius:16px;font-size:20px;font-weight:800;background:#E7F5EC;color:#1E5E3A;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recent li.no{background:var(--beige);color:var(--navy2)}
+#tcard.many #tabuWords{gap:7px}
+#tcard.many #tabuWords span{font-size:36px;padding:6px 20px}
+#tcard.many #tabuWords span::before{width:30px;height:30px;border-width:5px}
+#tcard.many .th{padding:20px 36px 22px}
+.ring #tNum{position:relative;right:auto;top:auto;line-height:1;font-size:84px} /* alte Zeitleisten-Regel aufheben */

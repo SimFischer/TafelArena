@@ -52,19 +52,22 @@ function render() {
   $('#roundLbl').textContent = S.rounds ? `Runde ${Math.min(S.rounds, Math.floor(G.played / S.teamCount) + 1)} von ${S.rounds}` : '';
   if (G.cur) {
     const [w, ...tabu] = G.cur.split('|');
-    const term = $('#term'); if (term.textContent !== w) { term.textContent = w; term.style.animation = 'none'; void term.offsetWidth; term.style.animation = ''; }
-    term.style.fontSize = Math.max(70, Math.min(150, 1500 / Math.max(6, w.length))) + 'px';
+    const term = $('#term'), card = $('#tcard');
+    if (term.textContent !== w) { term.textContent = w; card.classList.remove('flip'); void card.offsetWidth; card.classList.add('flip'); } // neue Karte dreht sich ein
+    term.style.fontSize = Math.max(54, Math.min(96, 1000 / Math.max(7, w.length))) + 'px';
     $('#tabuWords').innerHTML = tabu.map(x => `<span>${esc(x)}</span>`).join('');
+    card.classList.toggle('many', tabu.length > 3); // 4–5 Tabu-Wörter: kompaktere Zeilen
   }
-  const ok = G.log.filter(l => l.ok).length;
-  $('#roundCount').textContent = `✓ ${ok} erraten`;
+  const ok = G.log.filter(l => l.ok).length, okEl = $('#okNum');
+  if (okEl.textContent !== String(ok)) { okEl.textContent = ok; const t = $('.tally'); t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump'); }
+  $('#recent').innerHTML = G.log.slice(-4).reverse().map(l => `<li class="${l.ok ? '' : 'no'}">${l.ok ? '✓' : '↷'} ${esc(l.w)}</li>`).join('');
   $('#teams').innerHTML = S.teams.slice(0, S.teamCount).map((t, i) =>
     `<div class="team${i === G.turn ? ' active' : ''}" style="--c:${t.color};--t:${textOn(t.color)};--rgb:${hexRgb(t.color).join(',')}"><div class="ic">${i + 1}</div><div class="tn">${esc(t.name)}</div><div class="ts">${G.scores[i]}</div></div>`).join('');
 }
 function drawTimer() {
-  $('#tBar').style.width = (tLeft / S.time * 100) + '%';
-  $('#tNum').textContent = Math.ceil(tLeft) + ' s';
-  $('.timer').classList.toggle('low', tLeft <= 10);
+  $('#ringFg').style.strokeDashoffset = 540.4 * (1 - tLeft / S.time); // Ring läuft leer
+  $('#tNum').textContent = Math.ceil(tLeft);
+  $('.ring').classList.toggle('low', tLeft <= 10);
 }
 
 /* ---------- Ablauf ---------- */

@@ -6,7 +6,7 @@
 <title>TafelArena – Erklär-Duell</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M12 18h60a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H40L22 84V68h-10A10 10 0 0 1 2 58V28a10 10 0 0 1 10-10z' fill='%2346C2B5'/%3E%3Ctext x='42' y='58' font-size='38' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../brand.css">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="stage">
@@ -37,10 +37,18 @@
     </section>
     <!-- Spiel: Begriff + Tabu-Wörter -->
     <section id="vPlay" class="view">
-      <div class="timer"><i id="tBar"></i><span id="tNum"></span></div>
-      <div id="term"></div>
-      <div id="tabu"><small>Nicht sagen:</small><div id="tabuWords"></div></div>
-      <div id="roundCount"></div>
+      <!-- Countdown-Ring -->
+      <div class="ring">
+        <svg viewBox="0 0 200 200"><circle class="rbg" cx="100" cy="100" r="86"/><circle id="ringFg" class="rfg" cx="100" cy="100" r="86"/></svg>
+        <b id="tNum"></b><small>Sekunden</small>
+      </div>
+      <!-- Tabu-Karte -->
+      <div id="tcard">
+        <div class="th"><small>Erkläre</small><div id="term"></div></div>
+        <div id="tabu"><small>Nicht sagen</small><div id="tabuWords"></div></div>
+      </div>
+      <!-- Rundenzähler -->
+      <div class="tally"><b id="okNum">0</b><small>erraten</small><ul id="recent"></ul></div>
     </section>
     <!-- Rundenende -->
     <section id="vEnd" class="view">
@@ -116,6 +124,6 @@
   <div id="confetti"></div>
 </div>
 <script src="words.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
