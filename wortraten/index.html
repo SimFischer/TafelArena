@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TafelArena – Wortraten</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 10 90 44H10z' fill='%23F46A8A'/%3E%3Crect x='20' y='44' width='60' height='46' fill='%23FFFDF8' stroke='%23243457' stroke-width='5'/%3E%3Crect x='42' y='62' width='16' height='28' fill='%235E88D9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <a id="homeBtn" class="tool" href="../"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Spielauswahl</a>
+    <h1>Wortraten</h1>
+    <div class="tools">
+      <button id="newBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Neues Wort</button>
+      <button id="ownBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Eigenes Wort</button>
+      <button id="setBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Einstellungen</button>
+      <button id="fsBtn" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
+    </div>
+  </header>
+
+  <!-- Motiv: wächst/verändert sich mit jedem Fehlversuch -->
+  <section id="motif">
+    <svg id="house" viewBox="0 0 600 520" aria-hidden="true">
+      <g class="p"><path d="M20 470 Q300 430 580 470 V520 H20z" fill="#8FCB82"/></g>
+      <g class="p"><rect x="140" y="440" width="320" height="26" rx="6" fill="#C9B89A"/></g>
+      <g class="p"><rect x="160" y="280" width="140" height="162" fill="#FFF1D6" stroke="#243457" stroke-width="6"/></g>
+      <g class="p"><rect x="300" y="280" width="140" height="162" fill="#FFE6C2" stroke="#243457" stroke-width="6"/></g>
+      <g class="p"><path d="M130 290 300 150 470 290z" fill="#F46A8A" stroke="#243457" stroke-width="6" stroke-linejoin="round"/></g>
+      <g class="p"><rect x="268" y="350" width="64" height="92" rx="8" fill="#5E88D9" stroke="#243457" stroke-width="5"/><circle cx="318" cy="398" r="5" fill="#F2C14E"/></g>
+      <g class="p"><rect x="188" y="310" width="66" height="56" rx="6" fill="#AFCBFF" stroke="#243457" stroke-width="5"/><path d="M221 310v56M188 338h66" stroke="#243457" stroke-width="4"/>
+        <rect x="346" y="310" width="66" height="56" rx="6" fill="#AFCBFF" stroke="#243457" stroke-width="5"/><path d="M379 310v56M346 338h66" stroke="#243457" stroke-width="4"/></g>
+      <g class="p"><rect x="380" y="170" width="40" height="80" fill="#C9A27A" stroke="#243457" stroke-width="5"/></g>
+      <g class="p smoke"><circle cx="400" cy="140" r="16" fill="#E9E4DA"/><circle cx="418" cy="110" r="20" fill="#EFEAE2"/><circle cx="440" cy="76" r="24" fill="#F4F0E9"/></g>
+      <g class="p"><circle cx="90" cy="90" r="44" fill="#F2C14E"/><g stroke="#F2C14E" stroke-width="7" stroke-linecap="round"><path d="M90 22v-14M90 172v-14M22 90h-14M172 90h-14M42 42l-10-10M148 148l-10-10M138 42l10-10M42 138l-10 10"/></g></g>
+    </svg>
+    <div id="balloons"></div>
+    <div id="left">
+      <b id="leftNum"></b><span id="leftTxt"></span>
+      <div id="pips"></div>
+    </div>
+  </section>
+
+  <section id="board">
+    <span id="hint" class="pill"></span>
+    <div id="word"></div>
+    <div id="wrong"><small>Nicht im Wort</small><div id="wrongList"></div></div>
+    <div id="result"></div>
+  </section>
+
+  <footer id="keys"></footer>
+
+  <div id="ownOv" class="overlay">
+    <div class="panel small">
+      <h2>Eigenes Wort</h2>
+      <p class="set-note">Wird verdeckt eingegeben – die Klasse sieht nur Punkte.</p>
+      <input id="ownWord" type="password" autocomplete="off" placeholder="Wort oder kurzer Satz">
+      <input id="ownHint" type="text" placeholder="Hinweis (optional), z. B. Biologie">
+      <label class="show-pw"><input id="showPw" type="checkbox"> Eingabe anzeigen</label>
+      <div class="panel-foot"><button class="btn ghost" type="button" data-close>Abbrechen</button><button id="ownGo" class="btn gold" type="button">Los geht's</button></div>
+    </div>
+  </div>
+  <div id="setOv" class="overlay">
+    <div class="panel">
+      <h2>Einstellungen</h2>
+      <div id="setBody"></div>
+      <div class="panel-foot"><button class="btn ghost" type="button" data-close>Abbrechen</button><button id="setApply" class="btn gold" type="button">Übernehmen</button></div>
+    </div>
+  </div>
+  <div id="confetti"></div>
+</div>
+<script src="../erklaer/words.js?v=1"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

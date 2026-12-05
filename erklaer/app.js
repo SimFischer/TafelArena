@@ -8,10 +8,22 @@ const SW = ['#5E88D9', '#F46A8A', '#46C2B5', '#F2C14E', '#7B61FF', '#F59A3D', '#
 const DEF = {
   teams: [{ name: 'Team Blau', color: '#5E88D9' }, { name: 'Team Rosa', color: '#F46A8A' }, { name: 'Team Türkis', color: '#46C2B5' }, { name: 'Team Gold', color: '#F2C14E' }],
   teamCount: 2, time: 60, rounds: 3, showTabu: true, tabuMinus: false, skipMinus: false,
-  cats: Object.keys(WORDS).filter(k => !k.includes('ab Kl.')), own: '', useOwn: false
+  cats: Object.keys(WORDS).filter(k => !k.includes('ab Kl.')), lists: []  // lists: eigene Begriffslisten [{ name, words: ['Begriff|Tabu|…'] }]
 };
 const KEY = 'tafelarena-erklaer';
 let S = Object.assign(clone(DEF), JSON.parse(localStorage.getItem(KEY) || '{}'));
+if (S.own && S.own.trim() && !S.lists.length) { S.lists = [{ name: 'Eigene Begriffe', words: parseLines(S.own) }]; if (S.useOwn) S.cats.push('Eigene Begriffe'); }
+delete S.own; delete S.useOwn;
+// Eine Zeile pro Begriff: „Begriff: Tabu, Tabu“ oder „Begriff; Tabu; Tabu“ (auch aus Excel kopiert, Tabulator) – max. 5 Tabu-Wörter
+function parseLines(text) {
+  return text.split(/\r?\n/).map(l => {
+    l = l.trim(); if (!l) return null;
+    const parts = l.includes(':') ? [l.slice(0, l.indexOf(':')), ...l.slice(l.indexOf(':') + 1).split(',')] : l.split(/[;\t]/);
+    const p = parts.map(x => x.trim().replace(/^"|"$/g, '')).filter(Boolean);
+    return p.length ? p.slice(0, 6).join('|') : null;
+  }).filter(Boolean);
+}
+const toLines = words => words.map(w => { const [t, ...x] = w.split('|'); return x.length ? `${t}: ${x.join(', ')}` : t; }).join('\n');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 const NEW = () => ({ scores: [0, 0, 0, 0], turn: 0, played: 0, used: [], log: [], cur: null, state: 'ready' });
 let G = NEW(), H = [], D = null, tLeft = 0, tick = null, paused = false, SC = 1;
@@ -21,12 +33,8 @@ const textOn = h => { const [r, g, b] = hexRgb(h); return (.299 * r + .587 * g +
 function fit() { SC = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${SC})`; }
 
 /* ---------- Begriffe ---------- */
-function pool() {
-  const list = S.cats.flatMap(c => WORDS[c] || []);
-  if (S.useOwn) S.own.split('\n').forEach(l => { // Format: Begriff: Tabu, Tabu, Tabu
-    const [w, t] = l.split(':'); if (w && w.trim()) list.push([w.trim(), ...(t || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4)].join('|'));
-  });
-  return list;
+function pool() { // eingebaute Kategorien + ausgewählte eigene Listen
+  return S.cats.flatMap(c => WORDS[c] || (S.lists.find(l => l.name === c) || {}).words || []);
 }
 function nextWord() {
   let p = pool().filter(w => !G.used.includes(w));
@@ -125,10 +133,10 @@ function renderSettings() {
       <div class="set-row"><h3>Runden je Team</h3>${seg('rounds', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [0, 'offen']])}</div>
       <div class="set-row"><h3>Tabu-Wörter anzeigen</h3>${seg('showTabu', [[true, 'An'], [false, 'Aus']])}</div>
       <div class="set-row"><h3>Minuspunkt bei</h3>${seg('tabuMinus', [[false, 'Tabu: 0'], [true, 'Tabu: −1']])}<div style="height:8px"></div>${seg('skipMinus', [[false, 'Überspringen: 0'], [true, 'Überspringen: −1']])}</div>
-      <div class="set-row full"><h3>Kategorien</h3><div class="seg">${Object.keys(WORDS).map(c => `<button type="button" class="${D.cats.includes(c) ? 'sel' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
-      <div class="set-row full"><h3>Eigene Begriffe</h3>${seg('useOwn', [[false, 'Nicht verwenden'], [true, 'Mitverwenden']])}
-        <textarea id="ownWords" spellcheck="false" placeholder="Eine Zeile pro Begriff, z. B.&#10;Photosynthese: Pflanze, Licht, Sauerstoff">${esc(D.own)}</textarea>
-        <p class="set-note">Format: <b>Begriff: Tabu-Wort, Tabu-Wort, Tabu-Wort</b> – die Tabu-Wörter sind optional.</p></div>
+      <div class="set-row full"><h3>Eingebaute Kategorien</h3><div class="seg">${Object.keys(WORDS).map(c => `<button type="button" class="${D.cats.includes(c) ? 'sel' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+      <div class="set-row full"><h3>Eigene Listen (aus dem Unterricht)</h3><div class="seg">${D.lists.map(l => `<button type="button" class="${D.cats.includes(l.name) ? 'sel' : ''}" data-cat="${esc(l.name)}">★ ${esc(l.name)} <small>(${l.words.length})</small></button>`).join('')}
+        <button type="button" class="manage" data-manage>✎ Eigene Listen verwalten …</button></div>
+        <p class="set-note">Eigene Listen anlegen, aus Excel importieren oder per KI-Prompt erstellen lassen – bis zu 5 Tabu-Wörter je Begriff.</p></div>
     </div>`;
 }
 $('#setBody').addEventListener('click', e => {
@@ -136,10 +144,100 @@ $('#setBody').addEventListener('click', e => {
   if (d.k) D[d.k] = JSON.parse(d.v);
   else if (d.tc) D.teams[d.tc].color = d.c;
   else if (d.cat) D.cats = D.cats.includes(d.cat) ? D.cats.filter(c => c !== d.cat) : D.cats.concat(d.cat);
+  else if ('manage' in d) return openLists();
   else return;
-  D.own = $('#ownWords').value; renderSettings();
+  renderSettings();
 });
-$('#setBody').addEventListener('input', e => { const d = e.target.dataset; if (d.tname) D.teams[d.tname].name = e.target.value; if (e.target.id === 'ownWords') D.own = e.target.value; });
+$('#setBody').addEventListener('input', e => { const d = e.target.dataset; if (d.tname) D.teams[d.tname].name = e.target.value; });
+
+/* ---------- Eigene Listen: bearbeiten, Excel (CSV) importieren/exportieren, KI-Prompt ---------- */
+let cur = 0;
+function openLists() { if (!D.lists.length) D.lists.push({ name: 'Neue Liste', words: [] }); cur = Math.min(cur, D.lists.length - 1); renderLists(); $('#listOv').classList.add('show'); }
+function renderLists(msg) {
+  const l = D.lists[cur];
+  $('#listNav').innerHTML = D.lists.map((x, i) => `<button type="button" class="${i === cur ? 'sel' : ''}" data-li="${i}">★ ${esc(x.name)}<small>${x.words.length} Begriffe</small></button>`).join('') + '<button type="button" class="add" data-new>+ Neue Liste</button>';
+  $('#listName').value = l ? l.name : ''; $('#listText').value = l ? toLines(l.words) : '';
+  $('#listMsg').innerHTML = msg || '';
+}
+function commitList() { // Editor → aktuelle Liste (Name eindeutig halten, Auswahl in den Kategorien mitführen)
+  const l = D.lists[cur]; if (!l) return;
+  const old = l.name; let name = $('#listName').value.trim() || 'Ohne Namen';
+  if (D.lists.some((x, i) => i !== cur && x.name === name) || WORDS[name]) name += ' (2)';
+  l.name = name; l.words = parseLines($('#listText').value);
+  D.cats = D.cats.map(c => c === old ? name : c);
+}
+const csvCell = v => /[;"\n\r]/.test(v = String(v == null ? '' : v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+function saveFile(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function exportCsv(lists, file) {
+  const rows = [['Liste', 'Begriff', 'Tabu 1', 'Tabu 2', 'Tabu 3', 'Tabu 4', 'Tabu 5']];
+  lists.forEach(l => l.words.forEach(w => rows.push([l.name, ...w.split('|')])));
+  saveFile(file, '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n'));
+}
+function parseCsv(t) { // Semikolon/Komma/Tab, Anführungszeichen wie in Excel
+  t = t.replace(/^﻿/, '');
+  const first = t.split(/\r?\n/).find(l => l.trim()) || '', sep = ['\t', ';', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+function importCsv(text) {
+  const rows = parseCsv(text); if (!rows.length) return renderLists('<span class="err">Die Datei ist leer.</span>');
+  const head = rows[0].map(c => c.toLowerCase()), hasList = head[0] === 'liste';
+  const body = /begriff|liste/.test(head.join(' ')) ? rows.slice(1) : rows;
+  let n = 0, made = new Set();
+  body.forEach(r => {
+    const [ln, ...rest] = hasList ? r : ['Import', ...r];
+    const parts = rest.filter(Boolean); if (!parts.length) return;
+    let l = D.lists.find(x => x.name === (ln || 'Import')); if (!l) { l = { name: ln || 'Import', words: [] }; D.lists.push(l); }
+    const w = parts.slice(0, 6).join('|'); if (!l.words.includes(w)) { l.words.push(w); n++; } made.add(l.name);
+  });
+  made.forEach(m => { if (!D.cats.includes(m)) D.cats.push(m); });
+  cur = D.lists.findIndex(x => made.has(x.name)); if (cur < 0) cur = 0;
+  renderLists(n ? `<span class="ok">${n} Begriffe importiert (${[...made].join(', ')}) und für das Spiel ausgewählt.</span>` : '<span class="err">Keine Begriffe gefunden. Spalten: Liste; Begriff; Tabu 1 …</span>');
+}
+function buildPrompt() {
+  const v = id => $('#' + id).value.trim();
+  const n = v('pN') || '20', t = v('pT') || '4';
+  return `Erstelle Begriffe für das Unterrichtsspiel „Erklär-Duell“ (wie Tabu): Ein Kind rät, das Team erklärt den Begriff, ohne die Tabu-Wörter zu verwenden.
+
+Fach: ${v('pF') || '[Fach]'}
+Klassenstufe: ${v('pK') || '[Klassenstufe]'}
+Unterrichtsthema: ${v('pThema') || '[Thema]'}
+${v('pX') ? 'Zusätzliche Vorgaben: ' + v('pX') + '\n' : ''}
+Anforderungen:
+- Genau ${n} Fachbegriffe zum Thema, fachlich korrekt und altersgerecht, von leicht bis anspruchsvoll gemischt.
+- Zu jedem Begriff genau ${t} Tabu-Wörter: die naheliegendsten Wörter, mit denen man den Begriff sonst erklären würde (keine Wortteile des Begriffs selbst).
+- Keine doppelten Begriffe.
+
+Ausgabe: ausschließlich eine Tabelle im CSV-Format mit Semikolon als Trennzeichen, ohne Einleitung und ohne Erklärungen, mit genau dieser Kopfzeile:
+Liste;Begriff;${Array.from({ length: +t }, (_, i) => 'Tabu ' + (i + 1)).join(';')}
+In der Spalte „Liste“ steht bei jeder Zeile derselbe kurze Listenname (das Thema).`;
+}
+$('#listOv').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.li) { commitList(); cur = +d.li; renderLists(); }
+  else if ('new' in d) { commitList(); D.lists.push({ name: 'Neue Liste ' + (D.lists.length + 1), words: [] }); cur = D.lists.length - 1; renderLists(); $('#listName').select(); }
+  else if (d.act === 'del') { if (!confirm(`Liste „${D.lists[cur].name}“ löschen?`)) return; D.cats = D.cats.filter(c => c !== D.lists[cur].name); D.lists.splice(cur, 1); cur = 0; if (!D.lists.length) D.lists.push({ name: 'Neue Liste', words: [] }); renderLists(); }
+  else if (d.act === 'exp') { commitList(); exportCsv([D.lists[cur]], D.lists[cur].name.replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.csv'); }
+  else if (d.act === 'tpl') exportCsv([{ name: 'Mein Thema', words: ['Photosynthese|Pflanze|Licht|Sauerstoff|grün', 'Zellkern|Zelle|DNA|Mitte|Erbgut', '||||'] }], 'Erklär-Duell-Vorlage.csv');
+  else if (d.act === 'file') $('#listFile').click();
+  else if (d.act === 'prompt') { $('#promptBox').classList.toggle('show'); $('#pOut').value = buildPrompt(); }
+  else if (d.act === 'copy') { const o = $('#pOut'); o.select(); (navigator.clipboard ? navigator.clipboard.writeText(o.value) : Promise.reject()).catch(() => document.execCommand('copy')); b.textContent = '✓ Kopiert'; setTimeout(() => b.textContent = 'Prompt kopieren', 1500); }
+  else if (d.act === 'done') { commitList(); D.lists = D.lists.filter(l => l.words.length || D.lists.length === 1); $('#listOv').classList.remove('show'); renderSettings(); }
+});
+$('#listOv').addEventListener('input', e => { if (e.target.closest('#promptBox')) $('#pOut').value = buildPrompt(); });
+$('#listFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  if (/\.xlsx?$/i.test(f.name)) return renderLists('<span class="err">Bitte die Tabelle in Excel über „Speichern unter“ als „CSV UTF-8“ speichern und diese Datei wählen.</span>');
+  commitList(); const r = new FileReader(); r.onload = () => importCsv(String(r.result)); r.readAsText(f, 'utf-8');
+});
 $('#setBtn').addEventListener('click', () => { D = clone(S); renderSettings(); $('#setOv').classList.add('show'); });
 $('#setApply').addEventListener('click', () => { D.teams.forEach((t, i) => t.name = t.name.trim() || 'Team ' + (i + 1)); S = D; save(); newGame(); });
 

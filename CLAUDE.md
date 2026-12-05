@@ -30,3 +30,5 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
 - `boss/` = Bosskampf (kooperativ; Drache mit Posen + Ebenen-Rig; Kampfsystem: Runden, Angriffsenergie, Verteidigungsrunde, Klassenschutz, Bonuszauber, Schwierigkeit Entspannt/Abenteuer/Herausforderung). Fantasy-UI in `boss/fantasy.css`. Grafiken: `boss/assets/LIESMICH.txt`, Effekte: `boss/assets/fx/LIESMICH.txt`.
 - `erklaer/` = Erklär-Duell (Hot-Seat-Variante von Tabu; Begriffe in `erklaer/words.js`, eigene Begriffe in den Einstellungen).
 - `rad/` = Glücksrad (Namen lokal gespeichert; Auswahl über crypto.getRandomValues, Rad dreht exakt auf das gezogene Feld).
+- `wortraten/` = Wortraten (Galgenmännchen ohne Galgen; Motive Haus/Luftballons; Wörter aus `erklaer/words.js` + eigene Listen des Erklär-Duells).
+- Erklär-Duell: eigene Listen (S.lists) mit Excel-CSV-Import/-Export, Vorlage und KI-Prompt; bis 5 Tabu-Wörter.

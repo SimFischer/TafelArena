@@ -6,7 +6,7 @@
 <title>TafelArena – Erklär-Duell</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M12 18h60a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H40L22 84V68h-10A10 10 0 0 1 2 58V28a10 10 0 0 1 10-10z' fill='%2346C2B5'/%3E%3Ctext x='42' y='58' font-size='38' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../brand.css">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="stage">
@@ -69,6 +69,40 @@
       </div>
     </div>
   </div>
+  <!-- Eigene Begriffslisten -->
+  <div id="listOv" class="overlay">
+    <div class="panel lists">
+      <h2>Eigene Begriffslisten</h2>
+      <div class="list-grid">
+        <nav id="listNav"></nav>
+        <div class="list-edit">
+          <input id="listName" type="text" maxlength="40" placeholder="Name der Liste, z. B. Reformation">
+          <textarea id="listText" spellcheck="false" placeholder="Eine Zeile pro Begriff:&#10;Ablass: Sünden, kaufen, Kirche, Geld&#10;Thesen: Luther, Wittenberg, Tür, 95"></textarea>
+          <p class="set-note">Je Zeile: <b>Begriff: Tabu, Tabu, Tabu</b> (bis zu 5 Tabu-Wörter). Zeilen aus Excel können direkt hineinkopiert werden.</p>
+          <div id="listMsg"></div>
+        </div>
+      </div>
+      <div id="promptBox">
+        <div class="p-in">
+          <input id="pF" type="text" placeholder="Fach, z. B. Religion"><input id="pK" type="text" placeholder="Klasse, z. B. 8">
+          <input id="pThema" type="text" placeholder="Thema, z. B. Reformation"><input id="pN" type="text" placeholder="Anzahl (20)"><input id="pT" type="text" placeholder="Tabu-Wörter (4)">
+          <input id="pX" type="text" placeholder="Zusätzliche Vorgaben (optional)">
+        </div>
+        <textarea id="pOut" readonly></textarea>
+        <p class="set-note">Die Antwort der KI als .csv speichern und importieren – oder die Zeilen direkt in das Textfeld oben kopieren.</p>
+      </div>
+      <div class="panel-foot">
+        <button class="btn ghost" type="button" data-act="del">Liste löschen</button>
+        <button class="btn ghost" type="button" data-act="tpl">Excel-Vorlage</button>
+        <button class="btn ghost" type="button" data-act="file">Excel/CSV importieren</button>
+        <button class="btn ghost" type="button" data-act="exp">Als Excel exportieren</button>
+        <button class="btn ghost" type="button" data-act="prompt">KI-Prompt</button>
+        <button class="btn gold" type="button" data-act="done">Fertig</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="listFile" accept=".csv,.txt,.tsv,.xlsx,.xls" hidden>
+
   <div id="pauseOv" class="overlay"><div class="end-box"><div class="end-title">Pause</div><div class="panel-foot"><button id="resumeBtn" class="btn gold" type="button">Weiter</button></div></div></div>
   <div id="overOv" class="overlay">
     <div class="end-box">
@@ -82,6 +116,6 @@
   <div id="confetti"></div>
 </div>
 <script src="words.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
