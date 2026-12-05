@@ -36,12 +36,12 @@ const letters = () => [...new Set([...G.word].filter(isL).map(up))];
 /* ---------- Anzeige ---------- */
 function render(fresh) {
   const err = G.wrong.length, left = S.max - err, over = G.state !== 'play';
-  stage.className = (S.motif === 'balloons' ? 'm-balloons' : '') + (over ? ' over' : '') + (left <= 2 && !over ? ' low' : '');
+  stage.className = (S.motif === 'balloons' ? 'm-balloons' : '') + (houseArt ? ' img' : '') + (over ? ' over' : '') + (left <= 2 && !over ? ' low' : '');
   $('#hint').textContent = S.hint && G.hint ? 'Hinweis: ' + G.hint : '';
   // Wort: Wörter bleiben zusammen, Kachelgröße passt sich der Länge an
   const words = G.word.split(/\s+/), longest = Math.max(...words.map(w => w.length)), total = G.word.length;
-  const w = Math.max(40, Math.min(84, 1000 / (Math.max(longest, total / 2.2) * 1.28)));
-  $('#word').style.cssText = `--w:${w}px;--fs:${w * .9}px;--gap:${w * .28}px`; // deutliche Lücken: Buchstabenzahl gut erkennbar
+  const w = Math.max(50, Math.min(112, 1150 / (Math.max(longest, total / 2.2) * 1.2))); // großes, gut lesbares Wort
+  $('#word').style.cssText = `--w:${w}px;--fs:${w * .9}px;--gap:${w * .2}px`; // deutliche Lücken: Buchstabenzahl gut erkennbar
   $('#word').innerHTML = words.map(wd => `<div class="wd">${[...wd].map(c => {
     if (!isL(c)) return `<span class="t sym">${esc(c)}</span>`;
     const show = G.hit.has(up(c)) || over, cls = G.hit.has(up(c)) ? (fresh === up(c) ? ' hit' : '') : over ? ' miss' : '';
@@ -54,7 +54,7 @@ function render(fresh) {
   $('#leftTxt').textContent = left === 1 ? 'Fehlversuch übrig' : 'Fehlversuche übrig';
   $('#pips').innerHTML = Array.from({ length: S.max }, (_, i) => `<i${i < err ? ' class="used"' : ''}></i>`).join('');
   // Haus: Bauteile gleichmäßig auf die erlaubten Fehler verteilt – beim letzten Fehler ist es fertig
-  const parts = $$('#house .p'), show = err ? Math.ceil(err * parts.length / S.max) : 0;
+  const parts = stage.classList.contains('img') ? $$('#houseImg img') : $$('#house .p'), show = err ? Math.ceil(err * parts.length / S.max) : 0;
   parts.forEach((p, i) => p.classList.toggle('on', i < show));
   $$('#balloons .bl').forEach((b, i) => { if (i >= left && !b.classList.contains('pop')) b.classList.add('pop'); if (i < left) b.classList.remove('pop'); });
   $('#balloons .gift')?.classList.toggle('landed', left <= 0);
@@ -133,4 +133,10 @@ addEventListener('keydown', e => { // echte Tastatur: Buchstaben raten
   else if (e.key === 'Enter' && G && G.state !== 'play') newWord();
 });
 addEventListener('resize', fit);
+// Gemalte Haus-Ebenen (optional): assets/haus-01.png … haus-10.png, deckungsgleich – sonst die gezeichnete Variante
+let houseArt = false;
+(function loadHouse() {
+  const n = 10, srcs = Array.from({ length: n }, (_, i) => `assets/haus-${String(i + 1).padStart(2, '0')}.png`); let ok = 0;
+  srcs.forEach(s => { const im = new Image(); im.onload = () => { if (++ok === n) { $('#houseImg').innerHTML = srcs.map(x => `<img src="${x}" alt="">`).join(''); houseArt = true; if (G) render(); } }; im.src = s; });
+})();
 fit(); newWord();

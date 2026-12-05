@@ -1,0 +1,5 @@
+Gemalte Haus-Illustration für Wortraten (optional – fehlt sie, erscheint das gezeichnete Haus)
+haus-01.png … haus-10.png   je 1200 x 1040 px, PNG mit transparentem Hintergrund
+Alle zehn Ebenen deckungsgleich auf derselben Leinwand; übereinandergelegt ergeben sie das fertige Bild.
+Reihenfolge = Aufbaureihenfolge (pro Fehlversuch erscheinen eine oder mehrere Ebenen):
+01 Wiese/Boden · 02 Fundament · 03 linke Wand · 04 rechte Wand · 05 Dach · 06 Tür · 07 Fenster · 08 Schornstein · 09 Rauch · 10 Sonne & Garten
