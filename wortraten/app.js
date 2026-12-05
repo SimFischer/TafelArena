@@ -121,10 +121,15 @@ $('#setBody').addEventListener('click', e => {
 });
 
 /* ---------- Puzzle-Bilder: Sammlung + eigene Uploads ---------- */
-// Motiv-Sammlung: Dateien in assets/motive/ hier eintragen. Bis die Serie da ist, dienen vorhandene Grafiken als Platzhalter.
+// Motiv-Sammlung (assets/motiv-NN.webp)
 const MOTIVES = [
-  { file: '../boss/assets/arena.jpg', name: 'Waldarena' },
-  { file: '../boss/assets/boss-cover.webp', name: 'Drache' }
+  { file: 'assets/motiv-01.webp', name: 'Baumhaus' },
+  { file: 'assets/motiv-02.webp', name: 'Leuchtturm' },
+  { file: 'assets/motiv-03.webp', name: 'Märchenschloss' },
+  { file: 'assets/motiv-04.webp', name: 'Rakete' },
+  { file: 'assets/motiv-05.webp', name: 'Korallenriff' },
+  { file: 'assets/motiv-06.webp', name: 'Piratenschiff' },
+  { file: 'assets/motiv-07.webp', name: 'Hütte am See' }
 ];
 const PICKEY = 'tafelarena-wortraten-bilder';
 const ownPics = () => { try { return JSON.parse(localStorage.getItem(PICKEY) || '[]'); } catch (e) { return []; } };
