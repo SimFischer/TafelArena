@@ -36,7 +36,9 @@ let lastKey = null;
 const DEF = {
   teams: [{ name: 'Team Blau', color: '#5E88D9' }, { name: 'Team Rosa', color: '#F46A8A' }, { name: 'Team Türkis', color: '#46C2B5' }, { name: 'Team Gold', color: '#F2C14E' }],
   teamCount: 2, cats: 5, qpc: 5, timer: 0, penalty: false,
-  mode: 'team', release: true, pool: VALUES.map(v => v.k), noRepeat: true, numMin: 1, numMax: 30
+  mode: 'team', release: true, pool: VALUES.map(v => v.k), noRepeat: true, numMin: 1, numMax: 30,
+  // Bonusrunde & Stechen
+  bonusOn: true, bonusN: 3, bonusPts: 300, bonusTime: 30, bonusType: 'mix', bonusOrder: 'random', bonusMulti: true, tieOn: true
 };
 const qs5 = (a) => a.map(([question, answer], i) => ({ points: (i + 1) * 100, question, answer }));
 const SAMPLE = {
@@ -269,6 +271,49 @@ const BUILTIN = [
       ['Was bedeutet das Fremdwort „ambivalent“?', 'Zwiespältig, widersprüchlich (gleichzeitig positive und negative Gefühle/Seiten)']]]
   ])
 ];
+/* Bonusfragen der fertigen Quizze (gehören zum jeweiligen Quiz, keine Wiederholung der regulären Fragen) */
+const KQ = (question, answer) => ({ type: 'knowledge', question, answer });
+const EQ = (question, answer, unit) => ({ type: 'estimate', question, answer, unit });
+[
+  [KQ('Welches Säugetier kann als einziges aktiv fliegen?', 'Die Fledermaus'),
+   KQ('Welche Farbe hat das Blut eines Tintenfischs?', 'Blau'),
+   KQ('Welches Säugetier legt Eier? (Ein Beispiel genügt.)', 'Das Schnabeltier (oder der Ameisenigel)'),
+   EQ('Wie viele Knochen hat ein erwachsener Mensch?', 206, 'Knochen'),
+   EQ('Wie hoch ist die Zugspitze, der höchste Berg Deutschlands?', 2962, 'Meter'),
+   EQ('Wie viele Zähne hat ein erwachsener Mensch einschließlich der Weisheitszähne?', 32, 'Zähne')],
+  [KQ('Welches Tier hat Fingerabdrücke, die denen des Menschen zum Verwechseln ähnlich sind?', 'Der Koala'),
+   KQ('Welcher Planet dreht sich andersherum um die eigene Achse als die Erde?', 'Die Venus'),
+   KQ('Wie nennt man ein Wort, das man vorwärts und rückwärts gleich lesen kann, z. B. „Otto“?', 'Palindrom'),
+   EQ('Wie viele Herzen hat ein Oktopus?', 3, 'Herzen'),
+   EQ('Wie viele Staaten grenzen an Deutschland?', 9, 'Staaten'),
+   EQ('Wie hoch ist der Eiffelturm in Paris mit Antennen (Stand 2022)?', 330, 'Meter')],
+  [KQ('Welches Metall ist bei Zimmertemperatur flüssig?', 'Quecksilber'),
+   KQ('Wer erfand um 1450 in Mainz den Buchdruck mit beweglichen Metalllettern?', 'Johannes Gutenberg'),
+   KQ('Wie nennt man die Angst vor Spinnen?', 'Arachnophobie'),
+   EQ('In welchem Jahr fiel die Berliner Mauer?', 1989, ''),
+   EQ('Wie viele Beine hat ein Hummer?', 10, 'Beine'),
+   EQ('Wie viele Kilometer legt Licht im Vakuum in einer Sekunde zurück (gerundet)?', 299792, 'km')],
+  [KQ('Welcher Planet ist der heißeste unseres Sonnensystems?', 'Die Venus (nicht Merkur – ihre dichte Atmosphäre hält die Hitze)'),
+   KQ('Welches Land hat – mit seinen Überseegebieten – die meisten Zeitzonen der Welt?', 'Frankreich'),
+   KQ('Welches Gas macht den größten Teil der Luft aus?', 'Stickstoff (etwa 78 %)'),
+   EQ('Wie weit ist der Mond im Durchschnitt von der Erde entfernt?', 384400, 'km'),
+   EQ('In welchem Jahr landeten zum ersten Mal Menschen auf dem Mond?', 1969, ''),
+   EQ('Wie viele Saiten hat eine klassische Konzertharfe (Pedalharfe)?', 47, 'Saiten')],
+  [KQ('Welcher deutsche Physiker entdeckte 1895 die nach ihm benannten Strahlen?', 'Wilhelm Conrad Röntgen'),
+   KQ('Wie heißt die Hauptstadt Australiens?', 'Canberra'),
+   KQ('Welches Organ bildet das Hormon Insulin?', 'Die Bauchspeicheldrüse'),
+   EQ('Wie viele Milliarden Menschen lebten 2024 ungefähr auf der Erde?', 8.2, 'Milliarden'),
+   EQ('In welchem Jahr veröffentlichte Martin Luther seine 95 Thesen?', 1517, ''),
+   EQ('Wie hoch ist der Mount Everest (Vermessung von 2020)?', 8849, 'Meter')]
+].forEach((b, i) => { BUILTIN[i].bonusQuestions = b; });
+SAMPLE.bonusQuestions = [
+  KQ('Wie heißt der kleinste Staat der Welt?', 'Vatikanstadt'),
+  KQ('Welcher Vogel kann sogar rückwärts fliegen?', 'Der Kolibri'),
+  KQ('Welcher ist der größte Kontinent der Erde?', 'Asien'),
+  EQ('Wie viele Tasten hat ein klassisches Klavier?', 88, 'Tasten'),
+  EQ('Wie breit ist ein Fußballtor (Innenmaß)?', 7.32, 'Meter'),
+  EQ('Wie lang ist der Äquator ungefähr?', 40075, 'km')
+];
 
 /* ---------- Speicher ---------- */
 const KEY = { set: 'tafelarena-jeopardy-settings', game: 'tafelarena-jeopardy-game', quiz: 'tafelarena-jeopardy-quiz', lib: 'tafelarena-jeopardy-sammlungen' };
@@ -276,14 +321,15 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Lokales Speichern nicht möglich'); } }
 };
-const NEWGAME = () => ({ scores: [0, 0, 0, 0], played: {}, used: [], card: null, nused: [], num: null });
+// bonusUsed: bereits gestellte Bonusfragen (Index) dieser Partie · tb: Ergebnis des Stechens
+const NEWGAME = () => ({ scores: [0, 0, 0, 0], played: {}, used: [], card: null, nused: [], num: null, bonusUsed: [], tb: null });
 let S = Object.assign(clone(DEF), store.get(KEY.set, {}));
 let Q = store.get(KEY.quiz, null);
 if (!validate(Q).ok) Q = clone(SAMPLE);
 { const b = BUILTIN.concat([SAMPLE]).find(x => x.title === Q.title); if (b) Q = clone(b); } // fertige Quizze immer in aktueller Fassung
 let G = Object.assign(NEWGAME(), store.get(KEY.game, {}));
 let H = [], cur = null, D = null, E = null, tab = 'edit', SC = 1, cardToken = 0;
-let PR = { subject: '', grade: '', topic: '', cats: 5, qpc: 5, extra: '' };
+let PR = { subject: '', grade: '', topic: '', cats: 5, qpc: 5, extra: '', bonus: true, bn: 10, bt: 'mix' };
 const save = () => { store.set(KEY.set, S); store.set(KEY.game, G); store.set(KEY.quiz, Q); };
 
 /* ---------- Hilfen ---------- */
@@ -326,6 +372,19 @@ function confirmBox(title, text, yes, fn) {
 }
 
 /* ---------- Validierung ---------- */
+function bonusType(t) { // als Funktionsdeklaration: wird schon beim Laden des gespeicherten Quiz gebraucht
+  t = String(t == null ? '' : t).trim().toLowerCase();
+  return /^(knowledge|wissen|fun ?fact)/.test(t) ? 'knowledge' : /^(estimate|sch[äa]tz)/.test(t) ? 'estimate' : null;
+}
+function parseNum(v) { // 653 · "653" · "1.234,5" · "8,2" · "8.2" → Zahl, sonst null
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  let s = String(v == null ? '' : v).trim().replace(/[\s ']/g, '');
+  if (!s) return null;
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  else s = s.replace(',', '.');
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+}
+const fmtNum = n => Number(n).toLocaleString('de-DE', { maximumFractionDigits: 6 });
 function validate(o) {
   const e = [], str = v => typeof v === 'string' && v.trim() !== '';
   if (!o || typeof o !== 'object' || Array.isArray(o)) return { ok: false, errors: ['Die Daten müssen ein JSON-Objekt sein, das mit { beginnt und mit } endet.'] };
@@ -351,6 +410,33 @@ function validate(o) {
     });
     quiz.categories.push({ name: String(c.name || '').trim(), questions: list });
   });
+  // Bonusfragen (optional): knowledge = Textlösung, estimate = Zahl + optionale Einheit
+  if (o.bonusQuestions != null) {
+    if (!Array.isArray(o.bonusQuestions)) e.push('„bonusQuestions“ muss eine Liste [ … ] sein.');
+    else {
+      if (o.bonusQuestions.length > 60) e.push(`Zu viele Bonusfragen (${o.bonusQuestions.length}). Erlaubt sind höchstens 60.`);
+      const bq = [];
+      o.bonusQuestions.forEach((b, bi) => {
+        const w = `Bonusfrage ${bi + 1}`;
+        if (!b || typeof b !== 'object') return e.push(`${w}: ist kein gültiges Objekt.`);
+        const type = bonusType(b.type);
+        if (!type) e.push(`${w}: „type“ muss "knowledge" (Wissensfrage) oder "estimate" (Schätzfrage) sein.`);
+        if (!str(b.question)) e.push(`${w}: „question“ (Fragetext) fehlt oder ist leer.`);
+        const x = { type: type || 'knowledge', question: String(b.question == null ? '' : b.question).trim() };
+        if (type === 'estimate') {
+          const n = parseNum(b.answer);
+          if (n == null) e.push(`${w}: Bei Schätzfragen muss „answer“ eine Zahl sein (z. B. 653).`);
+          x.answer = n == null ? '' : n;
+          const u = String(b.unit == null ? '' : b.unit).trim(); if (u) x.unit = u;
+        } else {
+          if (!str(b.answer) && typeof b.answer !== 'number') e.push(`${w}: „answer“ (Musterlösung) fehlt oder ist leer.`);
+          x.answer = String(b.answer == null ? '' : b.answer).trim();
+        }
+        bq.push(x);
+      });
+      if (bq.length) quiz.bonusQuestions = bq;
+    }
+  }
   if (e.length > 30) e.splice(30, e.length, `… und ${e.length - 30} weitere Fehler.`);
   return { ok: !e.length, errors: e, quiz };
 }
@@ -463,28 +549,55 @@ function fly(i, txt, done) {
   f.style.opacity = 0;
   setTimeout(done, 1100);
 }
-function countUp(i, from, to) {
+function countUp(i, from, to, quiet) {
   const el = $$('.team')[i], num = el.querySelector('.ts'), t0 = performance.now();
   restart(el, 'bump');
   const step = now => {
     const k = Math.min(1, (now - t0) / 700);
     num.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-    if (k < 1) requestAnimationFrame(step); else { el.classList.toggle('neg', to < 0); markLead(); checkEnd(500); }
+    if (k < 1) requestAnimationFrame(step); else { el.classList.toggle('neg', to < 0); markLead(); if (!quiet) checkEnd(500); }
   };
   requestAnimationFrame(step);
 }
 function checkEnd(delay) {
   const all = boardData().flatMap(c => c.qs).filter(Boolean);
-  if (all.length && all.every(q => G.played[q.key])) setTimeout(endGame, delay);
+  if (all.length && all.every(q => G.played[q.key])) setTimeout(() => endGame(false), delay);
 }
-function endGame() {
-  const list = teams().map((t, i) => Object.assign({ s: G.scores[i] }, t)).sort((a, b) => b.s - a.s);
-  const top = list.filter(t => t.s === list[0].s);
-  $('.end-title').textContent = top.length > 1 ? 'ENDE!' : 'SIEG!';
-  $('#endSub').textContent = top.length > 1 ? 'Gleichstand: ' + top.map(t => t.name).join(' & ') : `${list[0].name} gewinnt!`;
-  $('#endRank').innerHTML = list.map((t, n) => `<div style="--c:${t.color}">${n + 1}. ${esc(t.name)}<b>${t.s}</b></div>`).join('');
-  closeQ(); show('#endOv');
-  confetti(top.map(t => t.color).concat('#F2C14E', '#5E88D9', '#F46A8A', '#46C2B5'), 220);
+/* ---------- Spielende: vorläufiges Ergebnis (Bonusrunde/Stechen wählbar) und Endergebnis ---------- */
+const ranking = () => teams().map((t, i) => Object.assign({ i, s: G.scores[i] }, t)).sort((a, b) => b.s - a.s);
+const leaders = () => { const l = ranking(); return l.filter(t => t.s === l[0].s).map(t => t.i).sort((a, b) => a - b); };
+// Ergebnis des Stechens gilt nur, solange sich der Punktestand seitdem nicht verändert hat
+const tbValid = () => G.tb && JSON.stringify(G.tb.scores) === JSON.stringify(G.scores.slice(0, S.teamCount)) ? G.tb : null;
+const bonusPool = type => (Q.bonusQuestions || []).map((b, i) => i).filter(i => !G.bonusUsed.includes(i) && (type === 'mix' || Q.bonusQuestions[i].type === type));
+function endGame(final) {
+  closeQ(); hideBonus();
+  const list = ranking(), top = leaders(), tb = tbValid(), tie = top.length > 1;
+  const win = tie && tb && tb.winner != null ? tb.winner : null;
+  const box = $('#endOv .end-box'), foot = $('#endFoot'), names = ((tb && tb.shared) || top).map(i => S.teams[i].name).join(' & ');
+  box.classList.toggle('prelim', !final);
+  $('#endRank').innerHTML = list.map((t, n) => `<div style="--c:${t.color}" class="${t.i === win ? 'tbw' : ''}">${n + 1}. ${esc(t.name)}<b>${t.s}</b>${t.i === win ? '<small>★ Stechen gewonnen</small>' : ''}</div>`).join('');
+  let note = '';
+  if (final) {
+    $('.end-title').textContent = tie && win == null ? 'ENDE!' : 'SIEG!';
+    $('#endSub').textContent = !tie ? `${list[0].name} gewinnt!` : win != null ? `${S.teams[win].name} gewinnt im Stechen!`
+      : (tb ? 'Gemeinsamer erster Platz: ' : 'Gleichstand: ') + names;
+    foot.innerHTML = '<button class="btn ghost" type="button" data-close>Weiterspielen</button><button class="btn gold" type="button" data-end="new">Neues Spiel</button>';
+    confetti((win != null ? [S.teams[win].color] : top.map(i => S.teams[i].color)).concat('#F2C14E', '#5E88D9', '#F46A8A', '#46C2B5'), 220);
+  } else {
+    $('.end-title').textContent = 'Vorläufiges Ergebnis';
+    $('#endSub').textContent = !tie ? `${list[0].name} führt` : win != null ? `${S.teams[win].name} hat das Stechen gewonnen` : 'Gleichstand: ' + names;
+    const pool = bonusPool(S.bonusType), nb = (Q.bonusQuestions || []).length;
+    let h = '<button class="btn ghost" type="button" data-close>Zum Spielfeld</button><button class="btn navy" type="button" data-end="final">Spiel beenden</button>';
+    if (S.bonusOn) {
+      if (!nb) { note = 'Dieses Quiz enthält noch keine Bonusfragen.'; h += '<button class="btn navy" type="button" data-end="edit">Bonusfragen ergänzen</button>'; }
+      else if (!pool.length) note = bonusPool('mix').length ? `Keine weiteren ${S.bonusType === 'estimate' ? 'Schätzfragen' : 'Wissensfragen'} mehr – den Fragetyp in den Einstellungen ändern.` : 'Alle Bonusfragen dieses Quiz wurden in dieser Partie bereits gestellt.';
+      else h += `<button class="btn gold" type="button" data-end="bonus">★ Bonusrunde starten${pool.length < S.bonusN ? ` (${pool.length} ${pool.length === 1 ? 'Frage' : 'Fragen'})` : ''}</button>`;
+    }
+    if (S.tieOn && tie && !tb) h += '<button class="btn gold" type="button" data-end="tb">Stechen starten</button>';
+    foot.innerHTML = h;
+  }
+  $('#endNote').textContent = note;
+  show('#endOv');
 }
 function undo() {
   if (!H.length) return toast('Nichts zum Rückgängigmachen');
@@ -494,9 +607,177 @@ function undo() {
 }
 function newGame() {
   G = NEWGAME(); H = []; save();
-  $$('.overlay').forEach(o => o.classList.remove('show')); closeQ();
+  $$('.overlay').forEach(o => o.classList.remove('show')); closeQ(); hideBonus();
   renderBoard(); renderTeams(); renderChip();
 }
+
+/* ---------- Bonusrunde & Stechen ---------- */
+// Alle Teams antworten gleichzeitig (Zettel/Whiteboard). Ablauf je Frage:
+// ask (Beratung) › collect (nur Schätzfragen: Zahlen erfassen) › present (Antworten zeigen) › judge (Lösung offen, Teams wählen) › done / tbres
+let BR = null, bT = null, bLeft = 0;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const tStyle = i => `--c:${S.teams[i].color};--t:${textOn(S.teams[i].color)};--rgb:${hexRgb(S.teams[i].color).join(',')}`;
+const tNames = l => l.map(i => S.teams[i].name).join(' & ');
+const dev = i => Math.round(Math.abs(BR.est[i] - BR.q.answer) * 1e6) / 1e6;
+function closest() { // Teams mit der geringsten Abweichung – nicht abgegebene Schätzungen zählen nicht
+  const have = BR.parts.filter(i => BR.est[i] != null);
+  if (!have.length) return [];
+  const m = Math.min(...have.map(dev));
+  return have.filter(i => dev(i) === m);
+}
+function openBonus(mode) {
+  if (mode === 'bonus') {
+    const pool = bonusPool(S.bonusType);
+    if (!pool.length) return toast('Keine Bonusfragen mehr verfügbar');
+    if (S.bonusOrder === 'random') shuffle(pool);
+    BR = { mode, queue: pool.slice(0, S.bonusN), n: 0, parts: teams().map((_, i) => i) };
+  } else BR = { mode, n: 0, parts: leaders() };
+  hide('#endOv'); $('#bonusOv').classList.add('show');
+  nextBonus();
+}
+function hideBonus() { stopBTimer(); $('#bonusOv').classList.remove('show'); BR = null; }
+function nextBonus() {
+  let i;
+  if (BR.mode === 'bonus') i = BR.queue[BR.n];
+  else { const p = bonusPool('estimate'); if (p.length) i = S.bonusOrder === 'random' ? p[Math.random() * p.length | 0] : p[0]; } // Stechen: unbenutzte Schätzfragen
+  BR.n++;
+  if (i === undefined) { Object.assign(BR, { q: null, phase: 'custom', sel: [], est: {} }); return renderBonus(); }
+  G.bonusUsed.push(i); save(); // jede Bonusfrage nur einmal je Partie – auch zwischen Bonusrunde und Stechen
+  askBonus(Q.bonusQuestions[i]);
+}
+function askBonus(q) {
+  Object.assign(BR, { q, phase: 'ask', sel: [], est: {}, manual: false, awarded: [], win: null, busy: false });
+  renderBonus(); bLeft = S.bonusTime; runBTimer();
+}
+function renderBonus() {
+  const R = BR, tb = R.mode === 'tb', q = R.q, est = !!q && q.type === 'estimate', ph = R.phase;
+  $('#bCard').className = `ph-${ph}${tb ? ' tb' : ''}`;
+  $('#bQuit').textContent = tb ? 'Stechen beenden' : 'Bonusrunde beenden';
+  $('#bKick').textContent = tb ? `Stechen · Frage ${R.n}` : `Bonusrunde · Frage ${R.n} von ${R.queue.length}`;
+  $('#bType').textContent = !q ? 'Eigene Entscheidungsfrage' : est ? 'Schätzfrage' : 'Wissensfrage';
+  $('#bPts').textContent = '+' + S.bonusPts;
+  $('#bTimer').classList.toggle('off', ph !== 'ask' || !S.bonusTime);
+  $('#bText').textContent = q ? q.question : '';
+  $('#bAnsText').textContent = !q ? '' : est ? fmtNum(q.answer) + (q.unit ? ' ' + q.unit : '') : q.answer;
+  $('#bAns').classList.toggle('show', /judge|done|tbres/.test(ph));
+  $('#bHead').textContent = ph === 'done' ? (R.awarded.length ? `+${S.bonusPts} für ${tNames(R.awarded)}` : 'Diesmal keine Bonuspunkte')
+    : ph === 'tbres' ? (R.win != null ? `${S.teams[R.win].name} gewinnt das Stechen!` : `Weiterhin gleichauf: ${tNames(R.parts)}`) : '';
+  const unit = est && q.unit ? ' ' + esc(q.unit) : '', estTxt = i => R.est[i] != null ? fmtNum(R.est[i]) + unit : 'keine Schätzung';
+  const chip = (i, extra = '', cls = '') => `<div class="b-team${cls}" style="${tStyle(i)}">${icon(i)}<span><b>${esc(S.teams[i].name)}</b>${extra}</span></div>`;
+  let t = '';
+  if (ph === 'ask') t = tb ? R.parts.map(i => chip(i)).join('') : '';
+  else if (ph === 'collect') t = R.parts.map(i => `<label class="b-team b-in" style="${tStyle(i)}">${icon(i)}<span><b>${esc(S.teams[i].name)}</b>` +
+    `<input type="text" inputmode="decimal" autocomplete="off" data-est="${i}" placeholder="Schätzung"></span></label>`).join('');
+  else if (ph === 'present') t = R.parts.map(i => chip(i, est && !R.manual ? `<small>${estTxt(i)}</small>` : '')).join('');
+  else if (ph === 'judge') t = R.parts.map(i => {
+    const auto = est && !R.manual, off = auto && R.est[i] == null;
+    return `<button type="button" class="b-team pick${R.sel.includes(i) ? ' sel' : ''}${off ? ' none' : ''}" style="${tStyle(i)}" data-pick="${i}"${off ? ' disabled' : ''}>${icon(i)}` +
+      `<span><b>${esc(S.teams[i].name)}</b>${auto ? `<small>${estTxt(i)}${R.est[i] != null ? ` · Abweichung ${fmtNum(dev(i))}` : ''}</small>` : ''}</span><i class="ck">✓</i></button>`;
+  }).join('');
+  else if (ph === 'done') t = R.parts.map(i => chip(i, R.awarded.includes(i) ? `<small>+${S.bonusPts}</small>` : '', R.awarded.includes(i) ? ' got' : ' dim')).join('');
+  else if (ph === 'tbres') t = R.parts.map(i => chip(i, est && R.est[i] != null ? `<small>${estTxt(i)}</small>` : '', R.win === i ? ' got' : '')).join('');
+  else if (ph === 'custom') t = `<div class="b-custom"><p>Keine unbenutzte Schätzfrage mehr in diesem Quiz – eigene Entscheidungsfrage eingeben:</p>
+      <textarea id="cQ" rows="2" placeholder="Frage, z. B. In welchem Jahr …?"></textarea><div><input id="cA" type="text" inputmode="decimal" placeholder="Lösung (Zahl)"><input id="cU" type="text" placeholder="Einheit (optional)"></div></div>`;
+  $('#bTeams').innerHTML = t;
+  const btn = (act, label, cls = 'gold', dis) => `<button type="button" class="btn ${cls}" data-b="${act}"${dis ? ' disabled' : ''}>${label}</button>`;
+  const multiErr = !tb && !S.bonusMulti && R.sel.length > 1;
+  $('#bRow').innerHTML = {
+    ask: btn('endask', 'Beratung beenden'),
+    collect: btn('manual', tb ? 'Selbst entscheiden' : 'Ohne Zahlen auswerten', 'ghost') + btn('lock', 'Schätzungen bestätigen'),
+    present: btn('reveal', 'Lösung aufdecken', 'reveal'),
+    judge: tb ? btn('tbdecide', 'Ergebnis übernehmen') : btn('award', multiErr ? 'Nur ein Team wählen' : R.sel.length ? `+${S.bonusPts} Punkte vergeben` : 'Punkte vergeben (kein Team)', 'gold', multiErr),
+    done: btn('undo', 'Rückgängig', 'ghost') + (R.queue && R.n < R.queue.length ? btn('next', 'Nächste Bonusfrage') : btn('finish', 'Zur Auswertung')),
+    tbres: R.win != null ? btn('tbfinal', 'Zum Endergebnis') : btn('share', 'Gemeinsamer erster Platz', 'ghost') + btn('next', 'Nächste Entscheidungsfrage'),
+    custom: btn('share', 'Gemeinsamer erster Platz', 'ghost') + btn('custom', 'Frage stellen')
+  }[ph];
+  if (q) fitText($('#bText'), ph === 'ask' ? 84 : 62, 28);
+  if (ph === 'collect') setTimeout(() => { const f = $('#bTeams input'); if (f) f.focus(); }, 50);
+  if (ph === 'done' || (ph === 'tbres' && R.win != null)) restart($('#bHead'), 'pop');
+}
+function bonusAct(a, el) {
+  const R = BR; if (!R) return;
+  const est = R.q && R.q.type === 'estimate';
+  if (a === 'endask') { stopBTimer(); R.phase = est ? 'collect' : 'present'; }
+  else if (a === 'lock') {
+    const est2 = {};
+    for (const inp of $$('#bTeams [data-est]')) {
+      const raw = inp.value.trim(), n = parseNum(raw), i = +inp.dataset.est;
+      if (raw && n == null) { inp.focus(); return toast(`Bitte nur eine Zahl eingeben (${S.teams[i].name})`); }
+      if (n != null) est2[i] = n;
+    }
+    R.est = est2; R.manual = !Object.keys(est2).length; R.phase = 'present';
+  }
+  else if (a === 'manual') { R.est = {}; R.manual = true; R.phase = 'present'; }
+  else if (a === 'reveal') { R.phase = 'judge'; R.sel = est && !R.manual ? closest() : []; }
+  else if (a === 'pick') {
+    const i = +el.dataset.pick;
+    if (R.sel.includes(i)) R.sel = R.sel.filter(x => x !== i);
+    else R.sel = R.mode === 'bonus' && !S.bonusMulti ? [i] : R.sel.concat(i);
+  }
+  else if (a === 'award') { // genau einmal je Frage – Rückgängig führt zurück zur Auswahl
+    if (R.busy || (!S.bonusMulti && R.sel.length > 1)) return;
+    R.busy = true; snap();
+    const from = G.scores.slice();
+    R.awarded = R.sel.slice().sort((x, y) => x - y);
+    R.awarded.forEach(i => { G.scores[i] += S.bonusPts; });
+    save(); R.phase = 'done'; renderBonus();
+    R.awarded.forEach(i => countUp(i, from[i], G.scores[i], true));
+    if (R.awarded.length) confetti(R.awarded.map(i => S.teams[i].color).concat('#F2C14E'), 70);
+    return;
+  }
+  else if (a === 'undo') { undo(); R.phase = 'judge'; R.busy = false; R.awarded = []; }
+  else if (a === 'next') return nextBonus();
+  else if (a === 'finish') { hideBonus(); return endGame(false); }
+  else if (a === 'tbdecide') {
+    if (R.sel.length === 1) { R.win = R.sel[0]; G.tb = { scores: G.scores.slice(0, S.teamCount), winner: R.win }; save(); }
+    else if (R.sel.length > 1) R.parts = R.sel.slice().sort((x, y) => x - y); // nur die weiterhin Gleichplatzierten
+    R.phase = 'tbres';
+  }
+  else if (a === 'tbfinal') { hideBonus(); return endGame(true); }
+  else if (a === 'share') { G.tb = { scores: G.scores.slice(0, S.teamCount), winner: null, shared: R.parts.slice() }; save(); hideBonus(); return endGame(true); } // shared: nur die im Stechen verbliebenen Teams
+  else if (a === 'custom') {
+    const q = $('#cQ').value.trim(), n = parseNum($('#cA').value);
+    if (!q || n == null) return toast('Bitte eine Frage und die Lösung als Zahl eingeben');
+    return askBonus({ type: 'estimate', question: q, answer: n, unit: $('#cU').value.trim() });
+  }
+  else if (a === 'quit') {
+    if (R.mode === 'tb') return confirmBox('Stechen beenden?', 'Die führenden Teams teilen sich den ersten Platz.', 'Stechen beenden', () => bonusAct('share'));
+    return confirmBox('Bonusrunde beenden?', 'Bereits vergebene Bonuspunkte bleiben erhalten.', 'Bonusrunde beenden', () => { hideBonus(); endGame(false); });
+  }
+  renderBonus();
+}
+function drawBTimer() {
+  const el = $('#bTimer');
+  el.querySelector('.t-bar').style.width = (bLeft / S.bonusTime * 100) + '%';
+  el.querySelector('.t-num').textContent = bLeft <= 0 ? 'ZEIT!' : Math.ceil(bLeft) + ' s' + (bT ? '' : ' · Pause');
+  el.classList.toggle('out', bLeft <= 0);
+}
+function runBTimer() {
+  if (bT || bLeft <= 0 || !S.bonusTime) return;
+  let last = performance.now();
+  bT = setInterval(() => { const n = performance.now(); bLeft -= (n - last) / 1000; last = n; if (bLeft <= 0) { bLeft = 0; stopBTimer(); } drawBTimer(); }, 200);
+  drawBTimer();
+}
+function stopBTimer() { clearInterval(bT); bT = null; if (BR && BR.phase === 'ask' && S.bonusTime) drawBTimer(); }
+$('#bTimer').addEventListener('click', () => { if (bT) stopBTimer(); else if (bLeft <= 0) { bLeft = S.bonusTime; runBTimer(); } else runBTimer(); });
+$('#bonusOv').addEventListener('click', e => {
+  const b = e.target.closest('[data-b],[data-pick]'); if (!b || b.disabled) return;
+  if (b.dataset.pick) bonusAct('pick', b); else bonusAct(b.dataset.b, b);
+});
+$('#bonusOv').addEventListener('keydown', e => { // Enter springt zum nächsten Schätzfeld
+  if (e.key !== 'Enter' || !e.target.dataset.est) return;
+  e.preventDefault(); const l = $$('#bTeams [data-est]'), k = l.indexOf(e.target);
+  if (k < l.length - 1) l[k + 1].focus(); else e.target.blur();
+});
+$('#endFoot').addEventListener('click', e => {
+  const b = e.target.closest('[data-end]'); if (!b) return;
+  const a = b.dataset.end;
+  if (a === 'final') endGame(true);
+  else if (a === 'new') newGame();
+  else if (a === 'bonus') openBonus('bonus');
+  else if (a === 'tb') openBonus('tb');
+  else if (a === 'edit') { hide('#endOv'); openQM('edit'); const el = $('#bonusEd'); if (el) $('#qmBody').scrollTop = el.offsetTop - 20; }
+});
 
 /* ---------- Countdown (nur während einer Frage) ---------- */
 let tT = null, tLeft = 0;
@@ -624,6 +905,17 @@ function renderSettings() {
       <div class="set-row"><h3>Punktabzug bei falscher Antwort</h3>${seg('penalty', [[false, 'Aus'], [true, 'An']])}</div>
       <div class="set-row full"><h3>Antwortmodus</h3>${seg('mode', MODES)}</div>
       ${specific}
+      <div class="set-row full set-bonus"><h3>★ Bonusrunde &amp; Stechen</h3>
+        <div class="set-grid">
+          <div class="set-row"><h3>Bonusrunde am Spielende</h3>${seg('bonusOn', [[true, 'Anbieten'], [false, 'Aus']])}</div>
+          <div class="set-row"><h3>Stechen bei Gleichstand</h3>${seg('tieOn', [[true, 'Anbieten'], [false, 'Aus']])}</div>
+          <div class="set-row"><h3>Bonusfragen je Runde</h3>${seg('bonusN', [1, 2, 3, 4, 5].map(n => [n, n]))}</div>
+          <div class="set-row"><h3>Punkte je Bonusfrage</h3>${seg('bonusPts', [100, 200, 300, 400, 500].map(n => [n, n]))}</div>
+          <div class="set-row"><h3>Beratungszeit</h3>${seg('bonusTime', [[0, 'Aus'], [15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s']])}</div>
+          <div class="set-row"><h3>Fragetyp</h3>${seg('bonusType', [['mix', 'Gemischt'], ['knowledge', 'Wissen'], ['estimate', 'Schätzung']])}</div>
+          <div class="set-row"><h3>Fragenauswahl</h3>${seg('bonusOrder', [['random', 'Zufällig'], ['list', 'Reihenfolge der Liste']])}</div>
+          <div class="set-row"><h3>Mehrere erfolgreiche Teams</h3>${seg('bonusMulti', [[true, 'Erlaubt'], [false, 'Nur ein Team']])}</div>
+        </div><p class="set-note">In der Bonusrunde gibt es keine Minuspunkte. Das Stechen verändert den Punktestand nicht.</p></div>
       <p class="set-row full set-note">Das Spielfeld zeigt die ersten ${D.cats} Kategorien mit je ${D.qpc} Fragen des aktuellen Quiz (enthält ${Q.categories.length} Kategorien).</p>
     </div>`;
 }
@@ -663,6 +955,8 @@ function msg(type, html) { const m = $('#qmMsg'); m.className = 'msg ' + (type |
 const errList = errs => `<b>Bitte korrigieren:</b><ul>${errs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const lib = () => store.get(KEY.lib, []);
 const countQ = q => q.categories.reduce((n, c) => n + c.questions.length, 0);
+const countB = q => (q.bonusQuestions || []).length;
+const bInfo = q => countB(q) ? ` · ${countB(q)} Bonusfragen` : '';
 
 function openQM(t) { E = clone(Q); setTab(t || 'edit'); show('#qmOv'); }
 function setTab(t) {
@@ -685,7 +979,8 @@ function setTab(t) {
           <input type="text" data-e="c.${ci}.q.${qi}.answer" value="${esc(q.answer)}">
           <button type="button" class="x" data-act="delq" data-c="${ci}" data-q="${qi}" aria-label="Frage löschen">✕</button></div>`).join('')}
         </div>`).join('')}
-      ${E.categories.length < 6 ? '<button type="button" class="add" data-act="addc">+ Kategorie</button>' : ''}`;
+      ${E.categories.length < 6 ? '<button type="button" class="add" data-act="addc">+ Kategorie</button>' : ''}
+      ${bonusEditor()}`;
     foot.innerHTML = '<button type="button" class="btn navy" data-act="export">Als JSON exportieren</button>' +
       '<button type="button" class="btn navy" data-act="csv">Als Excel-Tabelle</button>' +
       '<button type="button" class="btn navy" data-act="save">Lokal speichern</button>' +
@@ -699,7 +994,7 @@ function setTab(t) {
     foot.innerHTML = '<button type="button" class="btn gold" data-act="paste">Prüfen &amp; Vorschau öffnen</button>';
   } else if (t === 'ready') {
     body.innerHTML = `<div class="set-list">${BUILTIN.concat([SAMPLE]).map((q, i) => `<div class="set-item"><div><b>${esc(q === SAMPLE ? 'Beispielquiz: ' + q.title : q.title)}</b>
-        <small>Fest eingebaut · Klasse ${esc(q.grade)} · ${q.categories.map(c => esc(c.name)).join(', ')} · ${countQ(q)} Fragen</small></div>
+        <small>Fest eingebaut · Klasse ${esc(q.grade)} · ${q.categories.map(c => esc(c.name)).join(', ')} · ${countQ(q)} Fragen${bInfo(q)}</small></div>
         <button type="button" class="btn ghost" data-act="look" data-i="${i}">Ansehen</button>
         <button type="button" class="btn gold" data-act="play" data-i="${i}">Spielen</button></div>`).join('')}</div>`;
     foot.innerHTML = '';
@@ -707,7 +1002,7 @@ function setTab(t) {
     const items = lib();
     body.innerHTML = `<div class="set-list">
       ${items.length ? items.map((it, i) => `<div class="set-item"><div><b>${esc(it.quiz.title)}</b>
-        <small>${esc([it.quiz.subject, it.quiz.grade !== '' ? 'Klasse ' + it.quiz.grade : ''].filter(Boolean).join(' · '))} · ${it.quiz.categories.length} Kategorien · ${countQ(it.quiz)} Fragen · gespeichert ${new Date(it.saved).toLocaleDateString('de-DE')}</small></div>
+        <small>${esc([it.quiz.subject, it.quiz.grade !== '' ? 'Klasse ' + it.quiz.grade : ''].filter(Boolean).join(' · '))} · ${it.quiz.categories.length} Kategorien · ${countQ(it.quiz)} Fragen${bInfo(it.quiz)} · gespeichert ${new Date(it.saved).toLocaleDateString('de-DE')}</small></div>
         <button type="button" class="btn navy" data-act="load" data-i="${i}">Laden</button>
         <button type="button" class="btn navy" data-act="exp" data-i="${i}">Export</button>
         <button type="button" class="btn ghost" data-act="del" data-i="${i}">Löschen</button></div>`).join('')
@@ -720,16 +1015,46 @@ function setTab(t) {
       <label><span>Unterrichtsthema</span><input type="text" data-p="topic" value="${esc(PR.topic)}" placeholder="z. B. Die Reformation"></label>
       <div class="two"><label><span>Kategorien</span><div class="seg">${[3, 4, 5, 6].map(n => `<button type="button" data-pk="cats" data-v="${n}" class="${PR.cats === n ? 'sel' : ''}">${n}</button>`).join('')}</div></label>
         <label><span>Fragen je Kategorie</span><div class="seg">${[3, 4, 5].map(n => `<button type="button" data-pk="qpc" data-v="${n}" class="${PR.qpc === n ? 'sel' : ''}">${n}</button>`).join('')}</div></label></div>
-      <label><span>Zusätzliche inhaltliche Vorgaben</span><textarea rows="5" data-p="extra" placeholder="z. B. Schwerpunkt auf Luthers Leben, keine Jahreszahlen außer 1517">${esc(PR.extra)}</textarea></label>
+      <div class="two"><label><span>Bonusfragen erstellen</span><div class="seg">${[[true, 'Ja'], [false, 'Nein']].map(([v, l]) => `<button type="button" data-pk="bonus" data-v="${v}" class="${PR.bonus === v ? 'sel' : ''}">${l}</button>`).join('')}</div></label>
+        <label${PR.bonus ? '' : ' class="off"'}><span>Anzahl Bonusfragen</span><div class="seg">${[5, 8, 10, 12].map(n => `<button type="button" data-pk="bn" data-v="${n}" class="${PR.bn === n ? 'sel' : ''}">${n}</button>`).join('')}</div></label></div>
+      <label${PR.bonus ? '' : ' class="off"'}><span>Fragetyp der Bonusfragen</span><div class="seg">${[['mix', 'Gemischt'], ['knowledge', 'Wissen / Fun Facts'], ['estimate', 'Schätzfragen']].map(([v, l]) => `<button type="button" data-pk="bt" data-v='"${v}"' class="${PR.bt === v ? 'sel' : ''}">${l}</button>`).join('')}</div></label>
+      <label><span>Zusätzliche inhaltliche Vorgaben</span><textarea rows="3" data-p="extra" placeholder="z. B. Schwerpunkt auf Luthers Leben, keine Jahreszahlen außer 1517">${esc(PR.extra)}</textarea></label>
       </div><div><h3>Prompt für eine externe KI-Anwendung</h3><textarea id="promptOut" readonly>${esc(buildPrompt())}</textarea></div></div>`;
     foot.innerHTML = '<button type="button" class="btn ghost" data-tab-go="import">Antwort der KI importieren</button><button type="button" class="btn gold" data-act="copy">Prompt kopieren</button>';
   }
+}
+function bonusEditor() { // Bereich „Bonusfragen“ im Reiter „Aktuelles Quiz“
+  const B = E.bonusQuestions || (E.bonusQuestions = []);
+  const row = (b, bi) => `<div class="b-ed${b.type === 'estimate' ? ' est' : ''}">
+      <div class="seg">${[['knowledge', 'Wissen'], ['estimate', 'Schätzung']].map(([v, l]) => `<button type="button" class="${b.type === v ? 'sel' : ''}" data-act="btype" data-b="${bi}" data-v="${v}">${l}</button>`).join('')}</div>
+      <textarea rows="1" data-e="b.${bi}.question" placeholder="Frage">${esc(b.question)}</textarea>
+      <input type="text" data-e="b.${bi}.answer" value="${esc(b.answer)}" placeholder="${b.type === 'estimate' ? 'Zahl, z. B. 653' : 'Musterlösung'}"${b.type === 'estimate' ? ' inputmode="decimal"' : ''}>
+      <input type="text" data-e="b.${bi}.unit" value="${esc(b.unit || '')}" placeholder="Einheit"${b.type === 'estimate' ? '' : ' disabled'}>
+      <div class="b-mv"><button type="button" data-act="bmove" data-b="${bi}" data-v="-1"${bi ? '' : ' disabled'} aria-label="Nach oben">▲</button><button type="button" data-act="bmove" data-b="${bi}" data-v="1"${bi < B.length - 1 ? '' : ' disabled'} aria-label="Nach unten">▼</button></div>
+      <button type="button" class="x" data-act="delb" data-b="${bi}" aria-label="Bonusfrage löschen">✕</button></div>`;
+  return `<div id="bonusEd" class="cat-ed bonus-ed"><div class="ch"><h4>★ Bonusfragen <small>${B.length ? `${B.filter(b => b.type !== 'estimate').length} Wissen · ${B.filter(b => b.type === 'estimate').length} Schätzung` : ''}</small></h4>
+      <button type="button" class="add" data-act="addb" data-v="knowledge">+ Wissensfrage</button><button type="button" class="add" data-act="addb" data-v="estimate">+ Schätzfrage</button></div>
+    ${B.length ? `<div class="lbls b"><span>Typ</span><span>Frage</span><span>Lösung</span><span>Einheit</span><span></span><span></span></div>${B.map(row).join('')}`
+      : '<p class="empty-note">Dieses Quiz hat noch keine Bonusfragen. Für die Bonusrunde und das Stechen hier passende Wissens- und Schätzfragen ergänzen – oder über den KI-Prompt erzeugen lassen.</p>'}</div>`;
 }
 function buildPrompt() {
   const p = PR, pts = Array.from({ length: p.qpc }, (_, i) => (i + 1) * 100);
   const subject = p.subject.trim() || '[Fach]', grade = p.grade.trim() || '[Klassenstufe]', topic = p.topic.trim() || '[Thema]';
   const ex = { title: topic, subject, grade: /^\d+$/.test(grade) ? +grade : grade,
     categories: [{ name: 'Kategoriename', questions: pts.map(x => ({ points: x, question: 'Fragetext', answer: 'Musterlösung' })) }] };
+  const nk = !p.bonus ? 0 : p.bt === 'knowledge' ? p.bn : p.bt === 'estimate' ? 0 : Math.ceil(p.bn / 2), ne = p.bonus ? p.bn - nk : 0;
+  if (p.bonus) ex.bonusQuestions = [].concat(nk ? [{ type: 'knowledge', question: 'Wissensfrage oder Fun Fact', answer: 'Kurze Musterlösung' }] : [],
+    ne ? [{ type: 'estimate', question: 'Schätzfrage mit eindeutiger Zahl als Lösung', answer: 653, unit: 'Einheit, z. B. Jahre' }] : []);
+  const bonus = !p.bonus ? '' : `
+Bonusfragen: Erstelle zusätzlich genau ${p.bn} Bonusfragen für eine Bonusrunde, in der alle Teams gleichzeitig antworten – ${[nk ? `${nk} Wissensfragen bzw. Fun Facts (type "knowledge")` : '', ne ? `${ne} Schätzfragen (type "estimate")` : ''].filter(Boolean).join(' und ')}.
+Anforderungen an alle Bonusfragen:
+- Sie passen zum Unterrichtsfach ${subject} und greifen das konkrete Thema „${topic}“ auf. Sie dürfen über das direkt abgefragte Unterrichtswissen hinausgehen, wenn ein klar erkennbarer fachlicher Zusammenhang zum Thema besteht.
+- Sie sind für Klassenstufe ${grade} geeignet (Sprache, Vorwissen, Inhalte).
+- Sie sind fachlich korrekt und eindeutig beantwortbar.
+- Sie wiederholen keine der regulären Quizfragen und formulieren sie auch nicht nur um.
+- Sie sind möglichst interessant, überraschend und motivierend formuliert.
+${nk ? '- Wissensfragen/Fun Facts: „answer“ ist eine kurze, eindeutige Musterlösung als Text.\n' : ''}${ne ? '- Schätzfragen: Die Lösung ist eine eindeutige, belegbare Zahl. „answer“ ist ein reiner JSON-Zahlenwert ohne Anführungszeichen, ohne Einheit und ohne Tausenderpunkte (z. B. 653, nicht "653 Jahre"); Dezimalstellen mit Punkt (z. B. 8.2). Die Einheit steht im Feld „unit“.\n' : ''}- Legenden, Anekdoten und umstrittene Überlieferungen werden ausdrücklich als solche gekennzeichnet (z. B. „Einer Legende zufolge …“) und nie als gesicherte Tatsachen dargestellt; nach Legenden wird nur gefragt, wenn die Lösung als Inhalt der Legende eindeutig ist.
+`;
   return `Du bist eine erfahrene Lehrkraft und erstellst ein Jeopardy-Quiz für den Unterricht.
 
 Fach: ${subject}
@@ -745,14 +1070,15 @@ Anforderungen:
 - Die Kategorien behandeln unterschiedliche Teilaspekte des Themas, ohne Wiederholungen.
 - Die Antwort ist nicht bereits in der Frage enthalten.
 - Kategorienamen sind kurz (höchstens drei Wörter).
-${p.extra.trim() ? `- Zusätzliche Vorgaben: ${p.extra.trim()}\n` : ''}
-Ausgabe: Antworte ausschließlich mit gültigem JSON – ohne Einleitung, ohne Erklärungen, ohne Markdown-Codeblock. Verwende exakt dieses Format mit genau diesen Feldnamen und gib alle ${p.cats} Kategorien vollständig aus:
+${p.extra.trim() ? `- Zusätzliche Vorgaben: ${p.extra.trim()}\n` : ''}${bonus}
+Ausgabe: Antworte ausschließlich mit gültigem JSON – ohne Einleitung, ohne Erklärungen, ohne Markdown-Codeblock. Verwende exakt dieses Format mit genau diesen Feldnamen und gib alle ${p.cats} Kategorien${p.bonus ? ` und alle ${p.bn} Bonusfragen` : ''} vollständig aus:
 
 ${JSON.stringify(ex, null, 2)}`;
 }
 function setPath(path, v) {
   const p = path.split('.');
   if (p.length === 1) { E[p[0]] = p[0] === 'grade' && /^\d+$/.test(v.trim()) ? +v.trim() : v; return; }
+  if (p[0] === 'b') { E.bonusQuestions[+p[1]][p[2]] = v; return; }
   const c = E.categories[+p[1]];
   if (p[2] === 'name') c.name = v;
   else c.questions[+p[3]][p[4]] = p[4] === 'points' ? (v === '' ? '' : Number(v)) : v;
@@ -776,9 +1102,16 @@ const csvCell = v => /[;"\n\r]/.test(v = String(v == null ? '' : v)) ? '"' + v.r
 function exportCsv(q, name) {
   const rows = [['Titel', q.title], ['Fach', q.subject], ['Klasse', q.grade], [], ['Kategorie', 'Punkte', 'Frage', 'Lösung']];
   q.categories.forEach(c => c.questions.forEach(x => rows.push([c.name, x.points, x.question, x.answer])));
+  // Bonusfragen als eigener Block: Kennung „Bonusfrage“ in Spalte A, Typ Wissen/Schätzung in Spalte B
+  if ((q.bonusQuestions || []).length) {
+    rows.push([], ['Bonus', 'Typ (Wissen/Schätzung)', 'Frage', 'Lösung', 'Einheit (nur Schätzung)']);
+    q.bonusQuestions.forEach(b => rows.push(['Bonusfrage', b.type === 'estimate' ? 'Schätzung' : 'Wissen', b.question,
+      b.type === 'estimate' && b.answer !== '' ? String(b.answer).replace('.', ',') : b.answer, b.unit || '']));
+  }
   saveFile(name || (q.title || 'quiz').replace(/[^\wäöüÄÖÜß-]+/g, '_').slice(0, 60) + '.csv', '\ufeff' + rows.map(r => r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
-const TPL = { title: 'Mein Quiz', subject: '', grade: '', categories: [1, 2, 3, 4, 5, 6].map(n => ({ name: 'Kategorie ' + n, questions: [1, 2, 3, 4, 5].map(k => ({ points: k * 100, question: '', answer: '' })) })) };
+const TPL = { title: 'Mein Quiz', subject: '', grade: '', categories: [1, 2, 3, 4, 5, 6].map(n => ({ name: 'Kategorie ' + n, questions: [1, 2, 3, 4, 5].map(k => ({ points: k * 100, question: '', answer: '' })) })),
+  bonusQuestions: ['knowledge', 'knowledge', 'knowledge', 'estimate', 'estimate', 'estimate'].map(type => ({ type, question: '', answer: '', unit: '' })) };
 function parseCsv(t) {
   t = t.replace(/^\ufeff/, '');
   const first = t.split(/\r?\n/).find(l => l.trim()) || '', sep = ['\t', ';', ','].sort((a, b) => first.split(b).length - first.split(a).length)[0];
@@ -792,11 +1125,17 @@ function parseCsv(t) {
     else cell += ch;
   }
   row.push(cell); rows.push(row);
-  const o = { title: '', subject: '', grade: '', categories: [] }, meta = { titel: 'title', fach: 'subject', klasse: 'grade' };
+  const o = { title: '', subject: '', grade: '', categories: [], bonusQuestions: [] }, meta = { titel: 'title', fach: 'subject', klasse: 'grade' };
   let body = false;
   rows.forEach(r => {
     const c = r.map(x => x.trim()), k = c[0].toLowerCase();
+    while (c.length < 5) c.push('');
     if (!body) { if (meta[k]) o[meta[k]] = c[1] || ''; else if (k === 'kategorie') body = true; return; }
+    if (k === 'bonus') return; // Kopfzeile des Bonusblocks
+    if (k === 'bonusfrage') {
+      if (c[2]) o.bonusQuestions.push({ type: bonusType(c[1]) === 'estimate' ? 'estimate' : 'knowledge', question: c[2], answer: c[3], unit: c[4] });
+      return;
+    }
     if (!c[0] || !c[2]) return;
     let cat = o.categories.find(x => x.name === c[0]);
     if (!cat) o.categories.push(cat = { name: c[0], questions: [] });
@@ -809,7 +1148,7 @@ function importText(txt, csv) {
     const r = validate(parseCsv(txt));
     if (!r.ok) return msg('err', errList(r.errors));
     E = r.quiz; setTab('edit');
-    return msg('ok', `Import erfolgreich: ${E.categories.length} Kategorien, ${countQ(E)} Fragen. Bitte prüfen und mit „Prüfen &amp; spielen“ übernehmen.`);
+    return msg('ok', `Import erfolgreich: ${E.categories.length} Kategorien, ${countQ(E)} Fragen${countB(E) ? `, ${countB(E)} Bonusfragen` : ''}. Bitte prüfen und mit „Prüfen &amp; spielen“ übernehmen.`);
   }
   let o;
   try { o = JSON.parse(txt.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); }
@@ -817,7 +1156,7 @@ function importText(txt, csv) {
   const r = validate(o);
   if (!r.ok) return msg('err', errList(r.errors));
   E = r.quiz; setTab('edit');
-  msg('ok', `Import erfolgreich: ${E.categories.length} Kategorien, ${countQ(E)} Fragen. Bitte prüfen, ggf. bearbeiten und mit „Prüfen &amp; spielen“ übernehmen.`);
+  msg('ok', `Import erfolgreich: ${E.categories.length} Kategorien, ${countQ(E)} Fragen${countB(E) ? `, ${countB(E)} Bonusfragen` : ''}. Bitte prüfen, ggf. bearbeiten und mit „Prüfen &amp; spielen“ übernehmen.`);
 }
 function copyText(txt) {
   const fallback = () => { const t = $('#promptOut'); t.select(); try { document.execCommand('copy'); toast('Prompt kopiert'); } catch (e) { toast('Bitte manuell kopieren'); } };
@@ -839,6 +1178,14 @@ function qmAction(b) {
   else if (a === 'delq') { E.categories[ci].questions.splice(+b.dataset.q, 1); setTab('edit'); }
   else if (a === 'addc') { E.categories.push({ name: '', questions: [1, 2, 3, 4, 5].map(n => ({ points: n * 100, question: '', answer: '' })) }); setTab('edit'); $('#qmBody').scrollTop = 1e6; }
   else if (a === 'delc') { E.categories.splice(ci, 1); setTab('edit'); }
+  else if (/^(addb|delb|btype|bmove)$/.test(a)) { // Bonusfragen bearbeiten, Scrollposition bleibt erhalten
+    const L = E.bonusQuestions, bi = +b.dataset.b, top = $('#qmBody').scrollTop;
+    if (a === 'addb') L.push({ type: b.dataset.v, question: '', answer: '', unit: '' });
+    else if (a === 'delb') L.splice(bi, 1);
+    else if (a === 'btype') { L[bi].type = b.dataset.v; if (b.dataset.v === 'knowledge') delete L[bi].unit; }
+    else { const j = bi + +b.dataset.v; [L[bi], L[j]] = [L[j], L[bi]]; }
+    setTab('edit'); $('#qmBody').scrollTop = a === 'addb' ? 1e6 : top;
+  }
   else if (a === 'export' || a === 'save' || a === 'use') {
     const r = validate(E);
     if (!r.ok) return msg('err', errList(r.errors));
@@ -873,7 +1220,7 @@ $('#qmOv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tab) setTab(b.dataset.tab);
   else if (b.dataset.tabGo) setTab(b.dataset.tabGo);
-  else if (b.dataset.pk) { PR[b.dataset.pk] = +b.dataset.v; setTab('prompt'); }
+  else if (b.dataset.pk) { PR[b.dataset.pk] = JSON.parse(b.dataset.v); setTab('prompt'); }
   else if (b.dataset.act) qmAction(b);
 });
 $('#qmOv').addEventListener('input', e => {
@@ -916,9 +1263,8 @@ $('#quizBtn').addEventListener('click', () => openQM('ready'));
 $('#setBtn').addEventListener('click', openSettings);
 $('#setApply').addEventListener('click', applySettings);
 $('#fsBtn').addEventListener('click', toggleFs);
-$('#endBtn').addEventListener('click', () => confirmBox('Spiel beenden?', 'Der aktuelle Punktestand wird als Endergebnis angezeigt.', 'Spiel beenden', () => { hide('#confirmOv'); endGame(); }));
+$('#endBtn').addEventListener('click', () => endGame(false)); // vorläufiges Ergebnis: Spiel beenden, Bonusrunde oder Stechen
 $('#newBtn').addEventListener('click', () => confirmBox('Neues Spiel starten?', 'Punktestände und gespielte Felder werden zurückgesetzt. Das Quiz bleibt erhalten.', 'Neues Spiel', newGame));
-$('#endNew').addEventListener('click', newGame);
 $('#cfYes').addEventListener('click', () => { const f = cfFn; cfFn = null; hide('#confirmOv'); if (f) f(); });
 $$('.overlay').forEach(o => o.addEventListener('click', e => {
   if (e.target.closest('[data-close]') || (e.target === o && o.id === 'cardOv')) { o.classList.remove('show'); if (o.id === 'cardOv') cardToken++; }
@@ -928,6 +1274,7 @@ addEventListener('keydown', e => {
   if (e.target.matches('input,textarea')) return;
   const open = $$('.overlay.show').pop();
   if (open) { if (e.key === 'Escape') open.classList.remove('show'); return; }
+  if ($('#bonusOv').classList.contains('show')) return; // Bonusrunde: keine Tastenkürzel (kein versehentliches Aufdecken/Zurück)
   if (cur) {
     if (e.key === ' ' && !(S.mode === 'team' && !S.release)) { e.preventDefault(); primary(); }
     else if (e.key === 'Enter') showAnswer();

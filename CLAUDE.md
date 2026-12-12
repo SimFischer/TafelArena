@@ -32,3 +32,7 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
 - `rad/` = Glücksrad (Namen lokal gespeichert; Auswahl über crypto.getRandomValues, Rad dreht exakt auf das gezogene Feld).
 - `wortraten/` = Wortraten (Galgenmännchen ohne Galgen; Motive Haus/Luftballons; Wörter aus `erklaer/words.js` + eigene Listen des Erklär-Duells).
 - Erklär-Duell: eigene Listen (S.lists) mit Excel-CSV-Import/-Export, Vorlage und KI-Prompt; bis 5 Tabu-Wörter.
+- Jeopardy Bonusrunde & Stechen: optionales Feld `bonusQuestions` [{type:"knowledge"|"estimate", question, answer (bei estimate Zahl), unit?}] je Quiz (kein allgemeiner Pool).
+  Spielende („Spielende“ oder alle Felder gespielt) → vorläufiges Ergebnis mit „Spiel beenden“ / „Bonusrunde starten“ / „Stechen starten“ (nur bei Gleichstand oben).
+  Ablauf je Bonusfrage: Beratung › (Schätzungen erfassen) › Lösung aufdecken › Teams wählen › Punkte vergeben (Rückgängig möglich). Stechen ändert keine Punkte (G.tb).
+  Jede Bonusfrage nur einmal je Partie (G.bonusUsed). CSV: Block „Bonusfrage;Wissen|Schätzung;Frage;Lösung;Einheit“. Einstellungen S.bonus*/tieOn. Fertige Quizze haben je 6 Bonusfragen.

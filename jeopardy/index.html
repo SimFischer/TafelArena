@@ -6,7 +6,7 @@
 <title>TafelArena – Jeopardy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='16' fill='%230a1633' stroke='%23f5c542' stroke-width='8'/%3E%3Ctext x='50' y='66' font-size='44' font-family='Arial' font-weight='900' fill='%23f5c542' text-anchor='middle'%3E100%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../brand.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="stage">
@@ -121,10 +121,22 @@
       <div class="end-title">SIEG!</div>
       <div id="endSub" class="end-sub"></div>
       <div id="endRank" class="end-rank"></div>
-      <div class="panel-foot">
-        <button class="btn ghost" type="button" data-close>Weiterspielen</button>
-        <button id="endNew" class="btn gold" type="button">Neues Spiel</button>
-      </div>
+      <p id="endNote" class="end-note"></p>
+      <div id="endFoot" class="panel-foot"></div>
+    </div>
+  </div>
+
+  <!-- Bonusrunde / Stechen (Teamleiste bleibt sichtbar) -->
+  <div id="bonusOv">
+    <div id="bCard">
+      <button id="bQuit" class="btn ghost small" type="button" data-b="quit"></button>
+      <div class="q-head"><span id="bKick"></span><span id="bType"></span><b id="bPts"></b></div>
+      <div id="bTimer" class="timer"><div class="t-bar"></div><span class="t-num"></span></div>
+      <div id="bText" class="q-text"></div>
+      <div id="bAns" class="q-ans"><small>Musterlösung</small><div id="bAnsText"></div></div>
+      <div id="bHead"></div>
+      <div id="bTeams"></div>
+      <div id="bRow" class="q-row"></div>
     </div>
   </div>
 
@@ -133,6 +145,6 @@
   <div id="confetti"></div>
   <div id="toast"></div>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
