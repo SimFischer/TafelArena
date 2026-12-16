@@ -29,7 +29,7 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
   Gespeichertes aktuelles Quiz mit dem Titel eines fertigen Quiz wird beim Start durch dessen aktuelle Fassung ersetzt.
 - `boss/` = Bosskampf (kooperativ; Drache mit Posen + Ebenen-Rig; Kampfsystem: Runden, Angriffsenergie, Verteidigungsrunde, Klassenschutz, Bonuszauber, Schwierigkeit Entspannt/Abenteuer/Herausforderung). Fantasy-UI in `boss/fantasy.css`. Grafiken: `boss/assets/LIESMICH.txt`, Effekte: `boss/assets/fx/LIESMICH.txt`.
 - `erklaer/` = Erklär-Duell (Hot-Seat-Variante von Tabu; Begriffe in `erklaer/words.js`, eigene Begriffe in den Einstellungen).
-- `rad/` = Glücksrad (Namen lokal gespeichert; Auswahl über crypto.getRandomValues, Rad dreht exakt auf das gezogene Feld).
+- `rad/` = nur Umleitung: Glücksrad (und Gruppeneinteilung) liegen jetzt in der Klassenwand (klassenwand.vercel.app/rad, /gruppen).
 - `wortraten/` = Wortraten (Galgenmännchen ohne Galgen; Motive Haus/Luftballons; Wörter aus `erklaer/words.js` + eigene Listen des Erklär-Duells).
 - Erklär-Duell: eigene Listen (S.lists) mit Excel-CSV-Import/-Export, Vorlage und KI-Prompt; bis 5 Tabu-Wörter.
 - Jeopardy Bonusrunde & Stechen: optionales Feld `bonusQuestions` [{type:"knowledge"|"estimate", question, answer (bei estimate Zahl), unit?}] je Quiz (kein allgemeiner Pool).
