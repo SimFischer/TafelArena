@@ -36,3 +36,5 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
   Spielende („Spielende“ oder alle Felder gespielt) → vorläufiges Ergebnis mit „Spiel beenden“ / „Bonusrunde starten“ / „Stechen starten“ (nur bei Gleichstand oben).
   Ablauf je Bonusfrage: Beratung › (Schätzungen erfassen) › Lösung aufdecken › Teams wählen › Punkte vergeben (Rückgängig möglich). Stechen ändert keine Punkte (G.tb).
   Jede Bonusfrage nur einmal je Partie (G.bonusUsed). CSV: Block „Bonusfrage;Wissen|Schätzung;Frage;Lösung;Einheit“. Einstellungen S.bonus*/tieOn. Fertige Quizze haben je 6 Bonusfragen.
+- Jeopardy Spielzug: `G.turn` (immer sichtbar, wechselt in `endField()`; Tipp auf Teamkachel ändert ihn). Abstauben `S.steal`/`S.stealPick` (random|low), Phasen in `cur.ph`: turn › pick › draw › steal › end.
+- Jeopardy Bilder/Formeln: zuschaltbar (`S.img`, `S.math`). Frage optional `image`/`answerImage` (nur data:-URL, verkleinert in `loadImg`); Formeln zwischen `$…$`, eigener Parser `mathHtml()`.

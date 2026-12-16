@@ -355,3 +355,59 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 
 .b-mv button{width:53px;height:58px;border-radius:var(--r-s);background:var(--beige);color:var(--navy2);font-size:18px}
 .b-mv button:disabled{opacity:.3}
 .prompt-grid label.off{opacity:.4;pointer-events:none}
+
+/* ---------- Wer ist dran · Abstauben ---------- */
+.team{cursor:pointer;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+body:not(.in-bonus) .team.turn{transform:translateY(-10px);background:linear-gradient(rgba(var(--rgb),.2),rgba(var(--rgb),.2)),var(--paper);box-shadow:0 5px 0 var(--c),0 16px 34px rgba(var(--rgb),.4),inset 0 0 0 5px var(--c)}
+body:not(.in-bonus) .team.turn::before{content:"▶ Ist dran";position:absolute;top:-19px;right:26px;padding:4px 18px;border-radius:18px;background:var(--c);color:var(--t);font-size:23px;font-weight:900;line-height:1.2;box-shadow:0 0 0 4px var(--paper)}
+#qTurn{display:flex;align-items:center;gap:12px;padding:7px 26px 7px 12px;border-radius:32px;background:var(--c);color:var(--t);font-size:30px;font-weight:900;white-space:nowrap}
+#qTurn svg{width:42px;height:42px;fill:currentColor}
+.award.turn .plus{box-shadow:0 0 0 5px var(--paper),0 0 0 9px var(--c),inset 0 -6px 0 rgba(0,0,0,.14)}
+.awards .btn.st{min-width:210px;padding:0 26px;flex-direction:column;gap:2px;font-size:32px;line-height:1.1}
+.awards .btn.st small{font-size:20px;font-weight:800;opacity:.92}
+.btn.st.good{background:var(--ok);color:#fff}
+.btn.st.bad{background:var(--bad);color:#fff}
+.st-head{display:flex;align-items:center;gap:18px;padding:0 34px 0 20px;border-radius:var(--r-l);background:var(--c);color:var(--t);font-size:24px;font-weight:800}
+.st-head svg{width:60px;height:60px;fill:currentColor}
+.st-head b{display:block;font-size:34px;font-weight:900}
+.st-head.pop{animation:stamp .5s cubic-bezier(.3,1.6,.5,1)}
+.st-ask{align-self:center;margin-right:10px;font-size:22px;font-weight:700;color:var(--navy2)}
+.st-ask b{display:block;font-size:32px;font-weight:900;color:var(--navy)}
+.awards .b-team{flex-direction:row;min-width:230px;max-width:320px;height:120px;gap:12px;padding-right:20px}
+.awards .b-team b{font-size:26px}
+.awards .b-team.hop{opacity:1;transform:translateY(-8px) scale(1.05)}
+.awards.busy{pointer-events:none}
+.awards.busy .btn{visibility:hidden}
+.set-row.dimmed{opacity:.4;pointer-events:none}
+
+/* ---------- Bilder · Formeln ---------- */
+.q-main{flex:1;min-height:0;display:flex;gap:30px}
+.q-main .q-text{min-width:0}
+#qImg{flex:0 0 52%;min-width:0;padding:10px;border-radius:var(--r-l);background:#fff;box-shadow:inset 0 0 0 2px var(--beige2);cursor:zoom-in}
+#qImg.off{display:none}
+#qImg img{width:100%;height:100%;object-fit:contain;display:block;border-radius:calc(var(--r-l) - 10px)}
+#imgOv{cursor:zoom-out}
+#bigImg{width:1800px;height:1000px;object-fit:contain}
+.mx{white-space:nowrap}
+.mx i{font-style:italic;padding-right:.03em}
+.mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 .12em}
+.mf>span{padding:.04em .2em}
+.mf>span:first-child{border-bottom:.06em solid currentColor}
+.mx sup,.mx sub{font-size:.62em;line-height:1;position:relative;vertical-align:baseline}
+.mx sup{top:-.65em}
+.mx sub{top:.3em}
+.mx .mn{margin-right:-.5em;font-size:.45em;top:-1em}
+.mr{display:inline-flex;align-items:stretch;vertical-align:middle;line-height:1.15}
+.mr svg{width:.5em;flex:none;overflow:visible;fill:none;stroke:currentColor;stroke-width:.06em}
+.mr path{vector-effect:non-scaling-stroke}
+.mr>span{border-top:.06em solid currentColor;padding:.04em .1em 0}
+.q-ed.im,.lbls.im{grid-template-columns:120px 1fr 104px 360px 104px 58px}
+.im-b{position:relative;height:58px}
+.im-b>.add,.im-b>.th{width:100%;height:58px;padding:0;margin:0;font-size:19px;border-radius:var(--r-s);overflow:hidden}
+.im-b .th{background:#fff;box-shadow:inset 0 0 0 2px var(--beige2)}
+.im-b .th img{width:100%;height:100%;object-fit:contain}
+.im-b .rm{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;background:var(--bad);color:#fff;font-size:18px;font-weight:900}
+.q-prev:not(:empty){margin:0 68px 12px 130px;padding:8px 18px;border-radius:var(--r-s);background:#fff;font-size:26px}
+.q-prev small{margin-right:14px;font-size:17px;font-weight:800;color:var(--muted)}
+.math-help{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-bottom:14px;padding:12px 20px;border-radius:var(--r-m);background:#EEF3FD;font-size:22px}
+.math-help code{font:600 19px Consolas,"Courier New",monospace;color:var(--navy2);margin-right:6px}
