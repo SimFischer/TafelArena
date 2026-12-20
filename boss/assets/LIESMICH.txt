@@ -1,24 +1,24 @@
 Grafiken für Bosskampf (werden automatisch erkannt; fehlende Dateien = Platzhalter):
-arena.jpg              3728 x 1496 px  Hintergrund, freie Bodenfläche mittig unten
-dragon.png             1120 x 1120 px  transparent, Grundhaltung, frontal, Füße am unteren Bildrand
-dragon-wings-up.png    1120 x 1120 px  transparent, Flügel oben  (gleiche Position/Größe wie dragon.png)
-dragon-wings-down.png  1120 x 1120 px  transparent, Flügel unten
-dragon-roar.png        1120 x 1120 px  transparent, Drohgebärde
-dragon-hit.png         1120 x 1120 px  transparent, Trefferreaktion
-dragon-defeated.png    1120 x 1120 px  transparent, Kopf gesenkt, Flügel angelegt
+arena.webp              3728 x 1496 px  Hintergrund, freie Bodenfläche mittig unten
+dragon.webp             1120 x 1120 px  transparent, Grundhaltung, frontal, Füße am unteren Bildrand
+dragon-wings-up.webp    1120 x 1120 px  transparent, Flügel oben  (gleiche Position/Größe wie dragon.webp)
+dragon-wings-down.webp  1120 x 1120 px  transparent, Flügel unten
+dragon-roar.webp        1120 x 1120 px  transparent, Drohgebärde
+dragon-hit.webp         1120 x 1120 px  transparent, Trefferreaktion
+dragon-defeated.webp    1120 x 1120 px  transparent, Kopf gesenkt, Flügel angelegt
 boss-cover.webp        1200 x 600 px   Kachelbild für die Startseite
 Wichtig: Alle Drachenposen deckungsgleich auf derselben Leinwand (gleicher Standpunkt der Füße),
 damit die Überblendungen ohne Sprünge wirken. Rauch kommt aus ca. 16,5 % Bildhöhe (NOSE in app.js).
 
 Ebenen-Drache (ersetzt die Grundhaltung, wenn alle vier vorhanden sind; flüssige Flügel- und Maulbewegung):
-dragon-body.png        Körper ohne Flügel/Unterkiefer, mit Mundinnerem
-dragon-wing-left.png   Drehpunkt Schulter 462 | 440 px   (RIG in app.js)
-dragon-wing-right.png  Drehpunkt Schulter 668 | 432 px
-dragon-jaw.png         wird zum Öffnen abgesenkt
-Alle vier übereinander (Flügel, Körper, Kiefer) = dragon.png.
+dragon-body.webp        Körper ohne Flügel/Unterkiefer, mit Mundinnerem
+dragon-wing-left.webp   Drehpunkt Schulter 462 | 440 px   (RIG in app.js)
+dragon-wing-right.webp  Drehpunkt Schulter 668 | 432 px
+dragon-jaw.webp         wird zum Öffnen abgesenkt
+Alle vier übereinander (Flügel, Körper, Kiefer) = dragon.webp.
 
-Kopf-Ebenen (Version 2 des Rigs – dragon-body.png enthält seitdem KEINEN Kopf mehr):
-dragon-head.png           Kopf + oberer Hals, Drehpunkt Halsansatz 566 | 372 px; Unterkiefer und Lider hängen daran
-dragon-eyelids.png        geschlossene Lider (Blinzeln)
-dragon-eyelids-half.png   halb geschlossene Lider (weicher Übergang)
-Reihenfolge: Flügel, Körper, Kopf, Unterkiefer, Lider = dragon.png.
+Kopf-Ebenen (Version 2 des Rigs – dragon-body.webp enthält seitdem KEINEN Kopf mehr):
+dragon-head.webp           Kopf + oberer Hals, Drehpunkt Halsansatz 566 | 372 px; Unterkiefer und Lider hängen daran
+dragon-eyelids.webp        geschlossene Lider (Blinzeln)
+dragon-eyelids-half.webp   halb geschlossene Lider (weicher Übergang)
+Reihenfolge: Flügel, Körper, Kopf, Unterkiefer, Lider = dragon.webp.

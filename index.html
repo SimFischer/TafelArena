@@ -187,5 +187,6 @@ h1 b{color:var(--honey);font-weight:inherit;text-shadow:0 7px 0 var(--navy)}
 const fit=()=>document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;
 addEventListener('resize',fit);fit();
 </script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

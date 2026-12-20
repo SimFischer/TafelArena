@@ -151,3 +151,8 @@ h3{font-size:17px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
 @keyframes fly{from{transform:translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(.6);opacity:0}}
 .over .pc.on{animation:none}
 .seg button.manage{background:var(--paper);color:var(--blue);box-shadow:inset 0 0 0 2px var(--sky)}
+
+/* Puzzle-Modus: großes Bild links, Wortfeld rechts */
+.m-puzzle #motif{width:960px}
+.m-puzzle #puzzle{width:920px;height:470px}
+.m-puzzle #board{left:1012px}

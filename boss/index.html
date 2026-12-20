@@ -24,7 +24,7 @@
     </div>
   </header>
 
-  <!-- Spielwelt: Hintergrund (assets/arena.jpg) und Drache (assets/dragon.png) sind getrennte, austauschbare Ebenen -->
+  <!-- Spielwelt: Hintergrund (assets/arena.webp) und Drache (assets/dragon.webp) sind getrennte, austauschbare Ebenen -->
   <main id="world">
     <div id="bg">
       <svg class="hills" viewBox="0 0 1864 744" preserveAspectRatio="none" aria-hidden="true">
@@ -179,6 +179,7 @@
   <div id="confetti"></div>
   <div id="toast"></div>
 </div>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('../sw.js').catch(() => {});</script>
 </body>
 </html>

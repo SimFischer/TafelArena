@@ -30,7 +30,7 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
 - `boss/` = Bosskampf (kooperativ; Drache mit Posen + Ebenen-Rig; Kampfsystem: Runden, Angriffsenergie, Verteidigungsrunde, Klassenschutz, Bonuszauber, Schwierigkeit Entspannt/Abenteuer/Herausforderung). Fantasy-UI in `boss/fantasy.css`. Grafiken: `boss/assets/LIESMICH.txt`, Effekte: `boss/assets/fx/LIESMICH.txt`.
 - `erklaer/` = Erklär-Duell (Hot-Seat-Variante von Tabu; Begriffe in `erklaer/words.js`, eigene Begriffe in den Einstellungen).
 - `rad/` = nur Umleitung: Glücksrad (und Gruppeneinteilung) liegen jetzt in der Klassenwand (klassenwand.vercel.app/rad, /gruppen).
-- `wortraten/` = Wortraten (Galgenmännchen ohne Galgen; Motive Haus/Luftballons; Wörter aus `erklaer/words.js` + eigene Listen des Erklär-Duells).
+- `wortraten/` = Wortraten (Galgenmännchen ohne Galgen; Motive Puzzle-Bild (assets/motiv-NN.webp, im Puzzle-Modus große Bildfläche)/Haus/Luftballons; Wörter aus `erklaer/words.js` + eigene Listen des Erklär-Duells).
 - Erklär-Duell: eigene Listen (S.lists) mit Excel-CSV-Import/-Export, Vorlage und KI-Prompt; bis 5 Tabu-Wörter.
 - Jeopardy Bonusrunde & Stechen: optionales Feld `bonusQuestions` [{type:"knowledge"|"estimate", question, answer (bei estimate Zahl), unit?}] je Quiz (kein allgemeiner Pool).
   Spielende („Spielende“ oder alle Felder gespielt) → vorläufiges Ergebnis mit „Spiel beenden“ / „Bonusrunde starten“ / „Stechen starten“ (nur bei Gleichstand oben).
@@ -38,3 +38,5 @@ Browser-Quizspiel für den Unterricht am Smartboard (Kl. 5–10). Läuft statisc
   Jede Bonusfrage nur einmal je Partie (G.bonusUsed). CSV: Block „Bonusfrage;Wissen|Schätzung;Frage;Lösung;Einheit“. Einstellungen S.bonus*/tieOn. Fertige Quizze haben je 6 Bonusfragen.
 - Jeopardy Spielzug: `G.turn` (immer sichtbar, wechselt in `endField()`; Tipp auf Teamkachel ändert ihn). Abstauben `S.steal`/`S.stealPick` (random|low), Phasen in `cur.ph`: turn › pick › draw › steal › end.
 - Jeopardy Bilder/Formeln: zuschaltbar (`S.img`, `S.math`). Frage optional `image`/`answerImage` (nur data:-URL, verkleinert in `loadImg`); Formeln zwischen `$…$`, eigener Parser `mathHtml()`.
+- Offline: `sw.js` (Service Worker, Netz zuerst mit 4 s Zeitlimit, sonst Cache). Neue/umbenannte Dateien → Liste `FILES` in sw.js anpassen und `VERSION` erhöhen.
+- Bosskampf-Grafiken sind WebP (`boss/assets/*.webp`), keine PNGs mehr.

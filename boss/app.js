@@ -257,10 +257,10 @@ const SPELLS = {
 const CHEERS = ['TREFFER!', 'VOLLTREFFER!', 'STARK!', 'SUPER!', 'WEITER SO!'];
 /* ---------- Drache: Posen, Atmen, Idle-Verhalten, Rauch ---------- */
 // Optionale Posen in boss/assets/. Fehlt eine Datei, bleibt die Grundhaltung (bzw. der Platzhalter) sichtbar.
-const POSES = { base: 'dragon.png', up: 'dragon-wings-up.png', down: 'dragon-wings-down.png', roar: 'dragon-roar.png', hit: 'dragon-hit.png', defeated: 'dragon-defeated.png' };
+const POSES = { base: 'dragon.webp', up: 'dragon-wings-up.webp', down: 'dragon-wings-down.webp', roar: 'dragon-roar.webp', hit: 'dragon-hit.webp', defeated: 'dragon-defeated.webp' };
 const have = {}, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let curPose = 'base', poseTok = 0;
-const NOSE = { x: 932, y: 10 + 680 * .165 }; // Nüstern in Weltkoordinaten (ca. 16,5 % von oben in dragon.png)
+const NOSE = { x: 932, y: 10 + 680 * .165 }; // Nüstern in Weltkoordinaten (ca. 16,5 % von oben in dragon.webp)
 function setPose(p) {
   curPose = p;
   const use = have[p] ? p : 'base';
@@ -282,9 +282,9 @@ function loadPoses() { // vorab laden, damit Wechsel ohne Verzögerung erfolgen
 }
 /* Ebenen-Drache (optional): Körper fest, Flügel drehen um die Schultergelenke, Unterkiefer senkt sich.
    Ersetzt die Grundhaltung, sobald alle vier Ebenen geladen sind. Drehpunkte in Prozent der 1120-px-Leinwand. */
-const RIG = { wl: ['dragon-wing-left.png', '41.25% 39.3%'], wr: ['dragon-wing-right.png', '59.64% 38.57%'], body: ['dragon-body.png'],
-  head: ['dragon-head.png', '50.54% 33.2%'], jaw: ['dragon-jaw.png'] }; // Kopf dreht um den Halsansatz (566 | 372 px)
-const LIDS = { lid: 'dragon-eyelids.png', lidh: 'dragon-eyelids-half.png' }; // optional: Blinzeln
+const RIG = { wl: ['dragon-wing-left.webp', '41.25% 39.3%'], wr: ['dragon-wing-right.webp', '59.64% 38.57%'], body: ['dragon-body.webp'],
+  head: ['dragon-head.webp', '50.54% 33.2%'], jaw: ['dragon-jaw.webp'] }; // Kopf dreht um den Halsansatz (566 | 372 px)
+const LIDS = { lid: 'dragon-eyelids.webp', lidh: 'dragon-eyelids-half.webp' }; // optional: Blinzeln
 let rig = null, rigAnims = [];
 function loadRig() {
   const parts = Object.entries(RIG), loaded = {}, lids = {};
@@ -823,10 +823,10 @@ addEventListener('keydown', e => {
 });
 addEventListener('resize', fit);
 
-/* ---------- Grafiken (optional): assets/arena.jpg und assets/dragon.png ---------- */
+/* ---------- Grafiken (optional): assets/arena.webp und assets/dragon.webp ---------- */
 const bgImg = new Image();
 bgImg.onload = () => { $('#bg').style.setProperty('--bgimg', `url(${bgImg.src})`); $('#bg').classList.add('img'); };
-bgImg.src = 'assets/arena.jpg';
+bgImg.src = 'assets/arena.webp';
 loadPoses();
 if (reduced) document.body.classList.add('reduced');
 

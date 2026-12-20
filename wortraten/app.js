@@ -40,7 +40,7 @@ function render(fresh) {
   $('#hint').textContent = S.hint && G.hint ? 'Hinweis: ' + G.hint : '';
   // Wort: Wörter bleiben zusammen, Kachelgröße passt sich der Länge an
   const words = G.word.split(/\s+/), longest = Math.max(...words.map(w => w.length)), total = G.word.length;
-  const w = Math.max(50, Math.min(112, 1150 / (Math.max(longest, total / 2.2) * 1.2))); // großes, gut lesbares Wort
+  const nar = S.motif === 'puzzle', w = Math.max(nar ? 30 : 50, Math.min(112, (nar ? 800 : 1150) / (Math.max(longest, total / 2.2) * 1.24))); // Puzzle: schmaleres Wortfeld // großes, gut lesbares Wort
   $('#word').style.cssText = `--w:${w}px;--fs:${w * .9}px;--gap:${w * .2}px`; // deutliche Lücken: Buchstabenzahl gut erkennbar
   $('#word').innerHTML = words.map(wd => `<div class="wd">${[...wd].map(c => {
     if (!isL(c)) return `<span class="t sym">${esc(c)}</span>`;
@@ -153,7 +153,7 @@ function buildPuzzle() { // Bild in so viele Teile zerlegen, wie Fehlversuche er
   const all = pics(); if (!all.length) return;
   const p = S.pic && S.pic !== 'random' ? all.find(x => x.id === S.pic) || all[0] : all[Math.random() * all.length | 0];
   G.pic = p.name;
-  const n = S.max, rows = n <= 3 ? 1 : n <= 8 ? 2 : 3, W = 580, H = 500, base = Math.floor(n / rows), extra = n % rows;
+  const n = S.max, rows = n <= 3 ? 1 : n <= 8 ? 2 : 3, W = 920, H = 470, base = Math.floor(n / rows), extra = n % rows;
   puzzleOrder = [...Array(n).keys()].sort(() => Math.random() - .5); // zufällige Reihenfolge der Teile
   // leere Plätze sofort zeigen (gestrichelte Umrisse), Bild wird nachgeladen
   const cells = [];
@@ -189,10 +189,5 @@ addEventListener('keydown', e => { // echte Tastatur: Buchstaben raten
   else if (e.key === 'Enter' && G && G.state !== 'play') newWord();
 });
 addEventListener('resize', fit);
-// Gemalte Haus-Ebenen (optional): assets/haus-01.png … haus-10.png, deckungsgleich – sonst die gezeichnete Variante
-let houseArt = false;
-(function loadHouse() {
-  const n = 10, srcs = Array.from({ length: n }, (_, i) => `assets/haus-${String(i + 1).padStart(2, '0')}.png`); let ok = 0;
-  srcs.forEach(s => { const im = new Image(); im.onload = () => { if (++ok === n) { $('#houseImg').innerHTML = srcs.map(x => `<img src="${x}" alt="">`).join(''); houseArt = true; if (G) render(); } }; im.src = s; });
-})();
+let houseArt = false; // gemalte Haus-Ebenen (haus-01 … haus-10) sind nicht vorhanden – gezeichnete Variante
 fit(); newWord();
