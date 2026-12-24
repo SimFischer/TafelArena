@@ -458,10 +458,11 @@ function richHtml(t) {
   return h + esc(t.slice(i));
 }
 const setRich = (el, t) => { if (S.math && hasMath(t)) el.innerHTML = '<div>' + richHtml(t) + '</div>'; else el.textContent = t; };
-const quizHas = q => { const l = q.categories.flatMap(c => c.questions); return {
-  img: l.some(x => x.image), ansImg: l.some(x => x.answerImage), math: l.concat(q.bonusQuestions || []).some(x => hasMath(x.question) || hasMath(String(x.answer))) }; };
+const quizHas = q => { const l = q.categories.flatMap(c => c.questions).concat(q.bonusQuestions || []); return {
+  img: l.some(x => x.image), ansImg: l.some(x => x.answerImage), math: l.some(x => hasMath(x.question) || hasMath(String(x.answer))) }; };
 
 /* ---------- Validierung ---------- */
+function copyImgs(from, to) { ['image', 'answerImage'].forEach(k => { if (typeof from[k] === 'string' && IMG_OK.test(from[k])) to[k] = from[k]; }); }
 function bonusType(t) { // als Funktionsdeklaration: wird schon beim Laden des gespeicherten Quiz gebraucht
   t = String(t == null ? '' : t).trim().toLowerCase();
   return /^(knowledge|wissen|fun ?fact)/.test(t) ? 'knowledge' : /^(estimate|sch[äa]tz)/.test(t) ? 'estimate' : null;
@@ -497,7 +498,7 @@ function validate(o) {
       if (!str(q.question)) e.push(`${w}: „question“ (Fragetext) fehlt oder ist leer.`);
       if (!str(q.answer) && typeof q.answer !== 'number') e.push(`${w}: „answer“ (Musterlösung) fehlt oder ist leer.`);
       const x = { points: p, question: String(q.question == null ? '' : q.question).trim(), answer: String(q.answer == null ? '' : q.answer).trim() };
-      ['image', 'answerImage'].forEach(k => { if (typeof q[k] === 'string' && IMG_OK.test(q[k])) x[k] = q[k]; });
+      copyImgs(q, x);
       list.push(x);
     });
     quiz.categories.push({ name: String(c.name || '').trim(), questions: list });
@@ -524,6 +525,7 @@ function validate(o) {
           if (!str(b.answer) && typeof b.answer !== 'number') e.push(`${w}: „answer“ (Musterlösung) fehlt oder ist leer.`);
           x.answer = String(b.answer == null ? '' : b.answer).trim();
         }
+        copyImgs(b, x);
         bq.push(x);
       });
       if (bq.length) quiz.bonusQuestions = bq;
@@ -668,11 +670,19 @@ function stealAct(a) {
   else if (a === 'none') { if (c.seen) noScore(); else { c.ph = 'end'; renderSteal(); } }
   else noScore();
 }
-function setImg() { // Bild zur Frage; nach dem Aufdecken ggf. das Lösungsbild ganz groß (Layout .big)
-  const on = $('#qAns').classList.contains('show'), big = on && !!cur.q.answerImage, src = big ? cur.q.answerImage : S.img ? cur.q.image : null;
-  $('#qCard').classList.toggle('big', big);
-  $('#qImg').classList.toggle('off', !src);
-  if (src) $('#qImg img').src = src; else $('#qImg img').removeAttribute('src');
+// Bild zur Frage; nach dem Aufdecken ggf. das Lösungsbild ganz groß (Layout .big) – für Spielfeld- und Bonusfragen
+function putImg(card, btn, q, on) {
+  const big = !!(on && q && q.answerImage), src = big ? q.answerImage : S.img && q ? q.image : null, im = btn.querySelector('img');
+  card.classList.toggle('big', big); btn.classList.toggle('off', !src);
+  if (src) im.src = src; else im.removeAttribute('src');
+  return big;
+}
+const setImg = () => putImg($('#qCard'), $('#qImg'), cur.q, $('#qAns').classList.contains('show'));
+function fitBig(box, el, qText) { // Lösung neben dem Bild so groß wie möglich, Frage quer darüber
+  const room = box.clientHeight - box.querySelector('small').offsetHeight - 38; let f = 84;
+  el.style.fontSize = f + 'px';
+  while ((el.offsetHeight > room || el.scrollWidth > el.clientWidth + 1) && f > 20) el.style.fontSize = (f -= 2) + 'px';
+  fitText(qText, 56, 24);
 }
 function setAnswer(on) {
   $('#qAns').classList.toggle('show', on); $('#showAns').textContent = on ? 'Lösung verbergen' : 'Lösung zeigen';
@@ -682,7 +692,7 @@ function setAnswer(on) {
 const showAnswer = () => setAnswer(!$('#qAns').classList.contains('show'));
 function fitQ() {
   const a = $('#qAnsText');
-  if ($('#qCard').classList.contains('big')) { fitText(a, 52, 22); fitText($('#qText'), 44, 20); return; }
+  if ($('#qCard').classList.contains('big')) return fitBig($('#qAns'), a, $('#qText'));
   let f = 56; a.style.fontSize = f + 'px'; while (a.scrollWidth > a.clientWidth + 1 && f > 24) a.style.fontSize = (f -= 2) + 'px';
   fitText($('#qText'), $('#qImg').classList.contains('off') ? 80 : 64, 30);
 }
@@ -863,7 +873,9 @@ function renderBonus() {
     tbres: R.win != null ? btn('tbfinal', 'Zum Endergebnis') : btn('share', 'Gemeinsamer erster Platz', 'ghost') + btn('next', 'Nächste Entscheidungsfrage'),
     custom: btn('share', 'Gemeinsamer erster Platz', 'ghost') + btn('custom', 'Frage stellen')
   }[ph];
-  if (q) fitText($('#bText'), ph === 'ask' ? 84 : 62, 28);
+  const big = putImg($('#bCard'), $('#bImg'), q, /judge|done|tbres/.test(ph));
+  if (big) fitBig($('#bAns'), $('#bAnsText'), $('#bText'));
+  else { $('#bAnsText').style.fontSize = ''; if (q) fitText($('#bText'), ph !== 'ask' ? 62 : $('#bImg').classList.contains('off') ? 84 : 64, 28); }
   if (ph === 'collect') setTimeout(() => { const f = $('#bTeams input'); if (f) f.focus(); }, 50);
   if (ph === 'done' || (ph === 'tbres' && R.win != null)) restart($('#bHead'), 'pop');
 }
@@ -1157,8 +1169,8 @@ function setTab(t) {
         <div class="lbls${S.img ? ' im' : ''}"><span>Punkte</span><span>Frage</span>${S.img ? '<span></span>' : ''}<span>Musterlösung</span><span>Bild</span><span></span></div>
         ${c.questions.map((q, qi) => `<div class="q-ed${S.img ? ' im' : ''}">
           <input type="number" min="1" step="100" data-e="c.${ci}.q.${qi}.points" value="${esc(q.points)}">
-          <textarea rows="1" data-e="c.${ci}.q.${qi}.question">${esc(q.question)}</textarea>${S.img ? imgBtn(q, ci, qi, 'image', 'Frage') : ''}
-          <input type="text" data-e="c.${ci}.q.${qi}.answer" value="${esc(q.answer)}">${imgBtn(q, ci, qi, 'answerImage', 'Lösung')}
+          <textarea rows="1" data-e="c.${ci}.q.${qi}.question">${esc(q.question)}</textarea>${S.img ? imgBtn(q, `data-c="${ci}" data-q="${qi}"`, 'image', 'Frage') : ''}
+          <input type="text" data-e="c.${ci}.q.${qi}.answer" value="${esc(q.answer)}">${imgBtn(q, `data-c="${ci}" data-q="${qi}"`, 'answerImage', 'Lösung')}
           <button type="button" class="x" data-act="delq" data-c="${ci}" data-q="${qi}" aria-label="Frage löschen">✕</button></div>${S.math ? `<div class="q-prev" id="pv-${ci}-${qi}">${preview(q)}</div>` : ''}`).join('')}
         </div>`).join('')}
       ${E.categories.length < 6 ? '<button type="button" class="add" data-act="addc">+ Kategorie</button>' : ''}
@@ -1207,8 +1219,8 @@ function setTab(t) {
 }
 const MATH_HELP = `<p class="math-help"><b>Formeln zwischen $-Zeichen:</b> ${['$3/4$', '$(x+1)/(x-2)$', '$x^2$', '$x^{n+1}$', '$sqrt(16)$', '$H_2O$', '$a*b >= pi$'].map(x => `<span><code>${esc(x)}</code> ${richHtml(x)}</span>`).join('')}</p>`;
 const preview = q => hasMath(q.question) || hasMath(String(q.answer)) ? `<small>Vorschau</small>${richHtml(q.question)} <b>→ ${richHtml(q.answer)}</b>` : '';
-const imgBtn = (q, ci, qi, k, what) => `<div class="im-b">` + (q[k] ? `<button type="button" class="th" data-act="img" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild zur ${what} ersetzen"><img src="${q[k]}" alt=""></button><button type="button" class="rm" data-act="imgdel" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild entfernen">✕</button>`
-  : `<button type="button" class="add" data-act="img" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild zur ${what} hinzufügen">+ Bild</button>`) + '</div>';
+const imgBtn = (q, at, k, what) => `<div class="im-b">` + (q[k] ? `<button type="button" class="th" data-act="img" ${at} data-v="${k}" aria-label="Bild zur ${what} ersetzen"><img src="${q[k]}" alt=""></button><button type="button" class="rm" data-act="imgdel" ${at} data-v="${k}" aria-label="Bild entfernen">✕</button>`
+  : `<button type="button" class="add" data-act="img" ${at} data-v="${k}" aria-label="Bild zur ${what} hinzufügen">+ Bild</button>`) + '</div>';
 let imgTo = null;
 function loadImg(file) { // verkleinern (max. 960 px) und ins Quiz einbetten – nichts wird hochgeladen
   const to = imgTo, url = URL.createObjectURL(file), im = new Image(), quiz = E;
@@ -1226,16 +1238,16 @@ function loadImg(file) { // verkleinern (max. 960 px) und ins Quiz einbetten –
 }
 function bonusEditor() { // Bereich „Bonusfragen“ im Reiter „Aktuelles Quiz“
   const B = E.bonusQuestions || (E.bonusQuestions = []);
-  const row = (b, bi) => `<div class="b-ed${b.type === 'estimate' ? ' est' : ''}">
+  const row = (b, bi) => `<div class="b-ed${b.type === 'estimate' ? ' est' : ''}${S.img ? ' im' : ''}">
       <div class="seg">${[['knowledge', 'Wissen'], ['estimate', 'Schätzung']].map(([v, l]) => `<button type="button" class="${b.type === v ? 'sel' : ''}" data-act="btype" data-b="${bi}" data-v="${v}">${l}</button>`).join('')}</div>
-      <textarea rows="1" data-e="b.${bi}.question" placeholder="Frage">${esc(b.question)}</textarea>
+      <textarea rows="1" data-e="b.${bi}.question" placeholder="Frage">${esc(b.question)}</textarea>${S.img ? imgBtn(b, `data-b="${bi}"`, 'image', 'Frage') : ''}
       <input type="text" data-e="b.${bi}.answer" value="${esc(b.answer)}" placeholder="${b.type === 'estimate' ? 'Zahl, z. B. 653' : 'Musterlösung'}"${b.type === 'estimate' ? ' inputmode="decimal"' : ''}>
-      <input type="text" data-e="b.${bi}.unit" value="${esc(b.unit || '')}" placeholder="Einheit"${b.type === 'estimate' ? '' : ' disabled'}>
+      <input type="text" data-e="b.${bi}.unit" value="${esc(b.unit || '')}" placeholder="Einheit"${b.type === 'estimate' ? '' : ' disabled'}>${imgBtn(b, `data-b="${bi}"`, 'answerImage', 'Lösung')}
       <div class="b-mv"><button type="button" data-act="bmove" data-b="${bi}" data-v="-1"${bi ? '' : ' disabled'} aria-label="Nach oben">▲</button><button type="button" data-act="bmove" data-b="${bi}" data-v="1"${bi < B.length - 1 ? '' : ' disabled'} aria-label="Nach unten">▼</button></div>
       <button type="button" class="x" data-act="delb" data-b="${bi}" aria-label="Bonusfrage löschen">✕</button></div>`;
   return `<div id="bonusEd" class="cat-ed bonus-ed"><div class="ch"><h4>★ Bonusfragen <small>${B.length ? `${B.filter(b => b.type !== 'estimate').length} Wissen · ${B.filter(b => b.type === 'estimate').length} Schätzung` : ''}</small></h4>
       <button type="button" class="add" data-act="addb" data-v="knowledge">+ Wissensfrage</button><button type="button" class="add" data-act="addb" data-v="estimate">+ Schätzfrage</button></div>
-    ${B.length ? `<div class="lbls b"><span>Typ</span><span>Frage</span><span>Lösung</span><span>Einheit</span><span></span><span></span></div>${B.map(row).join('')}`
+    ${B.length ? `<div class="lbls b${S.img ? ' im' : ''}"><span>Typ</span><span>Frage</span>${S.img ? '<span></span>' : ''}<span>Lösung</span><span>Einheit</span><span>Bild</span><span></span><span></span></div>${B.map(row).join('')}`
       : '<p class="empty-note">Dieses Quiz hat noch keine Bonusfragen. Für die Bonusrunde und das Stechen hier passende Wissens- und Schätzfragen ergänzen – oder über den KI-Prompt erzeugen lassen.</p>'}</div>`;
 }
 function buildPrompt() {
@@ -1377,14 +1389,15 @@ function useQuiz(quiz, allCats) {
   if (Object.keys(G.played).length || G.scores.some(x => x)) confirmBox('Quiz übernehmen?', 'Das laufende Spiel wird dabei zurückgesetzt.', 'Übernehmen', go);
   else go();
 }
+const imgQ = b => b.dataset.b ? E.bonusQuestions[+b.dataset.b] : E.categories[+b.dataset.c].questions[+b.dataset.q];
 function qmAction(b) {
   const a = b.dataset.act, ci = +b.dataset.c, i = +b.dataset.i;
   if (a === 'addq') { const qs = E.categories[ci].questions; qs.push({ points: (qs.length + 1) * 100, question: '', answer: '' }); setTab('edit'); }
   else if (a === 'delq') { E.categories[ci].questions.splice(+b.dataset.q, 1); setTab('edit'); }
   else if (a === 'addc') { E.categories.push({ name: '', questions: [1, 2, 3, 4, 5].map(n => ({ points: n * 100, question: '', answer: '' })) }); setTab('edit'); $('#qmBody').scrollTop = 1e6; }
   else if (a === 'delc') { E.categories.splice(ci, 1); setTab('edit'); }
-  else if (a === 'img') { imgTo = { q: E.categories[ci].questions[+b.dataset.q], k: b.dataset.v }; $('#imgIn').click(); }
-  else if (a === 'imgdel') { const top = $('#qmBody').scrollTop; delete E.categories[ci].questions[+b.dataset.q][b.dataset.v]; setTab('edit'); $('#qmBody').scrollTop = top; }
+  else if (a === 'img') { imgTo = { q: imgQ(b), k: b.dataset.v }; $('#imgIn').click(); }
+  else if (a === 'imgdel') { const top = $('#qmBody').scrollTop; delete imgQ(b)[b.dataset.v]; setTab('edit'); $('#qmBody').scrollTop = top; }
   else if (/^(addb|delb|btype|bmove)$/.test(a)) { // Bonusfragen bearbeiten, Scrollposition bleibt erhalten
     const L = E.bonusQuestions, bi = +b.dataset.b, top = $('#qmBody').scrollTop;
     if (a === 'addb') L.push({ type: b.dataset.v, question: '', answer: '', unit: '' });
@@ -1471,7 +1484,7 @@ $('#teams').addEventListener('click', e => { // Team am Zug von Hand ändern
   const t = e.target.closest('[data-team]'); if (!t || BR || cur || allPlayed() || +t.dataset.team === G.turn) return;
   G.turn = +t.dataset.team; save(); $$('.team').forEach((el, i) => el.classList.toggle('turn', i === G.turn));
 });
-$('#qImg').addEventListener('click', () => { $('#bigImg').src = $('#qImg img').src; show('#imgOv'); });
+$$('.q-img').forEach(b => b.addEventListener('click', () => { $('#bigImg').src = b.querySelector('img').src; show('#imgOv'); }));
 $('#imgOv').addEventListener('click', () => hide('#imgOv'));
 $('#showAns').addEventListener('click', showAnswer);
 $('#qBack').addEventListener('click', closeQ);

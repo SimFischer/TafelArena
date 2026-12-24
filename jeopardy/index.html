@@ -6,7 +6,7 @@
 <title>TafelArena – Jeopardy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='16' fill='%230a1633' stroke='%23f5c542' stroke-width='8'/%3E%3Ctext x='50' y='66' font-size='44' font-family='Arial' font-weight='900' fill='%23f5c542' text-anchor='middle'%3E100%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../brand.css">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="stage">
@@ -32,7 +32,7 @@
       <button id="qBack" class="btn ghost small" type="button">✕ Feld wieder schließen</button>
       <div class="q-head"><span id="qCat"></span><b id="qPts"></b><span id="qTurn"></span></div>
       <div id="timer"><div class="t-bar"></div><span class="t-num"></span></div>
-      <div class="q-main"><button id="qImg" class="off" type="button" aria-label="Bild vergrößern"><img alt=""></button><div id="qText" class="q-text"></div></div>
+      <div class="q-main"><button id="qImg" class="q-img off" type="button" aria-label="Bild vergrößern"><img alt=""></button><div id="qText" class="q-text"></div></div>
       <div id="qAns" class="q-ans"><small>Musterlösung</small><div id="qAnsText"></div></div>
       <div class="q-row call">
         <button id="pickBtn" class="btn navy" type="button">Karte<br>wählen</button>
@@ -135,7 +135,7 @@
       <button id="bQuit" class="btn ghost small" type="button" data-b="quit"></button>
       <div class="q-head"><span id="bKick"></span><span id="bType"></span><b id="bPts"></b></div>
       <div id="bTimer" class="timer"><div class="t-bar"></div><span class="t-num"></span></div>
-      <div id="bText" class="q-text"></div>
+      <div class="q-main"><button id="bImg" class="q-img off" type="button" aria-label="Bild vergrößern"><img alt=""></button><div id="bText" class="q-text"></div></div>
       <div id="bAns" class="q-ans"><small>Musterlösung</small><div id="bAnsText"></div></div>
       <div id="bHead"></div>
       <div id="bTeams"></div>
@@ -148,7 +148,7 @@
   <div id="confetti"></div>
   <div id="toast"></div>
 </div>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('../sw.js').catch(() => {});</script>
 </body>
 </html>
