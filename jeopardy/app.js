@@ -36,7 +36,7 @@ let lastKey = null;
 const DEF = {
   teams: [{ name: 'Team Blau', color: '#5E88D9' }, { name: 'Team Rosa', color: '#F46A8A' }, { name: 'Team Türkis', color: '#46C2B5' }, { name: 'Team Gold', color: '#F2C14E' }],
   teamCount: 2, cats: 5, qpc: 5, timer: 0, penalty: false,
-  steal: false, stealPick: 'random', img: false, math: false, // Abstauben · Bilder und Formeln sind zuschaltbar
+  steal: false, stealPick: 'random', stealSeen: true, img: false, math: false, // Abstauben (stealSeen: auch nach „Lösung zeigen“) · Bilder in Fragen und Formeln sind zuschaltbar
   mode: 'team', release: true, pool: VALUES.map(v => v.k), noRepeat: true, numMin: 1, numMax: 30,
   // Bonusrunde & Stechen
   bonusOn: true, bonusN: 3, bonusPts: 300, bonusTime: 30, bonusType: 'mix', bonusOrder: 'random', bonusMulti: true, tieOn: true
@@ -332,8 +332,8 @@ if (!validate(Q).ok) Q = clone(SAMPLE);
 let G = Object.assign(NEWGAME(), store.get(KEY.game, {}));
 let H = [], cur = null, D = null, E = null, tab = 'edit', SC = 1, cardToken = 0;
 let PR = { subject: '', grade: '', topic: '', cats: 5, qpc: 5, extra: '', bonus: true, bn: 10, bt: 'mix' };
-const save = () => { store.set(KEY.set, S); store.set(KEY.game, G); if (savedQ !== Q) { savedQ = Q; store.set(KEY.quiz, Q); } }; // Quiz (evtl. mit Bildern) nur bei Änderung schreiben
-let savedQ = null;
+const save = () => { store.set(KEY.set, S); store.set(KEY.game, G); if (savedQ !== Q) { savedQ = Q; quizSaved = store.set(KEY.quiz, Q); } }; // Quiz (evtl. mit Bildern) nur bei Änderung schreiben
+let savedQ = null, quizSaved = true;
 
 /* ---------- Hilfen ---------- */
 const stage = $('#stage');
@@ -459,7 +459,7 @@ function richHtml(t) {
 }
 const setRich = (el, t) => { if (S.math && hasMath(t)) el.innerHTML = '<div>' + richHtml(t) + '</div>'; else el.textContent = t; };
 const quizHas = q => { const l = q.categories.flatMap(c => c.questions); return {
-  img: l.some(x => x.image || x.answerImage), math: l.concat(q.bonusQuestions || []).some(x => hasMath(x.question) || hasMath(String(x.answer))) }; };
+  img: l.some(x => x.image), ansImg: l.some(x => x.answerImage), math: l.concat(q.bonusQuestions || []).some(x => hasMath(x.question) || hasMath(String(x.answer))) }; };
 
 /* ---------- Validierung ---------- */
 function bonusType(t) { // als Funktionsdeklaration: wird schon beim Laden des gespeicherten Quiz gebraucht
@@ -590,14 +590,13 @@ function openQ(cell) {
   $('#qCat').textContent = f.cat; $('#qPts').textContent = f.q.points;
   setRich($('#qText'), f.q.question); setRich($('#qAnsText'), f.q.answer);
   $('#qAns').classList.remove('show'); $('#showAns').textContent = 'Lösung zeigen';
-  renderAwards(); setImg();
+  renderAwards(); setImg(); fitQ();
   const card = $('#qCard'), r = toStage(cell);
   card.setAttribute('style', themeVars(+key.split('-')[0]));
   card.classList.remove('anim'); card.classList.add('closed');
   card.style.transform = `translate(${r.x - 50}px,${r.y - 36}px) scale(${r.w / 1820},${r.h / 1008})`;
   show('#qOv'); void card.offsetWidth;
   card.classList.add('anim'); card.classList.remove('closed'); card.style.transform = '';
-  fitText($('#qText'), cur.q.image && S.img ? 64 : 80, 34); fitAns();
   startTimer();
 }
 function closeQ() { stopTimer(); hide('#qOv'); cur = null; }
@@ -640,6 +639,7 @@ function renderSteal() {
 }
 function toSteal() {
   const l = stealers();
+  if (l.length && !cur.seen) setAnswer(false); // Lösung wieder verdecken, bevor die anderen an der Reihe sind
   if (!l.length || cur.seen) { if (cur.seen) return noScore(); cur.ph = 'end'; stopTimer(); }
   else if (l.length === 1) { cur.ph = 'steal'; cur.st = l[0]; startTimer(); }
   else { cur.ph = 'pick'; cur.sel = cur.sel.filter(i => l.includes(i)); stopTimer(); }
@@ -647,6 +647,7 @@ function toSteal() {
 }
 function drawStealer() { // Los unter allen Meldungen; Option „low“: wenigste Punkte zuerst, bei Gleichstand Los
   const c = cur; let l = c.sel.slice();
+  if (!c.seen) setAnswer(false);
   if (S.stealPick === 'low') { const m = Math.min(...l.map(i => G.scores[i])); l = l.filter(i => G.scores[i] === m); }
   const win = l[Math.random() * l.length | 0], done = () => { c.ph = 'steal'; c.st = win; renderSteal(); restart($('.st-head'), 'pop'); startTimer(); };
   if (l.length === 1) return done();
@@ -667,18 +668,24 @@ function stealAct(a) {
   else if (a === 'none') { if (c.seen) noScore(); else { c.ph = 'end'; renderSteal(); } }
   else noScore();
 }
-function setImg() { // Bild zur Frage, nach dem Aufdecken ggf. Bild zur Lösung
-  const on = $('#qAns').classList.contains('show'), src = S.img ? (on && cur.q.answerImage) || cur.q.image : null;
+function setImg() { // Bild zur Frage; nach dem Aufdecken ggf. das Lösungsbild ganz groß (Layout .big)
+  const on = $('#qAns').classList.contains('show'), big = on && !!cur.q.answerImage, src = big ? cur.q.answerImage : S.img ? cur.q.image : null;
+  $('#qCard').classList.toggle('big', big);
   $('#qImg').classList.toggle('off', !src);
   if (src) $('#qImg img').src = src; else $('#qImg img').removeAttribute('src');
 }
-function showAnswer() {
-  const on = $('#qAns').classList.toggle('show'); $('#showAns').textContent = on ? 'Lösung verbergen' : 'Lösung zeigen';
-  if (on && !cur.seen) { cur.seen = true; if (S.steal && (cur.ph === 'turn' || cur.ph === 'steal')) renderSteal(); } // aufgedeckt: niemand kann mehr abstauben
-  setImg(); fitAns();
-  fitText($('#qText'), Math.min(parseInt($('#qText').style.fontSize) || 80, $('#qImg').classList.contains('off') ? 80 : 64), 30);
+function setAnswer(on) {
+  $('#qAns').classList.toggle('show', on); $('#showAns').textContent = on ? 'Lösung verbergen' : 'Lösung zeigen';
+  if (on && !S.stealSeen && !cur.seen) { cur.seen = true; if (S.steal && (cur.ph === 'turn' || cur.ph === 'steal')) renderSteal(); } // Einstellung „Gesperrt“: nach dem Aufdecken kann niemand mehr abstauben
+  setImg(); fitQ();
 }
-function fitAns() { const a = $('#qAnsText'); let f = 56; a.style.fontSize = f + 'px'; while (a.scrollWidth > a.clientWidth + 1 && f > 24) a.style.fontSize = (f -= 2) + 'px'; }
+const showAnswer = () => setAnswer(!$('#qAns').classList.contains('show'));
+function fitQ() {
+  const a = $('#qAnsText');
+  if ($('#qCard').classList.contains('big')) { fitText(a, 52, 22); fitText($('#qText'), 44, 20); return; }
+  let f = 56; a.style.fontSize = f + 'px'; while (a.scrollWidth > a.clientWidth + 1 && f > 24) a.style.fontSize = (f -= 2) + 'px';
+  fitText($('#qText'), $('#qImg').classList.contains('off') ? 80 : 64, 30);
+}
 // Feld abschließen: Abzug für die falsche Antwort verbuchen, nächstes Team ist am Zug
 function endField(played) {
   if (cur.wrong && S.penalty) { G.scores[cur.turn] -= cur.q.points; toast(`−${cur.q.points} Punkte für ${S.teams[cur.turn].name}`); }
@@ -1071,10 +1078,12 @@ function renderSettings() {
       <div class="set-row"><h3>Punktabzug bei falscher Antwort</h3>${seg('penalty', [[false, 'Aus'], [true, 'An']])}</div>
       <div class="set-row"><h3>Abstauben bei falscher Antwort</h3>${seg('steal', [[false, 'Aus'], [true, 'An · halbe Punkte']])}</div>
       <div class="set-row${D.steal ? '' : ' dimmed'}"><h3>Wer darf abstauben?</h3>${seg('stealPick', [['random', 'Los unter allen Meldungen'], ['low', 'Wenigste Punkte zuerst']])}</div>
+      <div class="set-row full${D.steal ? '' : ' dimmed'}"><h3>Abstauben nach „Lösung zeigen“</h3>${seg('stealSeen', [[true, 'Weiter möglich'], [false, 'Gesperrt']])}
+        <p class="set-note">„Weiter möglich“ passt, wenn der Bildschirm beim Nachsehen eingefroren ist. Nach „Falsch“ wird die Lösung automatisch wieder verdeckt.</p></div>
       <p class="set-row full set-note">Das Team am Zug wechselt nach jedem Feld. Ein Tipp auf eine Mannschaft am unteren Rand ändert, wer dran ist.</p>
       <div class="set-row"><h3>Bilder in Fragen</h3>${seg('img', [[false, 'Aus'], [true, 'An']])}</div>
       <div class="set-row"><h3>Formeln in Fragen</h3>${seg('math', [[false, 'Aus'], [true, 'An']])}</div>
-      <p class="set-row full set-note">Eingeschaltet lassen sich unter „Fragen › Aktuelles Quiz“ Bilder hinzufügen und Formeln zwischen $-Zeichen schreiben.</p>
+      <p class="set-row full set-note">Eingeschaltet lassen sich unter „Fragen › Aktuelles Quiz“ Bilder zur Frage hinzufügen und Formeln zwischen $-Zeichen schreiben. Bilder zur Lösung gehen dort immer.</p>
       <div class="set-row full"><h3>Antwortmodus</h3>${seg('mode', MODES)}</div>
       ${specific}
       <div class="set-row full set-bonus"><h3>★ Bonusrunde &amp; Stechen</h3>
@@ -1145,10 +1154,10 @@ function setTab(t) {
           <input type="text" data-e="c.${ci}.name" value="${esc(c.name)}" placeholder="Kategoriename">
           <button type="button" class="add" data-act="addq" data-c="${ci}"${c.questions.length >= 5 ? ' disabled' : ''}>+ Frage</button>
           <button type="button" class="x" data-act="delc" data-c="${ci}" aria-label="Kategorie löschen">✕</button></div>
-        <div class="lbls${S.img ? ' im' : ''}"><span>Punkte</span><span>Frage</span>${S.img ? '<span></span>' : ''}<span>Musterlösung</span><span></span></div>
+        <div class="lbls${S.img ? ' im' : ''}"><span>Punkte</span><span>Frage</span>${S.img ? '<span></span>' : ''}<span>Musterlösung</span><span>Bild</span><span></span></div>
         ${c.questions.map((q, qi) => `<div class="q-ed${S.img ? ' im' : ''}">
           <input type="number" min="1" step="100" data-e="c.${ci}.q.${qi}.points" value="${esc(q.points)}">
-          <textarea rows="1" data-e="c.${ci}.q.${qi}.question">${esc(q.question)}</textarea>${imgBtn(q, ci, qi, 'image', 'Frage')}
+          <textarea rows="1" data-e="c.${ci}.q.${qi}.question">${esc(q.question)}</textarea>${S.img ? imgBtn(q, ci, qi, 'image', 'Frage') : ''}
           <input type="text" data-e="c.${ci}.q.${qi}.answer" value="${esc(q.answer)}">${imgBtn(q, ci, qi, 'answerImage', 'Lösung')}
           <button type="button" class="x" data-act="delq" data-c="${ci}" data-q="${qi}" aria-label="Frage löschen">✕</button></div>${S.math ? `<div class="q-prev" id="pv-${ci}-${qi}">${preview(q)}</div>` : ''}`).join('')}
         </div>`).join('')}
@@ -1198,7 +1207,7 @@ function setTab(t) {
 }
 const MATH_HELP = `<p class="math-help"><b>Formeln zwischen $-Zeichen:</b> ${['$3/4$', '$(x+1)/(x-2)$', '$x^2$', '$x^{n+1}$', '$sqrt(16)$', '$H_2O$', '$a*b >= pi$'].map(x => `<span><code>${esc(x)}</code> ${richHtml(x)}</span>`).join('')}</p>`;
 const preview = q => hasMath(q.question) || hasMath(String(q.answer)) ? `<small>Vorschau</small>${richHtml(q.question)} <b>→ ${richHtml(q.answer)}</b>` : '';
-const imgBtn = (q, ci, qi, k, what) => !S.img ? '' : `<div class="im-b">` + (q[k] ? `<button type="button" class="th" data-act="img" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild zur ${what} ersetzen"><img src="${q[k]}" alt=""></button><button type="button" class="rm" data-act="imgdel" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild entfernen">✕</button>`
+const imgBtn = (q, ci, qi, k, what) => `<div class="im-b">` + (q[k] ? `<button type="button" class="th" data-act="img" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild zur ${what} ersetzen"><img src="${q[k]}" alt=""></button><button type="button" class="rm" data-act="imgdel" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild entfernen">✕</button>`
   : `<button type="button" class="add" data-act="img" data-c="${ci}" data-q="${qi}" data-v="${k}" aria-label="Bild zur ${what} hinzufügen">+ Bild</button>`) + '</div>';
 let imgTo = null;
 function loadImg(file) { // verkleinern (max. 960 px) und ins Quiz einbetten – nichts wird hochgeladen
@@ -1362,7 +1371,8 @@ function useQuiz(quiz, allCats) {
     const has = quizHas(quiz), miss = [has.img && !S.img ? 'Bilder' : '', has.math && !S.math ? 'Formeln' : ''].filter(Boolean).join(' und ');
     Q = quiz;
     if (allCats) S.cats = Math.min(6, Math.max(3, quiz.categories.length));
-    newGame(); applyTheme(); hide('#qmOv'); toast(miss ? `Dieses Quiz enthält ${miss} – in den Einstellungen einschalten` : 'Quiz übernommen – neues Spiel gestartet');
+    newGame(); applyTheme(); hide('#qmOv');
+    if (quizSaved) toast(miss ? `Dieses Quiz enthält ${miss} – in den Einstellungen einschalten` : 'Quiz übernommen – neues Spiel gestartet');
   };
   if (Object.keys(G.played).length || G.scores.some(x => x)) confirmBox('Quiz übernehmen?', 'Das laufende Spiel wird dabei zurückgesetzt.', 'Übernehmen', go);
   else go();
@@ -1403,7 +1413,7 @@ function qmAction(b) {
   else if (a === 'look') { E = clone(BUILTIN.concat([SAMPLE])[i]); setTab('edit'); msg('ok', 'Fertiges Quiz geladen. Mit „Prüfen &amp; spielen“ übernehmen.'); }
   else if (a === 'file') $('#fileIn').click();
   else if (a === 'tpl') exportCsv(TPL, 'Jeopardy-Vorlage.csv');
-  else if (a === 'csv') { const r = validate(E); if (!r.ok) return msg('err', errList(r.errors)); exportCsv(r.quiz); msg('ok', 'Excel-Tabelle (CSV) wird heruntergeladen.' + (quizHas(r.quiz).img ? ' Bilder sind darin nicht enthalten – dafür „Als JSON exportieren“ verwenden.' : '')); }
+  else if (a === 'csv') { const r = validate(E); if (!r.ok) return msg('err', errList(r.errors)); exportCsv(r.quiz); msg('ok', 'Excel-Tabelle (CSV) wird heruntergeladen.' + ((quizHas(r.quiz).img || quizHas(r.quiz).ansImg) ? ' Bilder sind darin nicht enthalten – dafür „Als JSON exportieren“ verwenden.' : '')); }
   else if (a === 'paste') { const t = $('#pasteIn').value; if (!t.trim()) return msg('err', 'Bitte zuerst JSON-Text einfügen.'); importText(t); }
   else if (a === 'load') { E = clone(lib()[i].quiz); setTab('edit'); msg('ok', 'Sammlung geladen. Vorschau prüfen und mit „Prüfen &amp; spielen“ übernehmen.'); }
   else if (a === 'exp') download(lib()[i].quiz);
